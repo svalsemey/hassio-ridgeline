@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a drawing, sensor, option or improvement.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to achieve?
+      description: Describe the use case (dashboard, automation…) rather than the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: definition
+    attributes:
+      label: Drawing, value or behavior involved
+      description: |
+        For a new value: its definition, unit and expected precision, with a reference to validate it against (an observation on site, an astronomical almanac, another tool). For a drawing: a sketch or a screenshot of the expected result.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Templates, cards, other integrations or workarounds you tried.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, card configuration, links. Leave your exact location out.

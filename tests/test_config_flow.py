@@ -1,0 +1,525 @@
+"""Tests of the Ridgeline config, reconfigure and options flows."""
+
+from http import HTTPStatus
+import json
+from pathlib import Path
+from typing import Any, Final
+from unittest.mock import AsyncMock
+
+from custom_components.ridgeline.const import (
+    CONF_AZIMUTH_MAX,
+    CONF_AZIMUTH_MIN,
+    CONF_COLOR_SCHEME,
+    CONF_CUSTOM_LINE_COLOR,
+    CONF_ELEVATION_MAX,
+    CONF_ELEVATION_MIN,
+    CONF_LINE_COLOR,
+    CONF_LOCATION,
+    CONF_MOON_AZIMUTH_ENTITY,
+    CONF_MOON_ELEVATION_ENTITY,
+    CONF_MOON_TILT_ENTITY,
+    CONF_OBSERVER_HEIGHT,
+    CONF_TIME_FORMAT,
+    CONF_VISIBILITY_MARGIN,
+    DEFAULT_OBSERVER_HEIGHT_M,
+    DOMAIN,
+    MAX_TILES,
+)
+from custom_components.ridgeline.terrain import TILE_BYTES, tile_name, tile_url
+import pytest
+from pytest_homeassistant.common import (
+    MockConfigEntry,
+    async_capture_events,
+    get_schema_suggested_value,
+)
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
+
+from homeassistant.config_entries import SOURCE_USER, ConfigFlowResult
+from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import (
+    EVENT_DATA_ENTRY_FLOW_PROGRESS_UPDATE,
+    FlowResultType,
+)
+
+from .conftest import ENTRY_DATA, TILE_KEY
+from .synthetic import TEST_RADIUS
+
+pytestmark = pytest.mark.usefixtures("mock_setup_entry")
+
+# Form input of the test entry.
+USER_INPUT: Final = {
+    CONF_LOCATION: {
+        CONF_LATITUDE: ENTRY_DATA[CONF_LATITUDE],
+        CONF_LONGITUDE: ENTRY_DATA[CONF_LONGITUDE],
+    },
+    **{
+        key: value
+        for key, value in ENTRY_DATA.items()
+        if key not in (CONF_LATITUDE, CONF_LONGITUDE)
+    },
+}
+# Another site of the test tile, without the moon tilt.
+OTHER_INPUT: Final = {
+    **{key: value for key, value in USER_INPUT.items() if key != CONF_MOON_TILT_ENTITY},
+    CONF_LOCATION: {CONF_LATITUDE: 45.6, CONF_LONGITUDE: 6.6},
+    CONF_OBSERVER_HEIGHT: 10.5,
+}
+OTHER_DATA: Final = {
+    **{key: value for key, value in OTHER_INPUT.items() if key != CONF_LOCATION},
+    CONF_LATITUDE: 45.6,
+    CONF_LONGITUDE: 6.6,
+}
+OPTIONS: Final = {
+    CONF_AZIMUTH_MIN: 300.0,
+    CONF_AZIMUTH_MAX: 60.0,
+    CONF_ELEVATION_MIN: -10.0,
+    CONF_ELEVATION_MAX: 45.0,
+    CONF_LINE_COLOR: [40, 80, 120],
+    CONF_COLOR_SCHEME: "dark",
+    CONF_TIME_FORMAT: "12h",
+    CONF_VISIBILITY_MARGIN: 1.5,
+}
+# Placeholders of the site forms.
+PLACEHOLDERS: Final = {
+    "max_tiles": str(MAX_TILES),
+    "radius_km": str(TEST_RADIUS // 1000),
+}
+# Options form input storing OPTIONS: the line colour shows with its switch.
+OPTIONS_INPUT: Final = {**OPTIONS, CONF_CUSTOM_LINE_COLOR: True}
+INTEGRATION_DIR: Final = Path(__file__).parents[1] / "custom_components" / DOMAIN
+
+
+def _without(data: dict[str, Any], *keys: str) -> dict[str, Any]:
+    """Return a copy of data without keys."""
+    return {key: value for key, value in data.items() if key not in keys}
+
+
+async def _async_submit_site(
+    hass: HomeAssistant, flow_id: str, user_input: dict[str, Any]
+) -> ConfigFlowResult:
+    """Submit the site form and let the tile download complete."""
+    result = await hass.config_entries.flow.async_configure(flow_id, user_input)
+    assert result["type"] is FlowResultType.SHOW_PROGRESS
+    assert result["step_id"] == "download"
+    assert result["progress_action"] == "download_tiles"
+    await hass.async_block_till_done()
+    return await hass.config_entries.flow.async_configure(flow_id)
+
+
+def _assert_form(
+    result: ConfigFlowResult,
+    step_id: str,
+    values: dict[str, Any],
+    errors: dict[str, str],
+) -> None:
+    """Assert that a result is the site form pre-filled with values."""
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == step_id
+    assert result["errors"] == errors
+    schema = result["data_schema"].schema
+    assert {key: get_schema_suggested_value(schema, key) for key in values} == values
+
+
+async def test_user_flow(
+    hass: HomeAssistant, mock_tiles: AiohttpClientMocker, mock_setup_entry: AsyncMock
+) -> None:
+    """Test the creation of an entry through the tile download and its progress."""
+    progress = async_capture_events(hass, EVENT_DATA_ENTRY_FLOW_PROGRESS_UPDATE)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    _assert_form(result, "user", {CONF_LOCATION: USER_INPUT[CONF_LOCATION]}, {})
+    assert result["description_placeholders"] == PLACEHOLDERS
+    default = next(
+        key for key in result["data_schema"].schema if key == CONF_OBSERVER_HEIGHT
+    ).default()
+    assert default == DEFAULT_OBSERVER_HEIGHT_M
+
+    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Ridgeline"
+    assert result["data"] == ENTRY_DATA
+    assert mock_tiles.call_count == 1
+    assert [event.data["progress"] for event in progress] == [1.0]
+    assert (
+        Path(hass.config.cache_path(DOMAIN), f"{tile_name(TILE_KEY)}.hgt")
+        .stat()
+        .st_size
+        == TILE_BYTES
+    )
+    assert len(mock_setup_entry.mock_calls) == 1
+
+
+@pytest.mark.usefixtures("mock_tiles")
+async def test_user_flow_sun_only(hass: HomeAssistant) -> None:
+    """Test that the moon sources are optional."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+
+    result = await _async_submit_site(
+        hass,
+        result["flow_id"],
+        _without(
+            USER_INPUT,
+            CONF_MOON_AZIMUTH_ENTITY,
+            CONF_MOON_ELEVATION_ENTITY,
+            CONF_MOON_TILT_ENTITY,
+        ),
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == _without(
+        ENTRY_DATA,
+        CONF_MOON_AZIMUTH_ENTITY,
+        CONF_MOON_ELEVATION_ENTITY,
+        CONF_MOON_TILT_ENTITY,
+    )
+
+
+@pytest.mark.parametrize(
+    ("removed", "errors"),
+    [
+        pytest.param(
+            (CONF_MOON_ELEVATION_ENTITY,),
+            {CONF_MOON_ELEVATION_ENTITY: "moon_incomplete"},
+            id="moon_elevation",
+        ),
+        pytest.param(
+            (CONF_MOON_AZIMUTH_ENTITY,),
+            {CONF_MOON_AZIMUTH_ENTITY: "moon_incomplete"},
+            id="moon_azimuth",
+        ),
+        pytest.param(
+            (CONF_MOON_AZIMUTH_ENTITY, CONF_MOON_ELEVATION_ENTITY),
+            {CONF_MOON_TILT_ENTITY: "tilt_without_moon"},
+            id="tilt_without_moon",
+        ),
+    ],
+)
+async def test_user_flow_inconsistent_moon(
+    hass: HomeAssistant,
+    mock_tiles: AiohttpClientMocker,
+    removed: tuple[str, ...],
+    errors: dict[str, str],
+) -> None:
+    """Test that inconsistent moon sources show the form again, then recover."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    user_input = _without(USER_INPUT, *removed)
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input
+    )
+
+    _assert_form(result, "user", user_input, errors)
+    assert mock_tiles.call_count == 0
+
+    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == ENTRY_DATA
+
+
+async def test_user_flow_download_failed(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tile_payload: bytes
+) -> None:
+    """Test that a failed download shows the form again with its cause, then recovers."""
+    aioclient_mock.get(tile_url(TILE_KEY), status=HTTPStatus.SERVICE_UNAVAILABLE)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+
+    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+
+    _assert_form(result, "user", USER_INPUT, {"base": "download_failed"})
+    assert "503" in result["description_placeholders"]["error"]
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(tile_url(TILE_KEY), content=tile_payload)
+    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == ENTRY_DATA
+
+
+async def test_user_flow_too_many_tiles(
+    hass: HomeAssistant, mock_tiles: AiohttpClientMocker
+) -> None:
+    """Test that a site close to a pole is refused, then another one accepted."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    polar = {**USER_INPUT, CONF_LOCATION: {CONF_LATITUDE: 89.5, CONF_LONGITUDE: 6.5}}
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], polar)
+
+    _assert_form(result, "user", polar, {"base": "too_many_tiles"})
+    assert result["description_placeholders"] == PLACEHOLDERS
+    assert mock_tiles.call_count == 0
+
+    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_user_flow_invalid_site(
+    hass: HomeAssistant, mock_tiles: AiohttpClientMocker
+) -> None:
+    """Test that a NaN observer height, which the selector lets through, is refused."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**USER_INPUT, CONF_OBSERVER_HEIGHT: float("nan")}
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_site"}
+    assert mock_tiles.call_count == 0
+
+    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == ENTRY_DATA
+
+
+async def test_user_flow_already_configured(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_tiles: AiohttpClientMocker,
+) -> None:
+    """Test that a second entry at the same location is refused."""
+    mock_config_entry.add_to_hass(hass)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], USER_INPUT
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert mock_tiles.call_count == 0
+
+
+async def test_user_flow_concurrent(
+    hass: HomeAssistant, mock_tiles: AiohttpClientMocker
+) -> None:
+    """Test that the slower of two flows at the same location aborts at the end."""
+    flows = [
+        (
+            await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": SOURCE_USER}
+            )
+        )["flow_id"]
+        for _ in range(2)
+    ]
+    for flow_id in flows:
+        result = await hass.config_entries.flow.async_configure(flow_id, USER_INPUT)
+        assert result["type"] is FlowResultType.SHOW_PROGRESS
+    await hass.async_block_till_done()
+
+    first, second = [
+        await hass.config_entries.flow.async_configure(flow_id) for flow_id in flows
+    ]
+
+    assert first["type"] is FlowResultType.CREATE_ENTRY
+    assert second["type"] is FlowResultType.ABORT
+    assert second["reason"] == "already_configured"
+    assert mock_tiles.call_count == 1
+    assert len(hass.config_entries.async_entries(DOMAIN)) == 1
+
+
+@pytest.mark.usefixtures("mock_tiles")
+async def test_reconfigure_flow(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_setup_entry: AsyncMock,
+) -> None:
+    """Test that the reconfiguration replaces the data and reloads the entry."""
+    mock_config_entry.add_to_hass(hass)
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+    _assert_form(result, "reconfigure", USER_INPUT, {})
+
+    result = await _async_submit_site(hass, result["flow_id"], OTHER_INPUT)
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_config_entry.data == OTHER_DATA
+    assert len(mock_setup_entry.mock_calls) == 1
+
+
+async def test_reconfigure_flow_download_failed(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    tile_payload: bytes,
+) -> None:
+    """Test that a failed download keeps the entry and shows the form again."""
+    mock_config_entry.add_to_hass(hass)
+    aioclient_mock.get(tile_url(TILE_KEY), status=HTTPStatus.NOT_IMPLEMENTED)
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+
+    result = await _async_submit_site(hass, result["flow_id"], OTHER_INPUT)
+
+    _assert_form(result, "reconfigure", OTHER_INPUT, {"base": "download_failed"})
+    assert mock_config_entry.data == ENTRY_DATA
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(tile_url(TILE_KEY), content=tile_payload)
+    result = await _async_submit_site(hass, result["flow_id"], OTHER_INPUT)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_config_entry.data == OTHER_DATA
+
+
+async def test_reconfigure_flow_already_configured(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_tiles: AiohttpClientMocker,
+) -> None:
+    """Test that an entry cannot move onto the location of another entry."""
+    mock_config_entry.add_to_hass(hass)
+    MockConfigEntry(domain=DOMAIN, title="Ridgeline", data=OTHER_DATA).add_to_hass(hass)
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], OTHER_INPUT
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert mock_config_entry.data == ENTRY_DATA
+    assert mock_tiles.call_count == 0
+
+
+async def test_options_flow(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_setup_entry: AsyncMock,
+) -> None:
+    """Test that the options are stored, without the colour switch, and reload the entry."""
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+    _assert_form(result, "init", {CONF_CUSTOM_LINE_COLOR: False}, {})
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], OPTIONS_INPUT
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert mock_config_entry.options == OPTIONS
+    assert len(mock_setup_entry.mock_calls) == 2
+
+
+async def test_options_flow_clears_line_color(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """Test that switching the custom colour off brings the palette back.
+
+    The browser always submits the hidden colour field it last showed; the
+    flow leaves it out of the options.
+    """
+    mock_config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(mock_config_entry, options=OPTIONS)
+    result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**OPTIONS, CONF_CUSTOM_LINE_COLOR: False}
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert mock_config_entry.options == _without(OPTIONS, CONF_LINE_COLOR)
+
+
+@pytest.mark.parametrize(
+    "frame",
+    [
+        pytest.param({CONF_ELEVATION_MIN: 45.0}, id="elevation_range"),
+        pytest.param({CONF_AZIMUTH_MIN: 60.5}, id="fractional_azimuth"),
+        pytest.param({CONF_AZIMUTH_MAX: float("nan")}, id="nan_azimuth"),
+    ],
+)
+async def test_options_flow_invalid_frame(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry, frame: dict[str, float]
+) -> None:
+    """Test that a frame the coordinator would refuse shows the form again, then recovers.
+
+    The selectors check the range of the bounds, but neither their whole
+    degrees nor NaN.
+    """
+    mock_config_entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+    user_input = {**OPTIONS_INPUT, **frame}
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_frame"}
+    assert mock_config_entry.options == {}
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], OPTIONS_INPUT
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert mock_config_entry.options == OPTIONS
+
+
+@pytest.mark.parametrize(
+    ("options", "custom"),
+    [
+        pytest.param(OPTIONS, True, id="custom_color"),
+        pytest.param(_without(OPTIONS, CONF_LINE_COLOR), False, id="palette"),
+    ],
+)
+async def test_options_flow_suggests_stored_options(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    options: dict[str, Any],
+    custom: bool,
+) -> None:
+    """Test that the stored options pre-fill the form, the colour switch with them."""
+    mock_config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(mock_config_entry, options=options)
+
+    result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+
+    _assert_form(result, "init", {**options, CONF_CUSTOM_LINE_COLOR: custom}, {})
+
+
+def test_translations_match_strings() -> None:
+    """Test that every translation holds exactly the keys of strings.json."""
+
+    def keys(node: dict[str, Any], prefix: str = "") -> set[str]:
+        """Return the dotted paths of the leaves of a translation tree."""
+        return set().union(
+            *(
+                keys(value, f"{prefix}{key}.")
+                if isinstance(value, dict)
+                else {f"{prefix}{key}"}
+                for key, value in node.items()
+            )
+        )
+
+    strings = (INTEGRATION_DIR / "strings.json").read_text(encoding="utf-8")
+    assert (INTEGRATION_DIR / "translations" / "en.json").read_text(
+        encoding="utf-8"
+    ) == strings
+    assert keys(
+        json.loads(
+            (INTEGRATION_DIR / "translations" / "fr.json").read_text(encoding="utf-8")
+        )
+    ) == keys(json.loads(strings))

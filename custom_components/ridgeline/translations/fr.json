@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Observateur et sources",
+        "description": "Ridgeline dessine le relief vu depuis cet emplacement, avec le soleil et la lune fournis par les entités sources. Les dalles d’altitude situées dans un rayon de {radius_km} km (jusqu’à {max_tiles} fichiers d’environ 26 Mo chacun une fois décompressés) sont téléchargées une seule fois après cette étape, puis conservées dans le dossier de cache de Home Assistant.",
+        "data": {
+          "location": "Emplacement de l’observateur",
+          "observer_height": "Hauteur de l’observateur",
+          "sun_azimuth_entity": "Azimut du soleil",
+          "sun_elevation_entity": "Hauteur du soleil",
+          "moon_azimuth_entity": "Azimut de la lune",
+          "moon_elevation_entity": "Hauteur de la lune",
+          "moon_tilt_entity": "Inclinaison de la lune"
+        },
+        "data_description": {
+          "location": "Point depuis lequel le panorama est vu ; par défaut, l’emplacement de Home Assistant.",
+          "observer_height": "Hauteur des yeux au-dessus du sol à cet emplacement, par exemple 5 m sur un balcon au premier étage.",
+          "sun_azimuth_entity": "Entité donnant l’azimut du soleil en degrés, compté depuis le nord dans le sens horaire, comme le capteur d’azimut solaire de l’intégration Soleil, désactivé par défaut : activez-le d’abord sur la page de l’appareil Soleil.",
+          "sun_elevation_entity": "Entité donnant la hauteur apparente du soleil en degrés au-dessus de l’horizon, comme le capteur d’élévation solaire de l’intégration Soleil, désactivé par défaut : activez-le d’abord sur la page de l’appareil Soleil.",
+          "moon_azimuth_entity": "Entité facultative donnant l’azimut de la lune en degrés, compté depuis le nord dans le sens horaire. Nécessite la hauteur de la lune.",
+          "moon_elevation_entity": "Entité facultative donnant la hauteur apparente de la lune en degrés au-dessus de l’horizon. Nécessite l’azimut de la lune.",
+          "moon_tilt_entity": "Entité facultative donnant l’inclinaison de l’image de la phase lunaire en degrés, comme le capteur d’inclinaison de Moon Astro. Sans elle, l’orientation du limbe éclairé est calculée à partir des positions du soleil et de la lune. Nécessite l’azimut et la hauteur de la lune."
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier l’observateur ou les sources",
+        "description": "Un nouvel emplacement entraîne le téléchargement de ses dalles d’altitude (jusqu’à {max_tiles} fichiers), et un nouvel emplacement ou une nouvelle hauteur d’observateur entraîne un nouveau calcul du relief. Les entités sont conservées.",
+        "data": {
+          "location": "Emplacement de l’observateur",
+          "observer_height": "Hauteur de l’observateur",
+          "sun_azimuth_entity": "Azimut du soleil",
+          "sun_elevation_entity": "Hauteur du soleil",
+          "moon_azimuth_entity": "Azimut de la lune",
+          "moon_elevation_entity": "Hauteur de la lune",
+          "moon_tilt_entity": "Inclinaison de la lune"
+        },
+        "data_description": {
+          "location": "Point depuis lequel le panorama est vu.",
+          "observer_height": "Hauteur des yeux au-dessus du sol à cet emplacement, par exemple 5 m sur un balcon au premier étage.",
+          "sun_azimuth_entity": "Entité donnant l’azimut du soleil en degrés, compté depuis le nord dans le sens horaire, comme le capteur d’azimut solaire de l’intégration Soleil, désactivé par défaut : activez-le d’abord sur la page de l’appareil Soleil.",
+          "sun_elevation_entity": "Entité donnant la hauteur apparente du soleil en degrés au-dessus de l’horizon, comme le capteur d’élévation solaire de l’intégration Soleil, désactivé par défaut : activez-le d’abord sur la page de l’appareil Soleil.",
+          "moon_azimuth_entity": "Entité facultative donnant l’azimut de la lune en degrés, compté depuis le nord dans le sens horaire. Nécessite la hauteur de la lune ; videz les deux champs pour retirer la lune.",
+          "moon_elevation_entity": "Entité facultative donnant la hauteur apparente de la lune en degrés au-dessus de l’horizon. Nécessite l’azimut de la lune.",
+          "moon_tilt_entity": "Entité facultative donnant l’inclinaison de l’image de la phase lunaire en degrés, comme le capteur d’inclinaison de Moon Astro. Sans elle, l’orientation du limbe éclairé est calculée à partir des positions du soleil et de la lune. Nécessite l’azimut et la hauteur de la lune."
+        }
+      },
+      "download": {
+        "title": "Données d’altitude"
+      }
+    },
+    "progress": {
+      "download_tiles": "Téléchargement des dalles d’altitude SRTM autour de l’observateur. Chaque dalle prend de quelques secondes à une minute selon votre connexion ; les dalles déjà présentes dans le cache sont réutilisées."
+    },
+    "error": {
+      "download_failed": "Les dalles d’altitude n’ont pas pu être téléchargées ({error}). Vérifiez que Home Assistant peut joindre s3.amazonaws.com, puis réessayez.",
+      "invalid_site": "L’emplacement ou la hauteur de l’observateur sort des limites admises.",
+      "moon_incomplete": "La lune nécessite à la fois son azimut et sa hauteur.",
+      "tilt_without_moon": "L’inclinaison de la lune nécessite l’azimut et la hauteur de la lune.",
+      "too_many_tiles": "Cet emplacement nécessite plus de {max_tiles} dalles d’altitude : les régions proches des pôles ne sont pas prises en charge."
+    },
+    "abort": {
+      "already_configured": "Un panorama est déjà configuré à cet emplacement.",
+      "reconfigure_successful": "La configuration a été mise à jour."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options du panorama",
+        "description": "Cadrage et style des images. Un nouveau cadrage entraîne un nouveau calcul du relief.",
+        "data": {
+          "azimuth_min": "Azimut du bord gauche",
+          "azimuth_max": "Azimut du bord droit",
+          "elevation_min": "Hauteur du bord inférieur",
+          "elevation_max": "Hauteur du bord supérieur",
+          "custom_line_color": "Couleur des lignes personnalisée",
+          "line_color": "Couleur des lignes",
+          "color_scheme": "Jeu de couleurs",
+          "time_format": "Format de l’heure",
+          "visibility_margin": "Marge de visibilité"
+        },
+        "data_description": {
+          "azimuth_min": "Azimut au bord gauche des images, en degrés comptés depuis le nord dans le sens horaire.",
+          "azimuth_max": "Azimut au bord droit. Une valeur inférieure à celle du bord gauche donne un cadrage tourné vers le nord ; la valeur du bord gauche donne un tour complet.",
+          "elevation_min": "Hauteur au bord inférieur, en degrés. Quelques degrés sous 0 gardent visibles les pentes qui descendent vers la vallée.",
+          "elevation_max": "Hauteur au bord supérieur, en degrés, au-dessus de celle du bord inférieur.",
+          "custom_line_color": "Dessine les lignes du relief, la course du soleil et les étiquettes dans la couleur de votre choix. Désactivée, elles suivent le jeu de couleurs.",
+          "line_color": "Couleur des lignes du relief, de la course du soleil et des étiquettes.",
+          "color_scheme": "Palette des images. Automatique suit le mode clair ou sombre de l’appareil qui les affiche.",
+          "time_format": "Horloge utilisée par les étiquettes de lever et de coucher sur la crête.",
+          "visibility_margin": "Hauteur dont le bord supérieur du soleil ou de la lune doit dépasser le relief pour les capteurs binaires de visibilité, afin de tenir compte des arbres et des toits, absents des données d’altitude. Les images ainsi que le lever et le coucher sur la crête restent géométriques."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Ce cadrage ne peut pas être dessiné : saisissez les azimuts en degrés entiers, et une hauteur du bord supérieur au-dessus de celle du bord inférieur."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Lune visible"
+      },
+      "sun_visible": {
+        "name": "Soleil visible"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Relief"
+      },
+      "sky": {
+        "name": "Calque du ciel"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Hauteur de la crête vers la lune"
+      },
+      "ridge_rise": {
+        "name": "Lever sur la crête"
+      },
+      "ridge_set": {
+        "name": "Coucher sur la crête"
+      },
+      "sun_ridge_elevation": {
+        "name": "Hauteur de la crête vers le soleil"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automatique",
+        "light": "Clair",
+        "dark": "Sombre"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24 heures",
+        "12h": "12 heures (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Le téléchargement des dalles d’altitude a échoué : {error}"
+    },
+    "tiles_downloading": {
+      "message": "Les dalles d’altitude autour de l’observateur sont encore en cours de téléchargement"
+    },
+    "tiles_unavailable": {
+      "message": "Les dalles d’altitude autour de l’observateur sont indisponibles : {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "Le relief de {title} n’a pas pu être calculé",
+      "description": "Ridgeline n’a pas pu calculer le relief autour de l’observateur : {error}\n\nLes entités de {title} restent indisponibles tant qu’aucun relief n’existe.\n\n1. Allez dans **Paramètres** → **Appareils et services** → **Ridgeline**.\n2. Rechargez l’entrée pour calculer à nouveau le relief.\n\nSi l’erreur persiste, téléchargez les diagnostics de l’entrée et ouvrez un ticket en les joignant."
+    },
+    "source_missing": {
+      "title": "Des entités sources de {title} sont introuvables ou désactivées",
+      "description": "{title} lit les positions du soleil et de la lune dans des entités qui n’existent plus ou sont désactivées : {entities}.\n\nLe soleil et la lune ne peuvent pas être dessinés, et leurs capteurs restent inconnus, tant que leurs sources manquent.\n\n1. Restaurez ou activez ces entités, ou allez dans **Paramètres** → **Appareils et services** → **Ridgeline**.\n2. Choisissez **Reconfigurer** et sélectionnez des entités sources existantes.\n\nCe problème disparaît dès que toutes les entités sources existent et sont activées à nouveau."
+    }
+  }
+}

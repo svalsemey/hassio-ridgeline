@@ -1,0 +1,43 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "default": "mdi:moon-new",
+        "state": {
+          "on": "mdi:weather-night"
+        }
+      },
+      "sun_visible": {
+        "default": "mdi:weather-sunny-off",
+        "state": {
+          "on": "mdi:weather-sunny"
+        }
+      }
+    },
+    "image": {
+      "panorama": {
+        "default": "mdi:panorama-variant"
+      },
+      "relief": {
+        "default": "mdi:image-filter-hdr"
+      },
+      "sky": {
+        "default": "mdi:sun-clock"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "default": "mdi:angle-acute"
+      },
+      "ridge_rise": {
+        "default": "mdi:weather-sunset-up"
+      },
+      "ridge_set": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "sun_ridge_elevation": {
+        "default": "mdi:sun-angle"
+      }
+    }
+  }
+}

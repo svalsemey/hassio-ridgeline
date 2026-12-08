@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Observer and sources",
+        "description": "Ridgeline draws the relief seen from this location, with the sun and the moon given by the source entities. The elevation tiles within {radius_km} km (up to {max_tiles} files of about 26 MB each once unpacked) are downloaded once after this step and kept in the cache folder of Home Assistant.",
+        "data": {
+          "location": "Observer location",
+          "observer_height": "Observer height",
+          "sun_azimuth_entity": "Sun azimuth",
+          "sun_elevation_entity": "Sun elevation",
+          "moon_azimuth_entity": "Moon azimuth",
+          "moon_elevation_entity": "Moon elevation",
+          "moon_tilt_entity": "Moon tilt"
+        },
+        "data_description": {
+          "location": "Point from which the panorama is seen; the Home Assistant location by default.",
+          "observer_height": "Height of the eyes above the ground at this location, for example 5 m on a first-floor balcony.",
+          "sun_azimuth_entity": "Entity giving the sun azimuth in degrees, clockwise from north, such as the solar azimuth sensor of the Sun integration, disabled by default: enable it on the Sun device page first.",
+          "sun_elevation_entity": "Entity giving the apparent sun elevation in degrees above the horizon, such as the solar elevation sensor of the Sun integration, disabled by default: enable it on the Sun device page first.",
+          "moon_azimuth_entity": "Optional entity giving the moon azimuth in degrees, clockwise from north. Requires the moon elevation.",
+          "moon_elevation_entity": "Optional entity giving the apparent moon elevation in degrees above the horizon. Requires the moon azimuth.",
+          "moon_tilt_entity": "Optional entity giving the tilt of the moon phase picture in degrees, such as the tilt sensor of Moon Astro. Without it, the orientation of the bright limb is computed from the sun and moon positions. Requires the moon azimuth and elevation."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the observer or the sources",
+        "description": "A new location downloads its elevation tiles (up to {max_tiles} files), and a new location or observer height computes the relief again. The entities are kept.",
+        "data": {
+          "location": "Observer location",
+          "observer_height": "Observer height",
+          "sun_azimuth_entity": "Sun azimuth",
+          "sun_elevation_entity": "Sun elevation",
+          "moon_azimuth_entity": "Moon azimuth",
+          "moon_elevation_entity": "Moon elevation",
+          "moon_tilt_entity": "Moon tilt"
+        },
+        "data_description": {
+          "location": "Point from which the panorama is seen.",
+          "observer_height": "Height of the eyes above the ground at this location, for example 5 m on a first-floor balcony.",
+          "sun_azimuth_entity": "Entity giving the sun azimuth in degrees, clockwise from north, such as the solar azimuth sensor of the Sun integration, disabled by default: enable it on the Sun device page first.",
+          "sun_elevation_entity": "Entity giving the apparent sun elevation in degrees above the horizon, such as the solar elevation sensor of the Sun integration, disabled by default: enable it on the Sun device page first.",
+          "moon_azimuth_entity": "Optional entity giving the moon azimuth in degrees, clockwise from north. Requires the moon elevation; clear both to remove the moon.",
+          "moon_elevation_entity": "Optional entity giving the apparent moon elevation in degrees above the horizon. Requires the moon azimuth.",
+          "moon_tilt_entity": "Optional entity giving the tilt of the moon phase picture in degrees, such as the tilt sensor of Moon Astro. Without it, the orientation of the bright limb is computed from the sun and moon positions. Requires the moon azimuth and elevation."
+        }
+      },
+      "download": {
+        "title": "Elevation data"
+      }
+    },
+    "progress": {
+      "download_tiles": "Downloading the SRTM elevation tiles around the observer. Each tile takes from a few seconds to a minute depending on your connection; tiles already in the cache are reused."
+    },
+    "error": {
+      "download_failed": "The elevation tiles could not be downloaded ({error}). Check that Home Assistant can reach s3.amazonaws.com, then try again.",
+      "invalid_site": "The observer location or height is out of range.",
+      "moon_incomplete": "The moon needs both its azimuth and its elevation.",
+      "tilt_without_moon": "The moon tilt requires the moon azimuth and elevation.",
+      "too_many_tiles": "This location needs more than {max_tiles} elevation tiles: regions close to the poles are not supported."
+    },
+    "abort": {
+      "already_configured": "A panorama is already configured at this location.",
+      "reconfigure_successful": "The configuration was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Panorama options",
+        "description": "Frame and style of the pictures. A new frame computes the relief again.",
+        "data": {
+          "azimuth_min": "Left edge azimuth",
+          "azimuth_max": "Right edge azimuth",
+          "elevation_min": "Bottom edge elevation",
+          "elevation_max": "Top edge elevation",
+          "custom_line_color": "Custom line color",
+          "line_color": "Line color",
+          "color_scheme": "Color scheme",
+          "time_format": "Time format",
+          "visibility_margin": "Visibility margin"
+        },
+        "data_description": {
+          "azimuth_min": "Azimuth at the left edge of the pictures, in degrees clockwise from north.",
+          "azimuth_max": "Azimuth at the right edge. A value below the left edge gives a frame facing north; the value of the left edge gives a full turn.",
+          "elevation_min": "Elevation at the bottom edge, in degrees. A few degrees below 0 keep the slopes falling toward the valley in view.",
+          "elevation_max": "Elevation at the top edge, in degrees, above the bottom edge.",
+          "custom_line_color": "Draws the relief lines, the sun course and the labels in a color of your choice. When it is off, they follow the color scheme.",
+          "line_color": "Color of the relief lines, the sun course and the labels.",
+          "color_scheme": "Palette of the pictures. Automatic follows the light or dark mode of the device showing them.",
+          "time_format": "Clock used by the ridge rise and set labels.",
+          "visibility_margin": "Height the upper limb of the sun or the moon must clear above the relief for the visible binary sensors, to allow for trees and roofs, which the elevation data leaves out. The pictures and the ridge rise and set stay geometric."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "This frame cannot be drawn: enter the azimuths in whole degrees, and a top edge elevation above the bottom edge elevation."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Moon visible"
+      },
+      "sun_visible": {
+        "name": "Sun visible"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Relief"
+      },
+      "sky": {
+        "name": "Sky overlay"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Ridge elevation toward the moon"
+      },
+      "ridge_rise": {
+        "name": "Ridge rise"
+      },
+      "ridge_set": {
+        "name": "Ridge set"
+      },
+      "sun_ridge_elevation": {
+        "name": "Ridge elevation toward the sun"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automatic",
+        "light": "Light",
+        "dark": "Dark"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24-hour",
+        "12h": "12-hour (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Downloading the elevation tiles failed: {error}"
+    },
+    "tiles_downloading": {
+      "message": "The elevation tiles around the observer are still downloading"
+    },
+    "tiles_unavailable": {
+      "message": "The elevation tiles around the observer are unavailable: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "The relief of {title} could not be computed",
+      "description": "Ridgeline could not compute the relief around the observer: {error}\n\nThe entities of {title} stay unavailable until a relief exists.\n\n1. Go to **Settings** → **Devices & services** → **Ridgeline**.\n2. Reload the entry to compute the relief again.\n\nIf the error persists, download the diagnostics of the entry and open an issue with them."
+    },
+    "source_missing": {
+      "title": "Source entities of {title} are missing or disabled",
+      "description": "{title} reads the sun and moon positions from entities that no longer exist or are disabled: {entities}.\n\nThe sun and the moon cannot be drawn, and their sensors stay unknown, while their sources are missing.\n\n1. Restore or enable these entities, or go to **Settings** → **Devices & services** → **Ridgeline**.\n2. Choose **Reconfigure** and select existing source entities.\n\nThis issue disappears once every source entity exists and is enabled again."
+    }
+  }
+}

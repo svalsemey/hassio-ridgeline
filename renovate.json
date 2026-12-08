@@ -1,0 +1,27 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "packageRules": [
+    {
+      "description": "pytest-homeassistant follows the minimum supported Home Assistant version set in hacs.json: only its patch releases are proposed, and it is raised by hand with that minimum version.",
+      "matchPackageNames": [
+        "pytest-homeassistant"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "numpy is tested at the exact version pinned by the package constraints of the minimum supported Home Assistant version, which is the one Home Assistant installs: it is raised by hand with that minimum version.",
+      "matchPackageNames": [
+        "numpy"
+      ],
+      "enabled": false
+    }
+  ]
+}

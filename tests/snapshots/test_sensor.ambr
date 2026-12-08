@@ -1,0 +1,221 @@
+# serializer version: 1
+# name: test_entities[sensor.ridgeline_ridge_elevation_toward_the_moon-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('ridgeline', '01JZRIDGELINE0000000000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.ridgeline_ridge_elevation_toward_the_moon',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Ridge elevation toward the moon',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Ridge elevation toward the moon',
+    'platform': 'ridgeline',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'moon_ridge_elevation',
+    'unique_id': '01JZRIDGELINE0000000000001_moon_ridge_elevation',
+    'unit_of_measurement': '°',
+  })
+# ---
+# name: test_entities[sensor.ridgeline_ridge_elevation_toward_the_moon-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.ATTRIBUTION: 'attribution'>: 'Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Ridge elevation toward the moon',
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '°',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.ridgeline_ridge_elevation_toward_the_moon',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '7.63',
+  })
+# ---
+# name: test_entities[sensor.ridgeline_ridge_elevation_toward_the_sun-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('ridgeline', '01JZRIDGELINE0000000000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.ridgeline_ridge_elevation_toward_the_sun',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Ridge elevation toward the sun',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Ridge elevation toward the sun',
+    'platform': 'ridgeline',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'sun_ridge_elevation',
+    'unique_id': '01JZRIDGELINE0000000000001_sun_ridge_elevation',
+    'unit_of_measurement': '°',
+  })
+# ---
+# name: test_entities[sensor.ridgeline_ridge_elevation_toward_the_sun-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.ATTRIBUTION: 'attribution'>: 'Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Ridge elevation toward the sun',
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '°',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.ridgeline_ridge_elevation_toward_the_sun',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '16.16',
+  })
+# ---
+# name: test_entities[sensor.ridgeline_ridge_rise-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('ridgeline', '01JZRIDGELINE0000000000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.ridgeline_ridge_rise',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Ridge rise',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Ridge rise',
+    'platform': 'ridgeline',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ridge_rise',
+    'unique_id': '01JZRIDGELINE0000000000001_ridge_rise',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor.ridgeline_ridge_rise-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.ATTRIBUTION: 'attribution'>: 'Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen',
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Ridge rise',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.ridgeline_ridge_rise',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '2026-06-21T04:36:15+00:00',
+  })
+# ---
+# name: test_entities[sensor.ridgeline_ridge_set-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('ridgeline', '01JZRIDGELINE0000000000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.ridgeline_ridge_set',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Ridge set',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Ridge set',
+    'platform': 'ridgeline',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ridge_set',
+    'unique_id': '01JZRIDGELINE0000000000001_ridge_set',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor.ridgeline_ridge_set-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.ATTRIBUTION: 'attribution'>: 'Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen',
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Ridge set',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.ridgeline_ridge_set',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '2026-06-21T17:41:17+00:00',
+  })
+# ---

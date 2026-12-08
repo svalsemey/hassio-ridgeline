@@ -1,0 +1,108 @@
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration registers no custom actions.
+  appropriate-polling:
+    status: exempt
+    comment: The integration does not poll; it renders on state changes of its source entities and every hour, for the course of a new day.
+  brands: done
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency: done
+  docs-actions:
+    status: exempt
+    comment: The integration registers no custom actions.
+  docs-conditions:
+    status: exempt
+    comment: This integration does not have any conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: This integration does not have any triggers.
+  entity-event-setup:
+    status: exempt
+    comment: Entities subscribe to no events; the coordinator tracks the states and the registry entries of the source entities and unsubscribes when the entry unloads.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure:
+    status: done
+    comment: The config flow downloads the elevation tiles before creating or updating the entry.
+  test-before-setup: done
+  unique-config-entry:
+    status: done
+    comment: An entry is unique per observer location.
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: The integration registers no custom actions.
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable:
+    status: done
+    comment: Every entity stays unavailable until the relief is computed.
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: The elevation tiles are public and need no authentication.
+  test-coverage: done
+
+  # Gold
+  devices:
+    status: done
+    comment: A service device per entry groups its entities.
+  diagnostics: done
+  discovery-update-info:
+    status: exempt
+    comment: The integration computes from a configured location; there is nothing to discover.
+  discovery:
+    status: exempt
+    comment: The integration computes from a configured location; there is nothing to discover.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: The integration supports no physical device.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: Each entry has a single service device, created with the entry.
+  entity-category:
+    status: done
+    comment: Every entity is a primary entity, so none has a category.
+  entity-device-class:
+    status: done
+    comment: The ridge rise and set sensors are timestamps; no device class matches the other entities.
+  entity-disabled-by-default:
+    status: done
+    comment: The relief and sky images, alternatives to the panorama, are disabled by default.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: done
+    comment: Missing or disabled source entities and a failed relief computation raise repair issues.
+  stale-devices:
+    status: exempt
+    comment: Each entry has a single service device, removed with the entry.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: The only dependency, numpy, performs no I/O and runs in the executor.
+  inject-websession:
+    status: done
+    comment: The tiles are downloaded with the shared aiohttp session of Home Assistant.
+  strict-typing: done

@@ -1,0 +1,7 @@
+# Test dependencies, aligned with the minimum supported Home Assistant version.
+pytest-homeassistant==2026.11.3
+pytest-cov==7.1.0
+mypy==2.4.1
+# Integration requirements (manifest.json), installed explicitly for the tests
+# at the version pinned by the package constraints of Home Assistant.
+numpy==2.3.2

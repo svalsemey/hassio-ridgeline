@@ -1,0 +1,57 @@
+# serializer version: 1
+# name: test_diagnostics
+  dict({
+    'coordinator': dict({
+      'last_exception': None,
+      'last_update_success': True,
+    }),
+    'entry': dict({
+      'data': dict({
+        'latitude': 45.5,
+        'longitude': 6.5,
+        'moon_azimuth_entity': 'sensor.moon_azimuth',
+        'moon_elevation_entity': 'sensor.moon_elevation',
+        'moon_tilt_entity': 'sensor.moon_tilt',
+        'observer_height': 2.0,
+        'sun_azimuth_entity': 'sensor.sun_azimuth',
+        'sun_elevation_entity': 'sensor.sun_elevation',
+      }),
+      'options': dict({
+      }),
+    }),
+    'relief': dict({
+      'body_bytes': 17322,
+      'details': 69,
+      'duration_ms': 125,
+      'ground_bytes': 424,
+      'observer_altitude': 500.0,
+      'silhouettes': 16,
+      'site_data': True,
+      'tiles': 1,
+      'voids': 599,
+    }),
+    'sky': dict({
+      'crossings': 2,
+      'moon': list([
+        220.0,
+        20.0,
+      ]),
+      'moon_ridge_elevation': 7.6,
+      'moon_tilt': -30.0,
+      'moon_visible': True,
+      'sun': list([
+        135.0,
+        35.0,
+      ]),
+      'sun_ridge_elevation': 16.2,
+      'sun_visible': True,
+    }),
+    'sources': dict({
+      'moon_azimuth_entity': 'numeric',
+      'moon_elevation_entity': 'numeric',
+      'moon_tilt_entity': 'numeric',
+      'sun_azimuth_entity': 'numeric',
+      'sun_elevation_entity': 'numeric',
+    }),
+  })
+# ---

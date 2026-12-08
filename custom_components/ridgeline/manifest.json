@@ -1,0 +1,14 @@
+{
+  "domain": "ridgeline",
+  "name": "Ridgeline",
+  "categories": ["helpers.calculate_value"],
+  "codeowners": ["@svalsemey"],
+  "config_flow": true,
+  "connectivity": ["cloud"],
+  "documentation": "https://github.com/svalsemey/hassio-ridgeline#readme",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/svalsemey/hassio-ridgeline/issues",
+  "requirements": ["numpy>=2.0"],
+  "version": "0.0.1"
+}

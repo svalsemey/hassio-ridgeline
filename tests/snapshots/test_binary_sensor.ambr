@@ -1,0 +1,103 @@
+# serializer version: 1
+# name: test_entities[binary_sensor.ridgeline_moon_visible-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('ridgeline', '01JZRIDGELINE0000000000001')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.ridgeline_moon_visible',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Moon visible',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Moon visible',
+    'platform': 'ridgeline',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'moon_visible',
+    'unique_id': '01JZRIDGELINE0000000000001_moon_visible',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor.ridgeline_moon_visible-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.ATTRIBUTION: 'attribution'>: 'Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Moon visible',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.ridgeline_moon_visible',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_entities[binary_sensor.ridgeline_sun_visible-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('ridgeline', '01JZRIDGELINE0000000000001')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.ridgeline_sun_visible',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Sun visible',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Sun visible',
+    'platform': 'ridgeline',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'sun_visible',
+    'unique_id': '01JZRIDGELINE0000000000001_sun_visible',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor.ridgeline_sun_visible-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.ATTRIBUTION: 'attribution'>: 'Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Sun visible',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.ridgeline_sun_visible',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
