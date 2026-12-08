@@ -56,6 +56,9 @@ CONF_COURSE_COLOR: Final = "course_color"
 CONF_COURSE_CUSTOM_COLOR: Final = "course_custom_color"
 CONF_RIDGE_TIMES_COLOR: Final = "ridge_times_color"
 CONF_RIDGE_TIMES_CUSTOM_COLOR: Final = "ridge_times_custom_color"
+# Weight level of the relief lines, from MIN_RELIEF_WIDTH (finest) to
+# MAX_RELIEF_WIDTH (boldest).
+CONF_RELIEF_WIDTH: Final = "relief_width"
 # Switches drawing the sun course with its hour dots, and the times of the
 # ridge rise and set above their crossings.
 CONF_SHOW_COURSE: Final = "show_course"
@@ -112,6 +115,11 @@ DEFAULT_RIDGE_TIMES_COLOR: Final = ColorChoice.SECONDARY
 # First value offered for a custom colour: a blue legible on light and dark
 # cards.
 DEFAULT_CUSTOM_COLOR: Final = (3, 169, 244)
+# Weight levels of the relief lines: DEFAULT_RELIEF_WIDTH draws the stroke
+# widths computed with the relief, the other levels scale them.
+MIN_RELIEF_WIDTH: Final = 1
+MAX_RELIEF_WIDTH: Final = 10
+DEFAULT_RELIEF_WIDTH: Final = 8
 DEFAULT_SHOW_COURSE: Final = True
 DEFAULT_SHOW_RIDGE_TIMES: Final = True
 DEFAULT_TIME_FORMAT: Final = TimeFormat.H24
@@ -156,7 +164,7 @@ RENDER_COOLDOWN_S: Final = 60.0
 STORAGE_VERSION: Final = 1
 # Version of the relief computation, part of the stored relief key: raising
 # it recomputes the reliefs stored by earlier releases.
-RELIEF_VERSION: Final = 1
+RELIEF_VERSION: Final = 2
 # Credit required by the elevation data.
 ATTRIBUTION: Final = (
     "Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen"

@@ -33,7 +33,7 @@ Ready-to-use cards and automations are given in [Examples](#examples).
   - its course of the day as a dotted line, with a dot at each full hour, and the times of the first ridge rise and the last ridge set of the day as labels, each centred above an arrow whose tail (↑, rise) or tip (↓, set) points at the ridge crossing, placed clear of the sun; the course and the times can each be left out;
   - the moon with its phase and the orientation of its lit side as seen from the location, computed from the positions of the sun and the moon;
   - whatever lies behind the relief is drawn faded;
-  - the relief, the course and the times each in blue gray, in the primary or secondary text color of the default Home Assistant theme, light or dark following the dark mode of the dashboard, or in a custom color; labels kept at the size of the state labels of a card whatever its width, markers enlarged on narrow screens.
+  - the relief, the course and the times each in blue gray, in the primary or secondary text color of the default Home Assistant theme, light or dark following the dark mode of the dashboard, or in a custom color, and the relief lines in 10 weights; labels kept at the size of the state labels of a card whatever its width, markers enlarged on narrow screens.
 - Two more images, disabled by default: the relief alone and the sky overlay alone, for a layered card that downloads the relief once (see [Examples](#examples)).
 - Sensors: ridge rise and ridge set of the day, apparent elevation of the relief toward the sun and toward the moon.
 - Binary sensors: sun visible and moon visible above the relief.
@@ -90,7 +90,7 @@ Step overview:
    - The elevation tiles covering 100 km around the location are downloaded, with a progress bar advancing as each tile is stored; tiles already in the cache are reused.
    - When the download fails, the form shows again with an error; submitting it retries, keeping the tiles already downloaded.
 3. Appearance
-   - The color scheme, the colors of the relief, of the course of the sun and of the ridge times, whether the course and the times are drawn, and the time format: the appearance fields of the [options](#options), where they can be changed later. Submitting the form as it is keeps the defaults.
+   - The color scheme, the colors of the relief, of the course of the sun and of the ridge times, the width of the relief lines, whether the course and the times are drawn, and the time format: the appearance fields of the [options](#options), where they can be changed later. Submitting the form as it is keeps the defaults.
 4. Relief computation
    - The entry is created, and the relief is computed in the background, which takes a few seconds; the entities become available once it is done.
 
@@ -114,6 +114,7 @@ Afterwards:
 | Color scheme | Automatic | Automatic, Light, Dark | Light or dark named colors and moon: *Automatic* follows the dark mode of the dashboard showing the image |
 | Relief color | Blue gray | Primary text color, Secondary text color, Blue gray, Custom color | Color of the relief lines |
 | Custom relief color | blue | any color | Color of the relief lines, shown while *Relief color* is *Custom color* |
+| Relief line width | 8 | 1 to 10 | Thickness of the relief lines: each level makes them 1.2 times as thick as the level below, from 0.28 to 1.44 times the width of level 8; the near lines stay bolder than the distant ones |
 | Show the sun course | on | on, off | Draws the course of the sun and its hour dots |
 | Sun course color | Secondary text color | Primary text color, Secondary text color, Blue gray, Custom color | Color of the course and its hour dots, shown while the course is drawn |
 | Custom sun course color | blue | any color | Color of the course and its hour dots, shown while *Sun course color* is *Custom color* |
@@ -123,7 +124,7 @@ Afterwards:
 | Time format | 24-hour | 24-hour, 12-hour (AM/PM) | Format of the ridge times, shown while they are drawn |
 | Visibility margin | 0° | 0° to 10°, by 0.1° | Height the upper limb of the sun or the moon must clear above the relief for *Sun visible* and *Moon visible*, to allow for trees and roofs, which the elevation data leaves out; the images, ridge rise and ridge set stay geometric |
 
-A new frame recomputes the relief, which takes a few seconds; the appearance only redraws the images, and the visibility margin only changes the binary sensors. Leaving the course or the ridge times out of the images keeps the *Ridge rise* and *Ridge set* sensors.
+A new frame recomputes the relief, which takes a few seconds; the appearance, the relief line width included, only redraws the images, and the visibility margin only changes the binary sensors. Leaving the course or the ridge times out of the images keeps the *Ridge rise* and *Ridge set* sensors.
 
 The theme colors are the text colors of the default Home Assistant theme: primary #141414 and secondary #5E5E5E in light mode, #E1E1E1 and #9B9B9B in dark mode. Blue gray, #44546A in light mode and #B0BEC5 in dark mode, is the color of the integration; choosing it for the course and the times too gives the look of the versions before 0.0.3. A field hidden by another choice is not stored: a custom color is forgotten once a theme color is chosen again, and so are the colors of the course or of the times while they are left out.
 

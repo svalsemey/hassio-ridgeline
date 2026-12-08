@@ -56,6 +56,7 @@
           "color_scheme": "Färgschema",
           "relief_color": "Relieffärg",
           "relief_custom_color": "Anpassad relieffärg",
+          "relief_width": "Linjetjocklek för reliefen",
           "show_course": "Visa solbanan",
           "course_color": "Solbanans färg",
           "course_custom_color": "Anpassad färg på solbanan",
@@ -68,6 +69,7 @@
           "color_scheme": "Bildernas färgpalett. Automatiskt följer ljust eller mörkt läge på enheten som visar dem.",
           "relief_color": "Färg på relieflinjerna.",
           "relief_custom_color": "Valfri färg för relieflinjerna.",
+          "relief_width": "Tjockleken på relieflinjerna, från 1 (tunnast) till 10 (tjockast); nära linjer förblir tjockare än avlägsna.",
           "show_course": "Ritar solens väg under dagen, med en punkt vid varje hel timme.",
           "course_color": "Färg på solbanan och dess timpunkter.",
           "course_custom_color": "Valfri färg för solbanan och dess timpunkter.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Höjddatarutorna kunde inte laddas ner ({error}). Kontrollera att Home Assistant kan nå s3.amazonaws.com och försök igen.",
+      "invalid_relief_width": "Ange en linjetjocklek för reliefen från 1 till 10.",
       "invalid_site": "Observatörens plats eller höjd ligger utanför det tillåtna intervallet.",
       "moon_incomplete": "Månen behöver både sin azimut och sin höjd.",
       "tilt_without_moon": "Månens lutning kräver månens azimut och höjd.",
@@ -106,6 +109,7 @@
           "color_scheme": "Färgschema",
           "relief_color": "Relieffärg",
           "relief_custom_color": "Anpassad relieffärg",
+          "relief_width": "Linjetjocklek för reliefen",
           "show_course": "Visa solbanan",
           "course_color": "Solbanans färg",
           "course_custom_color": "Anpassad färg på solbanan",
@@ -123,6 +127,7 @@
           "color_scheme": "Bildernas färgpalett. Automatiskt följer ljust eller mörkt läge på enheten som visar dem.",
           "relief_color": "Färg på relieflinjerna.",
           "relief_custom_color": "Valfri färg för relieflinjerna.",
+          "relief_width": "Tjockleken på relieflinjerna, från 1 (tunnast) till 10 (tjockast); nära linjer förblir tjockare än avlägsna.",
           "show_course": "Ritar solens väg under dagen, med en punkt vid varje hel timme.",
           "course_color": "Färg på solbanan och dess timpunkter.",
           "course_custom_color": "Valfri färg för solbanan och dess timpunkter.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Det här utsnittet kan inte ritas: ange azimuterna i hela grader och se till att höjden vid överkanten är större än vid underkanten."
+      "invalid_frame": "Det här utsnittet kan inte ritas: ange azimuterna i hela grader och se till att höjden vid överkanten är större än vid underkanten.",
+      "invalid_relief_width": "Ange en linjetjocklek för reliefen från 1 till 10."
     }
   },
   "entity": {

@@ -56,6 +56,7 @@
           "color_scheme": "Esquema de cores",
           "relief_color": "Cor do relevo",
           "relief_custom_color": "Cor personalizada do relevo",
+          "relief_width": "Espessura das linhas do relevo",
           "show_course": "Mostrar a trajetória do sol",
           "course_color": "Cor da trajetória do sol",
           "course_custom_color": "Cor personalizada da trajetória do sol",
@@ -68,6 +69,7 @@
           "color_scheme": "Paleta das imagens. Automático segue o modo claro ou escuro do dispositivo que as apresenta.",
           "relief_color": "Cor das linhas do relevo.",
           "relief_custom_color": "Cor à sua escolha para as linhas do relevo.",
+          "relief_width": "Espessura das linhas do relevo, de 1 (a mais fina) a 10 (a mais grossa); as linhas próximas continuam mais grossas do que as distantes.",
           "show_course": "Desenha o percurso do sol ao longo do dia, com um ponto em cada hora certa.",
           "course_color": "Cor da trajetória do sol e dos seus pontos horários.",
           "course_custom_color": "Cor à sua escolha para a trajetória do sol e os seus pontos horários.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Não foi possível descarregar as quadrículas de altitude ({error}). Verifique se o Home Assistant consegue aceder a s3.amazonaws.com e tente novamente.",
+      "invalid_relief_width": "Introduza uma espessura das linhas do relevo entre 1 e 10.",
       "invalid_site": "A localização ou a altura do observador está fora do intervalo permitido.",
       "moon_incomplete": "A lua precisa tanto do azimute como da elevação.",
       "tilt_without_moon": "A inclinação da lua requer o azimute e a elevação da lua.",
@@ -106,6 +109,7 @@
           "color_scheme": "Esquema de cores",
           "relief_color": "Cor do relevo",
           "relief_custom_color": "Cor personalizada do relevo",
+          "relief_width": "Espessura das linhas do relevo",
           "show_course": "Mostrar a trajetória do sol",
           "course_color": "Cor da trajetória do sol",
           "course_custom_color": "Cor personalizada da trajetória do sol",
@@ -123,6 +127,7 @@
           "color_scheme": "Paleta das imagens. Automático segue o modo claro ou escuro do dispositivo que as apresenta.",
           "relief_color": "Cor das linhas do relevo.",
           "relief_custom_color": "Cor à sua escolha para as linhas do relevo.",
+          "relief_width": "Espessura das linhas do relevo, de 1 (a mais fina) a 10 (a mais grossa); as linhas próximas continuam mais grossas do que as distantes.",
           "show_course": "Desenha o percurso do sol ao longo do dia, com um ponto em cada hora certa.",
           "course_color": "Cor da trajetória do sol e dos seus pontos horários.",
           "course_custom_color": "Cor à sua escolha para a trajetória do sol e os seus pontos horários.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Não é possível desenhar este enquadramento: introduza os azimutes em graus inteiros e uma elevação da margem superior acima da elevação da margem inferior."
+      "invalid_frame": "Não é possível desenhar este enquadramento: introduza os azimutes em graus inteiros e uma elevação da margem superior acima da elevação da margem inferior.",
+      "invalid_relief_width": "Introduza uma espessura das linhas do relevo entre 1 e 10."
     }
   },
   "entity": {

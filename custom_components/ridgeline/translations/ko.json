@@ -56,6 +56,7 @@
           "color_scheme": "색 구성표",
           "relief_color": "지형 색상",
           "relief_custom_color": "사용자 지정 지형 색상",
+          "relief_width": "지형 선 두께",
           "show_course": "태양 궤적 표시",
           "course_color": "태양 궤적 색상",
           "course_custom_color": "사용자 지정 태양 궤적 색상",
@@ -68,6 +69,7 @@
           "color_scheme": "이미지의 색상 팔레트입니다. '자동'은 이미지를 표시하는 기기의 밝은 모드 또는 어두운 모드를 따릅니다.",
           "relief_color": "지형 선의 색상입니다.",
           "relief_custom_color": "지형 선에 사용할 원하는 색상입니다.",
+          "relief_width": "지형 선의 두께로, 1(가장 가늘게)부터 10(가장 굵게)까지입니다. 가까운 선은 먼 선보다 계속 굵게 표시됩니다.",
           "show_course": "하루 동안 태양이 지나는 길을 정시마다 점과 함께 그립니다.",
           "course_color": "태양 궤적과 정시 점의 색상입니다.",
           "course_custom_color": "태양 궤적과 정시 점에 사용할 원하는 색상입니다.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "표고 타일을 다운로드할 수 없습니다({error}). Home Assistant가 s3.amazonaws.com에 접근할 수 있는지 확인한 후 다시 시도하세요.",
+      "invalid_relief_width": "지형 선 두께를 1에서 10 사이로 입력하세요.",
       "invalid_site": "관측자 위치 또는 높이가 허용 범위를 벗어났습니다.",
       "moon_incomplete": "달에는 방위각과 고도각이 모두 필요합니다.",
       "tilt_without_moon": "달 기울기에는 달 방위각과 고도각이 필요합니다.",
@@ -106,6 +109,7 @@
           "color_scheme": "색 구성표",
           "relief_color": "지형 색상",
           "relief_custom_color": "사용자 지정 지형 색상",
+          "relief_width": "지형 선 두께",
           "show_course": "태양 궤적 표시",
           "course_color": "태양 궤적 색상",
           "course_custom_color": "사용자 지정 태양 궤적 색상",
@@ -123,6 +127,7 @@
           "color_scheme": "이미지의 색상 팔레트입니다. '자동'은 이미지를 표시하는 기기의 밝은 모드 또는 어두운 모드를 따릅니다.",
           "relief_color": "지형 선의 색상입니다.",
           "relief_custom_color": "지형 선에 사용할 원하는 색상입니다.",
+          "relief_width": "지형 선의 두께로, 1(가장 가늘게)부터 10(가장 굵게)까지입니다. 가까운 선은 먼 선보다 계속 굵게 표시됩니다.",
           "show_course": "하루 동안 태양이 지나는 길을 정시마다 점과 함께 그립니다.",
           "course_color": "태양 궤적과 정시 점의 색상입니다.",
           "course_custom_color": "태양 궤적과 정시 점에 사용할 원하는 색상입니다.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "이 표시 범위는 그릴 수 없습니다. 방위각은 정수 도 단위로 입력하고, 위쪽 가장자리 고도각은 아래쪽 가장자리 고도각보다 크게 입력하세요."
+      "invalid_frame": "이 표시 범위는 그릴 수 없습니다. 방위각은 정수 도 단위로 입력하고, 위쪽 가장자리 고도각은 아래쪽 가장자리 고도각보다 크게 입력하세요.",
+      "invalid_relief_width": "지형 선 두께를 1에서 10 사이로 입력하세요."
     }
   },
   "entity": {

@@ -23,6 +23,7 @@ from custom_components.ridgeline.const import (
     CONF_OBSERVER_HEIGHT,
     CONF_RELIEF_COLOR,
     CONF_RELIEF_CUSTOM_COLOR,
+    CONF_RELIEF_WIDTH,
     CONF_RIDGE_TIMES_COLOR,
     CONF_RIDGE_TIMES_CUSTOM_COLOR,
     CONF_SHOW_COURSE,
@@ -83,6 +84,7 @@ APPEARANCE: Final = {
     CONF_COLOR_SCHEME: "dark",
     CONF_RELIEF_COLOR: "custom",
     CONF_RELIEF_CUSTOM_COLOR: [40, 80, 120],
+    CONF_RELIEF_WIDTH: 5.0,
     CONF_SHOW_COURSE: True,
     CONF_COURSE_COLOR: "primary",
     CONF_SHOW_RIDGE_TIMES: True,
@@ -93,6 +95,7 @@ APPEARANCE: Final = {
 DEFAULT_APPEARANCE: Final = {
     CONF_COLOR_SCHEME: "auto",
     CONF_RELIEF_COLOR: "blue_gray",
+    CONF_RELIEF_WIDTH: 8,
     CONF_SHOW_COURSE: True,
     CONF_COURSE_COLOR: "secondary",
     CONF_SHOW_RIDGE_TIMES: True,
@@ -265,6 +268,32 @@ async def test_user_flow_inconsistent_moon(
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == ENTRY_DATA
+
+
+@pytest.mark.usefixtures("mock_tiles")
+async def test_user_flow_invalid_relief_width(hass: HomeAssistant) -> None:
+    """Test that a NaN relief width, which the selector lets through, is refused."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    invalid = {**APPEARANCE, CONF_RELIEF_WIDTH: float("nan")}
+
+    result = await _async_create(hass, result["flow_id"], USER_INPUT, invalid)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "appearance"
+    assert result["errors"] == {CONF_RELIEF_WIDTH: "invalid_relief_width"}
+    assert (
+        get_schema_suggested_value(result["data_schema"].schema, CONF_COLOR_SCHEME)
+        == (APPEARANCE[CONF_COLOR_SCHEME])
+    )
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], APPEARANCE
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"] == APPEARANCE
 
 
 async def test_user_flow_download_failed(
@@ -513,31 +542,54 @@ async def test_options_flow_hidden_fields(
 
 
 @pytest.mark.parametrize(
-    "frame",
+    ("changes", "errors"),
     [
-        pytest.param({CONF_ELEVATION_MIN: 45.0}, id="elevation_range"),
-        pytest.param({CONF_AZIMUTH_MIN: 60.5}, id="fractional_azimuth"),
-        pytest.param({CONF_AZIMUTH_MAX: float("nan")}, id="nan_azimuth"),
+        pytest.param(
+            {CONF_ELEVATION_MIN: 45.0},
+            {"base": "invalid_frame"},
+            id="elevation_range",
+        ),
+        pytest.param(
+            {CONF_AZIMUTH_MIN: 60.5}, {"base": "invalid_frame"}, id="fractional_azimuth"
+        ),
+        pytest.param(
+            {CONF_AZIMUTH_MAX: float("nan")},
+            {"base": "invalid_frame"},
+            id="nan_azimuth",
+        ),
+        pytest.param(
+            {CONF_RELIEF_WIDTH: float("nan")},
+            {CONF_RELIEF_WIDTH: "invalid_relief_width"},
+            id="nan_relief_width",
+        ),
+        pytest.param(
+            {CONF_AZIMUTH_MIN: 60.5, CONF_RELIEF_WIDTH: float("nan")},
+            {"base": "invalid_frame", CONF_RELIEF_WIDTH: "invalid_relief_width"},
+            id="both",
+        ),
     ],
 )
-async def test_options_flow_invalid_frame(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry, frame: dict[str, float]
+async def test_options_flow_invalid(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    changes: dict[str, float],
+    errors: dict[str, str],
 ) -> None:
-    """Test that a frame the coordinator would refuse shows the form again, then recovers.
+    """Test that options the coordinator would refuse show the form again, then recover.
 
-    The selectors check the range of the bounds, but neither their whole
-    degrees nor NaN.
+    The selectors check the range of the bounds and of the relief width, but
+    neither whole degrees nor NaN.
     """
     mock_config_entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
-    user_input = {**OPTIONS, **frame}
+    user_input = {**OPTIONS, **changes}
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], user_input
     )
 
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"base": "invalid_frame"}
+    assert result["errors"] == errors
     assert mock_config_entry.options == {}
 
     result = await hass.config_entries.options.async_configure(

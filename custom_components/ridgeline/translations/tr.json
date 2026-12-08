@@ -56,6 +56,7 @@
           "color_scheme": "Renk şeması",
           "relief_color": "Rölyef rengi",
           "relief_custom_color": "Özel rölyef rengi",
+          "relief_width": "Rölyef çizgi kalınlığı",
           "show_course": "Güneş yolunu göster",
           "course_color": "Güneş yolunun rengi",
           "course_custom_color": "Güneş yolunun özel rengi",
@@ -68,6 +69,7 @@
           "color_scheme": "Görüntülerin paleti. Otomatik seçeneği, görüntüleri gösteren cihazın açık veya koyu moduna uyar.",
           "relief_color": "Rölyef çizgilerinin rengi.",
           "relief_custom_color": "Rölyef çizgileri için seçtiğiniz renk.",
+          "relief_width": "Rölyef çizgilerinin kalınlığı, 1 (en ince) ile 10 (en kalın) arasında; yakın çizgiler uzaktakilerden daha kalın kalır.",
           "show_course": "Güneşin gün boyunca izlediği yolu, her tam saatte bir noktayla çizer.",
           "course_color": "Güneş yolunun ve saat noktalarının rengi.",
           "course_custom_color": "Güneş yolu ve saat noktaları için seçtiğiniz renk.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Yükselti paftaları indirilemedi ({error}). Home Assistant'ın s3.amazonaws.com adresine erişebildiğini kontrol edin ve tekrar deneyin.",
+      "invalid_relief_width": "1 ile 10 arasında bir rölyef çizgi kalınlığı girin.",
       "invalid_site": "Gözlemci konumu veya yüksekliği izin verilen aralığın dışında.",
       "moon_incomplete": "Ay için hem azimut hem de yükseklik gerekir.",
       "tilt_without_moon": "Ay eğimi, Ay azimutunu ve yüksekliğini gerektirir.",
@@ -106,6 +109,7 @@
           "color_scheme": "Renk şeması",
           "relief_color": "Rölyef rengi",
           "relief_custom_color": "Özel rölyef rengi",
+          "relief_width": "Rölyef çizgi kalınlığı",
           "show_course": "Güneş yolunu göster",
           "course_color": "Güneş yolunun rengi",
           "course_custom_color": "Güneş yolunun özel rengi",
@@ -123,6 +127,7 @@
           "color_scheme": "Görüntülerin paleti. Otomatik seçeneği, görüntüleri gösteren cihazın açık veya koyu moduna uyar.",
           "relief_color": "Rölyef çizgilerinin rengi.",
           "relief_custom_color": "Rölyef çizgileri için seçtiğiniz renk.",
+          "relief_width": "Rölyef çizgilerinin kalınlığı, 1 (en ince) ile 10 (en kalın) arasında; yakın çizgiler uzaktakilerden daha kalın kalır.",
           "show_course": "Güneşin gün boyunca izlediği yolu, her tam saatte bir noktayla çizer.",
           "course_color": "Güneş yolunun ve saat noktalarının rengi.",
           "course_custom_color": "Güneş yolu ve saat noktaları için seçtiğiniz renk.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Bu çerçeve çizilemiyor: azimutları tam derece olarak girin ve üst kenar yüksekliğini alt kenar yüksekliğinden büyük tutun."
+      "invalid_frame": "Bu çerçeve çizilemiyor: azimutları tam derece olarak girin ve üst kenar yüksekliğini alt kenar yüksekliğinden büyük tutun.",
+      "invalid_relief_width": "1 ile 10 arasında bir rölyef çizgi kalınlığı girin."
     }
   },
   "entity": {

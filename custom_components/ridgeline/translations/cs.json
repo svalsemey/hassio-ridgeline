@@ -56,6 +56,7 @@
           "color_scheme": "Barevné schéma",
           "relief_color": "Barva reliéfu",
           "relief_custom_color": "Vlastní barva reliéfu",
+          "relief_width": "Tloušťka čar reliéfu",
           "show_course": "Zobrazit dráhu Slunce",
           "course_color": "Barva dráhy Slunce",
           "course_custom_color": "Vlastní barva dráhy Slunce",
@@ -68,6 +69,7 @@
           "color_scheme": "Paleta obrázků. Možnost Automatické se řídí světlým nebo tmavým režimem zařízení, které je zobrazuje.",
           "relief_color": "Barva čar reliéfu.",
           "relief_custom_color": "Barva podle vašeho výběru pro čáry reliéfu.",
+          "relief_width": "Tloušťka čar reliéfu, od 1 (nejtenčí) do 10 (nejsilnější); blízké čáry zůstávají silnější než vzdálené.",
           "show_course": "Vykreslí cestu Slunce během dne s tečkou v každou celou hodinu.",
           "course_color": "Barva dráhy Slunce a jejích hodinových teček.",
           "course_custom_color": "Barva podle vašeho výběru pro dráhu Slunce a její hodinové tečky.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Dlaždice výškových dat se nepodařilo stáhnout ({error}). Zkontrolujte, zda Home Assistant dosáhne na s3.amazonaws.com, a zkuste to znovu.",
+      "invalid_relief_width": "Zadejte tloušťku čar reliéfu od 1 do 10.",
       "invalid_site": "Poloha nebo výška pozorovatele je mimo povolený rozsah.",
       "moon_incomplete": "Měsíc vyžaduje azimut i výšku.",
       "tilt_without_moon": "Náklon Měsíce vyžaduje azimut a výšku Měsíce.",
@@ -106,6 +109,7 @@
           "color_scheme": "Barevné schéma",
           "relief_color": "Barva reliéfu",
           "relief_custom_color": "Vlastní barva reliéfu",
+          "relief_width": "Tloušťka čar reliéfu",
           "show_course": "Zobrazit dráhu Slunce",
           "course_color": "Barva dráhy Slunce",
           "course_custom_color": "Vlastní barva dráhy Slunce",
@@ -123,6 +127,7 @@
           "color_scheme": "Paleta obrázků. Možnost Automatické se řídí světlým nebo tmavým režimem zařízení, které je zobrazuje.",
           "relief_color": "Barva čar reliéfu.",
           "relief_custom_color": "Barva podle vašeho výběru pro čáry reliéfu.",
+          "relief_width": "Tloušťka čar reliéfu, od 1 (nejtenčí) do 10 (nejsilnější); blízké čáry zůstávají silnější než vzdálené.",
           "show_course": "Vykreslí cestu Slunce během dne s tečkou v každou celou hodinu.",
           "course_color": "Barva dráhy Slunce a jejích hodinových teček.",
           "course_custom_color": "Barva podle vašeho výběru pro dráhu Slunce a její hodinové tečky.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Tento výřez nelze vykreslit: zadejte azimuty v celých stupních a výšku horního okraje vyšší než výšku dolního okraje."
+      "invalid_frame": "Tento výřez nelze vykreslit: zadejte azimuty v celých stupních a výšku horního okraje vyšší než výšku dolního okraje.",
+      "invalid_relief_width": "Zadejte tloušťku čar reliéfu od 1 do 10."
     }
   },
   "entity": {

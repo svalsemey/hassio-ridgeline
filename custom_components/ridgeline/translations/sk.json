@@ -56,6 +56,7 @@
           "color_scheme": "Farebná schéma",
           "relief_color": "Farba reliéfu",
           "relief_custom_color": "Vlastná farba reliéfu",
+          "relief_width": "Hrúbka čiar reliéfu",
           "show_course": "Zobraziť dráhu Slnka",
           "course_color": "Farba dráhy Slnka",
           "course_custom_color": "Vlastná farba dráhy Slnka",
@@ -68,6 +69,7 @@
           "color_scheme": "Paleta obrázkov. Možnosť Automatická sa riadi svetlým alebo tmavým režimom zariadenia, ktoré ich zobrazuje.",
           "relief_color": "Farba čiar reliéfu.",
           "relief_custom_color": "Farba podľa vášho výberu pre čiary reliéfu.",
+          "relief_width": "Hrúbka čiar reliéfu, od 1 (najtenšia) po 10 (najhrubšia); blízke čiary zostávajú hrubšie ako vzdialené.",
           "show_course": "Vykreslí cestu Slnka počas dňa s bodkou v každú celú hodinu.",
           "course_color": "Farba dráhy Slnka a jej hodinových bodiek.",
           "course_custom_color": "Farba podľa vášho výberu pre dráhu Slnka a jej hodinové bodky.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Dlaždice výškových údajov sa nepodarilo stiahnuť ({error}). Skontrolujte, či Home Assistant dosiahne na s3.amazonaws.com, a skúste to znova.",
+      "invalid_relief_width": "Zadajte hrúbku čiar reliéfu od 1 do 10.",
       "invalid_site": "Poloha alebo výška pozorovateľa je mimo povoleného rozsahu.",
       "moon_incomplete": "Mesiac vyžaduje azimut aj výšku.",
       "tilt_without_moon": "Náklon Mesiaca vyžaduje azimut a výšku Mesiaca.",
@@ -106,6 +109,7 @@
           "color_scheme": "Farebná schéma",
           "relief_color": "Farba reliéfu",
           "relief_custom_color": "Vlastná farba reliéfu",
+          "relief_width": "Hrúbka čiar reliéfu",
           "show_course": "Zobraziť dráhu Slnka",
           "course_color": "Farba dráhy Slnka",
           "course_custom_color": "Vlastná farba dráhy Slnka",
@@ -123,6 +127,7 @@
           "color_scheme": "Paleta obrázkov. Možnosť Automatická sa riadi svetlým alebo tmavým režimom zariadenia, ktoré ich zobrazuje.",
           "relief_color": "Farba čiar reliéfu.",
           "relief_custom_color": "Farba podľa vášho výberu pre čiary reliéfu.",
+          "relief_width": "Hrúbka čiar reliéfu, od 1 (najtenšia) po 10 (najhrubšia); blízke čiary zostávajú hrubšie ako vzdialené.",
           "show_course": "Vykreslí cestu Slnka počas dňa s bodkou v každú celú hodinu.",
           "course_color": "Farba dráhy Slnka a jej hodinových bodiek.",
           "course_custom_color": "Farba podľa vášho výberu pre dráhu Slnka a jej hodinové bodky.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Tento výrez nie je možné vykresliť: zadajte azimuty v celých stupňoch a výšku horného okraja vyššiu ako výšku dolného okraja."
+      "invalid_frame": "Tento výrez nie je možné vykresliť: zadajte azimuty v celých stupňoch a výšku horného okraja vyššiu ako výšku dolného okraja.",
+      "invalid_relief_width": "Zadajte hrúbku čiar reliéfu od 1 do 10."
     }
   },
   "entity": {

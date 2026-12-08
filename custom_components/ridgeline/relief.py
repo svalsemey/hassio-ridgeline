@@ -14,7 +14,9 @@ with the distance of the terrain; significance, in [0, 1], scales it down for
 the lines marking little relief. Lines are cut into runs of constant stroke,
 and the runs are grouped into one path per stroke class, lightest first.
 Widths are screen pixels (non-scaling strokes), so the drawing keeps the same
-weight whatever the size of the card displaying it.
+weight whatever the size of the card displaying it. Each path also carries its
+width as the --w custom property, from which the style sheet of the document
+scales the weight of the drawing without computing the relief again.
 """
 
 from collections import defaultdict
@@ -459,9 +461,12 @@ def _body(frame: Frame, lines: Iterable[Line]) -> str:
                 )
             )
         )
-    # vector-effect is not inherited, so it stays on every path.
+    # vector-effect is not inherited, so it stays on every path. The style
+    # sheet scales the stroke from --w; the presentation attribute keeps the
+    # reference width where CSS variables are not supported.
     return "".join(
-        f'<path stroke-width="{width:g}" stroke-opacity="{opacity:g}"'
+        f'<path stroke-width="{width:g}" style="--w:{width:g}"'
+        f' stroke-opacity="{opacity:g}"'
         f' vector-effect="non-scaling-stroke" d="{"".join(paths)}"/>'
         for (width, opacity), paths in sorted(classes.items())
     ).join(_GROUP)

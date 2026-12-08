@@ -56,6 +56,7 @@
           "color_scheme": "Esquema de colores",
           "relief_color": "Color del relieve",
           "relief_custom_color": "Color personalizado del relieve",
+          "relief_width": "Grosor de las líneas del relieve",
           "show_course": "Mostrar la trayectoria del sol",
           "course_color": "Color de la trayectoria del sol",
           "course_custom_color": "Color personalizado de la trayectoria del sol",
@@ -68,6 +69,7 @@
           "color_scheme": "Paleta de las imágenes. Automático sigue el modo claro u oscuro del dispositivo que las muestra.",
           "relief_color": "Color de las líneas del relieve.",
           "relief_custom_color": "Color que elijas para las líneas del relieve.",
+          "relief_width": "Grosor de las líneas del relieve, de 1 (la más fina) a 10 (la más gruesa); las líneas cercanas siguen siendo más gruesas que las lejanas.",
           "show_course": "Dibuja el recorrido del sol a lo largo del día, con un punto en cada hora en punto.",
           "course_color": "Color de la trayectoria del sol y de sus puntos horarios.",
           "course_custom_color": "Color que elijas para la trayectoria del sol y sus puntos horarios.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "No se pudieron descargar las teselas de altitud ({error}). Comprueba que Home Assistant puede acceder a s3.amazonaws.com y vuelve a intentarlo.",
+      "invalid_relief_width": "Introduce un grosor de las líneas del relieve entre 1 y 10.",
       "invalid_site": "La ubicación o la altura del observador está fuera del rango permitido.",
       "moon_incomplete": "La luna necesita tanto su acimut como su elevación.",
       "tilt_without_moon": "La inclinación de la luna requiere el acimut y la elevación de la luna.",
@@ -106,6 +109,7 @@
           "color_scheme": "Esquema de colores",
           "relief_color": "Color del relieve",
           "relief_custom_color": "Color personalizado del relieve",
+          "relief_width": "Grosor de las líneas del relieve",
           "show_course": "Mostrar la trayectoria del sol",
           "course_color": "Color de la trayectoria del sol",
           "course_custom_color": "Color personalizado de la trayectoria del sol",
@@ -123,6 +127,7 @@
           "color_scheme": "Paleta de las imágenes. Automático sigue el modo claro u oscuro del dispositivo que las muestra.",
           "relief_color": "Color de las líneas del relieve.",
           "relief_custom_color": "Color que elijas para las líneas del relieve.",
+          "relief_width": "Grosor de las líneas del relieve, de 1 (la más fina) a 10 (la más gruesa); las líneas cercanas siguen siendo más gruesas que las lejanas.",
           "show_course": "Dibuja el recorrido del sol a lo largo del día, con un punto en cada hora en punto.",
           "course_color": "Color de la trayectoria del sol y de sus puntos horarios.",
           "course_custom_color": "Color que elijas para la trayectoria del sol y sus puntos horarios.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Este encuadre no se puede dibujar: introduce los acimuts en grados enteros y una elevación del borde superior mayor que la del borde inferior."
+      "invalid_frame": "Este encuadre no se puede dibujar: introduce los acimuts en grados enteros y una elevación del borde superior mayor que la del borde inferior.",
+      "invalid_relief_width": "Introduce un grosor de las líneas del relieve entre 1 y 10."
     }
   },
   "entity": {

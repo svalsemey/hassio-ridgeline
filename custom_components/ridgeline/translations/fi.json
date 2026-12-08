@@ -56,6 +56,7 @@
           "color_scheme": "Värimalli",
           "relief_color": "Maaston väri",
           "relief_custom_color": "Mukautettu maaston väri",
+          "relief_width": "Maaston viivojen paksuus",
           "show_course": "Näytä auringon rata",
           "course_color": "Auringon radan väri",
           "course_custom_color": "Mukautettu auringon radan väri",
@@ -68,6 +69,7 @@
           "color_scheme": "Kuvien väripaletti. Automaattinen seuraa niitä näyttävän laitteen vaaleaa tai tummaa tilaa.",
           "relief_color": "Maaston viivojen väri.",
           "relief_custom_color": "Valitsemasi väri maaston viivoille.",
+          "relief_width": "Maaston viivojen paksuus 1:stä (ohuin) 10:een (paksuin); lähellä olevat viivat pysyvät kaukaisia paksumpina.",
           "show_course": "Piirtää auringon kulun päivän aikana ja pisteen jokaisen tasatunnin kohdalle.",
           "course_color": "Auringon radan ja sen tuntipisteiden väri.",
           "course_custom_color": "Valitsemasi väri auringon radalle ja sen tuntipisteille.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Korkeusruutujen lataus epäonnistui ({error}). Tarkista, että Home Assistant saa yhteyden osoitteeseen s3.amazonaws.com, ja yritä uudelleen.",
+      "invalid_relief_width": "Anna maaston viivojen paksuus väliltä 1–10.",
       "invalid_site": "Havainnoijan sijainti tai korkeus on sallitun alueen ulkopuolella.",
       "moon_incomplete": "Kuu tarvitsee sekä atsimuutin että korkeuskulman.",
       "tilt_without_moon": "Kuun kallistus edellyttää kuun atsimuuttia ja korkeuskulmaa.",
@@ -106,6 +109,7 @@
           "color_scheme": "Värimalli",
           "relief_color": "Maaston väri",
           "relief_custom_color": "Mukautettu maaston väri",
+          "relief_width": "Maaston viivojen paksuus",
           "show_course": "Näytä auringon rata",
           "course_color": "Auringon radan väri",
           "course_custom_color": "Mukautettu auringon radan väri",
@@ -123,6 +127,7 @@
           "color_scheme": "Kuvien väripaletti. Automaattinen seuraa niitä näyttävän laitteen vaaleaa tai tummaa tilaa.",
           "relief_color": "Maaston viivojen väri.",
           "relief_custom_color": "Valitsemasi väri maaston viivoille.",
+          "relief_width": "Maaston viivojen paksuus 1:stä (ohuin) 10:een (paksuin); lähellä olevat viivat pysyvät kaukaisia paksumpina.",
           "show_course": "Piirtää auringon kulun päivän aikana ja pisteen jokaisen tasatunnin kohdalle.",
           "course_color": "Auringon radan ja sen tuntipisteiden väri.",
           "course_custom_color": "Valitsemasi väri auringon radalle ja sen tuntipisteille.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Tätä rajausta ei voi piirtää: syötä atsimuutit kokonaisina asteina ja yläreunan korkeuskulma alareunan korkeuskulmaa suuremmaksi."
+      "invalid_frame": "Tätä rajausta ei voi piirtää: syötä atsimuutit kokonaisina asteina ja yläreunan korkeuskulma alareunan korkeuskulmaa suuremmaksi.",
+      "invalid_relief_width": "Anna maaston viivojen paksuus väliltä 1–10."
     }
   },
   "entity": {

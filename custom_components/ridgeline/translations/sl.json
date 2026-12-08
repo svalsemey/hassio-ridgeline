@@ -56,6 +56,7 @@
           "color_scheme": "Barvna shema",
           "relief_color": "Barva reliefa",
           "relief_custom_color": "Barva reliefa po meri",
+          "relief_width": "Debelina črt reliefa",
           "show_course": "Prikaži pot Sonca",
           "course_color": "Barva poti Sonca",
           "course_custom_color": "Barva poti Sonca po meri",
@@ -68,6 +69,7 @@
           "color_scheme": "Paleta slik. Možnost Samodejna sledi svetlemu ali temnemu načinu naprave, ki jih prikazuje.",
           "relief_color": "Barva črt reliefa.",
           "relief_custom_color": "Barva po vaši izbiri za črte reliefa.",
+          "relief_width": "Debelina črt reliefa, od 1 (najtanjša) do 10 (najdebelejša); bližnje črte ostanejo debelejše od oddaljenih.",
           "show_course": "Izriše pot Sonca čez dan, s piko ob vsaki polni uri.",
           "course_color": "Barva poti Sonca in njenih urnih pik.",
           "course_custom_color": "Barva po vaši izbiri za pot Sonca in njene urne pike.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Ploščic višinskih podatkov ni bilo mogoče prenesti ({error}). Preverite, ali lahko Home Assistant doseže s3.amazonaws.com, in poskusite znova.",
+      "invalid_relief_width": "Vnesite debelino črt reliefa od 1 do 10.",
       "invalid_site": "Lokacija ali višina opazovalca je zunaj dovoljenega obsega.",
       "moon_incomplete": "Luna potrebuje tako azimut kot višino.",
       "tilt_without_moon": "Nagib Lune zahteva azimut in višino Lune.",
@@ -106,6 +109,7 @@
           "color_scheme": "Barvna shema",
           "relief_color": "Barva reliefa",
           "relief_custom_color": "Barva reliefa po meri",
+          "relief_width": "Debelina črt reliefa",
           "show_course": "Prikaži pot Sonca",
           "course_color": "Barva poti Sonca",
           "course_custom_color": "Barva poti Sonca po meri",
@@ -123,6 +127,7 @@
           "color_scheme": "Paleta slik. Možnost Samodejna sledi svetlemu ali temnemu načinu naprave, ki jih prikazuje.",
           "relief_color": "Barva črt reliefa.",
           "relief_custom_color": "Barva po vaši izbiri za črte reliefa.",
+          "relief_width": "Debelina črt reliefa, od 1 (najtanjša) do 10 (najdebelejša); bližnje črte ostanejo debelejše od oddaljenih.",
           "show_course": "Izriše pot Sonca čez dan, s piko ob vsaki polni uri.",
           "course_color": "Barva poti Sonca in njenih urnih pik.",
           "course_custom_color": "Barva po vaši izbiri za pot Sonca in njene urne pike.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Tega izreza ni mogoče izrisati: azimute vnesite v celih stopinjah, višino zgornjega roba pa večjo od višine spodnjega roba."
+      "invalid_frame": "Tega izreza ni mogoče izrisati: azimute vnesite v celih stopinjah, višino zgornjega roba pa večjo od višine spodnjega roba.",
+      "invalid_relief_width": "Vnesite debelino črt reliefa od 1 do 10."
     }
   },
   "entity": {

@@ -56,6 +56,7 @@
           "color_scheme": "配色方案",
           "relief_color": "地形颜色",
           "relief_custom_color": "自定义地形颜色",
+          "relief_width": "地形线条粗细",
           "show_course": "显示太阳轨迹",
           "course_color": "太阳轨迹颜色",
           "course_custom_color": "自定义太阳轨迹颜色",
@@ -68,6 +69,7 @@
           "color_scheme": "图像的调色板。“自动”会跟随显示图像的设备的浅色或深色模式。",
           "relief_color": "地形线条的颜色。",
           "relief_custom_color": "您为地形线条选择的颜色。",
+          "relief_width": "地形线条的粗细，从 1（最细）到 10（最粗）；近处的线条始终比远处的粗。",
           "show_course": "绘制太阳一天中经过的路径，并在每个整点标出一个圆点。",
           "course_color": "太阳轨迹及其整点圆点的颜色。",
           "course_custom_color": "您为太阳轨迹及其整点圆点选择的颜色。",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "无法下载高程瓦片（{error}）。请检查 Home Assistant 是否可以访问 s3.amazonaws.com，然后重试。",
+      "invalid_relief_width": "请输入 1 到 10 之间的地形线条粗细。",
       "invalid_site": "观测者位置或高度超出范围。",
       "moon_incomplete": "月亮需要同时设置方位角和高度角。",
       "tilt_without_moon": "月亮倾斜角需要同时设置月亮方位角和高度角。",
@@ -106,6 +109,7 @@
           "color_scheme": "配色方案",
           "relief_color": "地形颜色",
           "relief_custom_color": "自定义地形颜色",
+          "relief_width": "地形线条粗细",
           "show_course": "显示太阳轨迹",
           "course_color": "太阳轨迹颜色",
           "course_custom_color": "自定义太阳轨迹颜色",
@@ -123,6 +127,7 @@
           "color_scheme": "图像的调色板。“自动”会跟随显示图像的设备的浅色或深色模式。",
           "relief_color": "地形线条的颜色。",
           "relief_custom_color": "您为地形线条选择的颜色。",
+          "relief_width": "地形线条的粗细，从 1（最细）到 10（最粗）；近处的线条始终比远处的粗。",
           "show_course": "绘制太阳一天中经过的路径，并在每个整点标出一个圆点。",
           "course_color": "太阳轨迹及其整点圆点的颜色。",
           "course_custom_color": "您为太阳轨迹及其整点圆点选择的颜色。",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "无法绘制此取景范围：请以整数度输入方位角，并使上边缘高度角高于下边缘高度角。"
+      "invalid_frame": "无法绘制此取景范围：请以整数度输入方位角，并使上边缘高度角高于下边缘高度角。",
+      "invalid_relief_width": "请输入 1 到 10 之间的地形线条粗细。"
     }
   },
   "entity": {

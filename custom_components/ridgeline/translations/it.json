@@ -56,6 +56,7 @@
           "color_scheme": "Schema di colori",
           "relief_color": "Colore del rilievo",
           "relief_custom_color": "Colore personalizzato del rilievo",
+          "relief_width": "Spessore delle linee del rilievo",
           "show_course": "Mostra il percorso del sole",
           "course_color": "Colore del percorso del sole",
           "course_custom_color": "Colore personalizzato del percorso del sole",
@@ -68,6 +69,7 @@
           "color_scheme": "Tavolozza delle immagini. Automatico segue la modalità chiara o scura del dispositivo che le mostra.",
           "relief_color": "Colore delle linee del rilievo.",
           "relief_custom_color": "Colore che preferisci per le linee del rilievo.",
+          "relief_width": "Spessore delle linee del rilievo, da 1 (il più sottile) a 10 (il più spesso); le linee vicine restano più spesse di quelle lontane.",
           "show_course": "Disegna il percorso del sole durante la giornata, con un punto a ogni ora esatta.",
           "course_color": "Colore del percorso del sole e dei suoi punti orari.",
           "course_custom_color": "Colore che preferisci per il percorso del sole e i suoi punti orari.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Impossibile scaricare i tasselli altimetrici ({error}). Verifica che Home Assistant possa raggiungere s3.amazonaws.com, quindi riprova.",
+      "invalid_relief_width": "Inserisci uno spessore delle linee del rilievo da 1 a 10.",
       "invalid_site": "La posizione o l’altezza dell’osservatore è fuori dall’intervallo consentito.",
       "moon_incomplete": "La luna richiede sia l’azimut sia l’elevazione.",
       "tilt_without_moon": "L’inclinazione della luna richiede l’azimut e l’elevazione della luna.",
@@ -106,6 +109,7 @@
           "color_scheme": "Schema di colori",
           "relief_color": "Colore del rilievo",
           "relief_custom_color": "Colore personalizzato del rilievo",
+          "relief_width": "Spessore delle linee del rilievo",
           "show_course": "Mostra il percorso del sole",
           "course_color": "Colore del percorso del sole",
           "course_custom_color": "Colore personalizzato del percorso del sole",
@@ -123,6 +127,7 @@
           "color_scheme": "Tavolozza delle immagini. Automatico segue la modalità chiara o scura del dispositivo che le mostra.",
           "relief_color": "Colore delle linee del rilievo.",
           "relief_custom_color": "Colore che preferisci per le linee del rilievo.",
+          "relief_width": "Spessore delle linee del rilievo, da 1 (il più sottile) a 10 (il più spesso); le linee vicine restano più spesse di quelle lontane.",
           "show_course": "Disegna il percorso del sole durante la giornata, con un punto a ogni ora esatta.",
           "course_color": "Colore del percorso del sole e dei suoi punti orari.",
           "course_custom_color": "Colore che preferisci per il percorso del sole e i suoi punti orari.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Impossibile disegnare questa inquadratura: inserisci gli azimut in gradi interi e un’elevazione del bordo superiore maggiore di quella del bordo inferiore."
+      "invalid_frame": "Impossibile disegnare questa inquadratura: inserisci gli azimut in gradi interi e un’elevazione del bordo superiore maggiore di quella del bordo inferiore.",
+      "invalid_relief_width": "Inserisci uno spessore delle linee del rilievo da 1 a 10."
     }
   },
   "entity": {

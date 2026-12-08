@@ -38,7 +38,7 @@ FRAMES = [Frame(), NORTH, FULL_TURN]
 GROUP = '<g class="l" fill="none" stroke-linejoin="round" stroke-linecap="round">'
 NUMBER = re.compile(r"-?(?:\d+\.?\d*|\.\d+)")
 PATH = re.compile(
-    r'<path stroke-width="([^"]+)" stroke-opacity="([^"]+)"'
+    r'<path stroke-width="([^"]+)" style="--w:\1" stroke-opacity="([^"]+)"'
     r' vector-effect="non-scaling-stroke" d="(M[^"]+)"/>'
 )
 
@@ -166,7 +166,7 @@ def test_without_data() -> None:
     assert (relief.silhouettes, relief.details) == (0, 0)
     # The skyline is the astronomical horizon at the end of the rays.
     assert relief.body == (
-        f'{GROUP}<path stroke-width="1.5" stroke-opacity="0.65"'
+        f'{GROUP}<path stroke-width="1.5" style="--w:1.5" stroke-opacity="0.65"'
         ' vector-effect="non-scaling-stroke" d="M0 700l2400 0"/></g>'
     )
     assert relief.ground == "M0 760l0-60 2400 0 0 60Z"

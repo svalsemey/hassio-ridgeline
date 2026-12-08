@@ -56,6 +56,7 @@
           "color_scheme": "Kleurenschema",
           "relief_color": "Reliëfkleur",
           "relief_custom_color": "Aangepaste reliëfkleur",
+          "relief_width": "Lijndikte van het reliëf",
           "show_course": "Zonnebaan tonen",
           "course_color": "Kleur van de zonnebaan",
           "course_custom_color": "Aangepaste kleur van de zonnebaan",
@@ -68,6 +69,7 @@
           "color_scheme": "Kleurenpalet van de afbeeldingen. Automatisch volgt de lichte of donkere modus van het apparaat dat ze weergeeft.",
           "relief_color": "Kleur van de reliëflijnen.",
           "relief_custom_color": "Kleur naar keuze voor de reliëflijnen.",
+          "relief_width": "Dikte van de reliëflijnen, van 1 (dunst) tot 10 (dikst); nabije lijnen blijven dikker dan verre.",
           "show_course": "Tekent de weg van de zon over de dag, met een stip op elk heel uur.",
           "course_color": "Kleur van de zonnebaan en de uurstippen.",
           "course_custom_color": "Kleur naar keuze voor de zonnebaan en de uurstippen.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "De hoogtetegels konden niet worden gedownload ({error}). Controleer of Home Assistant s3.amazonaws.com kan bereiken en probeer het opnieuw.",
+      "invalid_relief_width": "Voer een lijndikte van het reliëf van 1 tot 10 in.",
       "invalid_site": "De locatie of hoogte van de waarnemer valt buiten het toegestane bereik.",
       "moon_incomplete": "Voor de maan zijn zowel het azimut als de hoogte nodig.",
       "tilt_without_moon": "De kanteling van de maan vereist het azimut en de hoogte van de maan.",
@@ -106,6 +109,7 @@
           "color_scheme": "Kleurenschema",
           "relief_color": "Reliëfkleur",
           "relief_custom_color": "Aangepaste reliëfkleur",
+          "relief_width": "Lijndikte van het reliëf",
           "show_course": "Zonnebaan tonen",
           "course_color": "Kleur van de zonnebaan",
           "course_custom_color": "Aangepaste kleur van de zonnebaan",
@@ -123,6 +127,7 @@
           "color_scheme": "Kleurenpalet van de afbeeldingen. Automatisch volgt de lichte of donkere modus van het apparaat dat ze weergeeft.",
           "relief_color": "Kleur van de reliëflijnen.",
           "relief_custom_color": "Kleur naar keuze voor de reliëflijnen.",
+          "relief_width": "Dikte van de reliëflijnen, van 1 (dunst) tot 10 (dikst); nabije lijnen blijven dikker dan verre.",
           "show_course": "Tekent de weg van de zon over de dag, met een stip op elk heel uur.",
           "course_color": "Kleur van de zonnebaan en de uurstippen.",
           "course_custom_color": "Kleur naar keuze voor de zonnebaan en de uurstippen.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Deze uitsnede kan niet worden getekend: voer de azimuts in hele graden in en kies voor de bovenrand een grotere hoogte dan voor de onderrand."
+      "invalid_frame": "Deze uitsnede kan niet worden getekend: voer de azimuts in hele graden in en kies voor de bovenrand een grotere hoogte dan voor de onderrand.",
+      "invalid_relief_width": "Voer een lijndikte van het reliëf van 1 tot 10 in."
     }
   },
   "entity": {

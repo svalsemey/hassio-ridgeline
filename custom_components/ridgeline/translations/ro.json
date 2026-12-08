@@ -56,6 +56,7 @@
           "color_scheme": "Schemă de culori",
           "relief_color": "Culoarea reliefului",
           "relief_custom_color": "Culoare personalizată a reliefului",
+          "relief_width": "Grosimea liniilor reliefului",
           "show_course": "Afișează traiectoria soarelui",
           "course_color": "Culoarea traiectoriei soarelui",
           "course_custom_color": "Culoare personalizată a traiectoriei soarelui",
@@ -68,6 +69,7 @@
           "color_scheme": "Paleta imaginilor. Automat urmează modul luminos sau întunecat al dispozitivului care le afișează.",
           "relief_color": "Culoarea liniilor reliefului.",
           "relief_custom_color": "Culoarea aleasă de tine pentru liniile reliefului.",
+          "relief_width": "Grosimea liniilor reliefului, de la 1 (cea mai subțire) la 10 (cea mai groasă); liniile apropiate rămân mai groase decât cele îndepărtate.",
           "show_course": "Desenează drumul soarelui de-a lungul zilei, cu un punct la fiecare oră fixă.",
           "course_color": "Culoarea traiectoriei soarelui și a punctelor ei orare.",
           "course_custom_color": "Culoarea aleasă de tine pentru traiectoria soarelui și punctele ei orare.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Plăcile de altitudine nu au putut fi descărcate ({error}). Verifică dacă Home Assistant poate accesa s3.amazonaws.com, apoi încearcă din nou.",
+      "invalid_relief_width": "Introdu o grosime a liniilor reliefului între 1 și 10.",
       "invalid_site": "Locația sau înălțimea observatorului este în afara intervalului permis.",
       "moon_incomplete": "Luna are nevoie atât de azimut, cât și de elevație.",
       "tilt_without_moon": "Înclinarea lunii necesită azimutul și elevația lunii.",
@@ -106,6 +109,7 @@
           "color_scheme": "Schemă de culori",
           "relief_color": "Culoarea reliefului",
           "relief_custom_color": "Culoare personalizată a reliefului",
+          "relief_width": "Grosimea liniilor reliefului",
           "show_course": "Afișează traiectoria soarelui",
           "course_color": "Culoarea traiectoriei soarelui",
           "course_custom_color": "Culoare personalizată a traiectoriei soarelui",
@@ -123,6 +127,7 @@
           "color_scheme": "Paleta imaginilor. Automat urmează modul luminos sau întunecat al dispozitivului care le afișează.",
           "relief_color": "Culoarea liniilor reliefului.",
           "relief_custom_color": "Culoarea aleasă de tine pentru liniile reliefului.",
+          "relief_width": "Grosimea liniilor reliefului, de la 1 (cea mai subțire) la 10 (cea mai groasă); liniile apropiate rămân mai groase decât cele îndepărtate.",
           "show_course": "Desenează drumul soarelui de-a lungul zilei, cu un punct la fiecare oră fixă.",
           "course_color": "Culoarea traiectoriei soarelui și a punctelor ei orare.",
           "course_custom_color": "Culoarea aleasă de tine pentru traiectoria soarelui și punctele ei orare.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Această încadrare nu poate fi desenată: introdu azimuturile în grade întregi și o elevație a marginii de sus mai mare decât cea a marginii de jos."
+      "invalid_frame": "Această încadrare nu poate fi desenată: introdu azimuturile în grade întregi și o elevație a marginii de sus mai mare decât cea a marginii de jos.",
+      "invalid_relief_width": "Introdu o grosime a liniilor reliefului între 1 și 10."
     }
   },
   "entity": {

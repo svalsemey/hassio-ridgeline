@@ -56,6 +56,7 @@
           "color_scheme": "Farbschema",
           "relief_color": "Relieffarbe",
           "relief_custom_color": "Eigene Relieffarbe",
+          "relief_width": "Strichstärke des Reliefs",
           "show_course": "Sonnenbahn anzeigen",
           "course_color": "Farbe der Sonnenbahn",
           "course_custom_color": "Eigene Farbe der Sonnenbahn",
@@ -68,6 +69,7 @@
           "color_scheme": "Farbpalette der Bilder. „Automatisch“ folgt dem hellen oder dunklen Modus des Geräts, das sie anzeigt.",
           "relief_color": "Farbe der Relieflinien.",
           "relief_custom_color": "Farbe deiner Wahl für die Relieflinien.",
+          "relief_width": "Stärke der Relieflinien, von 1 (am feinsten) bis 10 (am kräftigsten); nahe Linien bleiben kräftiger als ferne.",
           "show_course": "Zeichnet den Weg der Sonne über den Tag, mit einem Punkt zu jeder vollen Stunde.",
           "course_color": "Farbe der Sonnenbahn und ihrer Stundenpunkte.",
           "course_custom_color": "Farbe deiner Wahl für die Sonnenbahn und ihre Stundenpunkte.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Die Höhenkacheln konnten nicht heruntergeladen werden ({error}). Prüfe, ob Home Assistant s3.amazonaws.com erreichen kann, und versuche es erneut.",
+      "invalid_relief_width": "Gib eine Strichstärke des Reliefs von 1 bis 10 ein.",
       "invalid_site": "Standort oder Höhe des Beobachters liegen außerhalb des zulässigen Bereichs.",
       "moon_incomplete": "Für den Mond werden sowohl der Azimut als auch die Höhe benötigt.",
       "tilt_without_moon": "Die Mondneigung erfordert Mondazimut und Mondhöhe.",
@@ -106,6 +109,7 @@
           "color_scheme": "Farbschema",
           "relief_color": "Relieffarbe",
           "relief_custom_color": "Eigene Relieffarbe",
+          "relief_width": "Strichstärke des Reliefs",
           "show_course": "Sonnenbahn anzeigen",
           "course_color": "Farbe der Sonnenbahn",
           "course_custom_color": "Eigene Farbe der Sonnenbahn",
@@ -123,6 +127,7 @@
           "color_scheme": "Farbpalette der Bilder. „Automatisch“ folgt dem hellen oder dunklen Modus des Geräts, das sie anzeigt.",
           "relief_color": "Farbe der Relieflinien.",
           "relief_custom_color": "Farbe deiner Wahl für die Relieflinien.",
+          "relief_width": "Stärke der Relieflinien, von 1 (am feinsten) bis 10 (am kräftigsten); nahe Linien bleiben kräftiger als ferne.",
           "show_course": "Zeichnet den Weg der Sonne über den Tag, mit einem Punkt zu jeder vollen Stunde.",
           "course_color": "Farbe der Sonnenbahn und ihrer Stundenpunkte.",
           "course_custom_color": "Farbe deiner Wahl für die Sonnenbahn und ihre Stundenpunkte.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Dieser Bildausschnitt kann nicht gezeichnet werden: Gib die Azimute in ganzen Grad ein und wähle für den oberen Rand eine größere Höhe als für den unteren."
+      "invalid_frame": "Dieser Bildausschnitt kann nicht gezeichnet werden: Gib die Azimute in ganzen Grad ein und wähle für den oberen Rand eine größere Höhe als für den unteren.",
+      "invalid_relief_width": "Gib eine Strichstärke des Reliefs von 1 bis 10 ein."
     }
   },
   "entity": {

@@ -56,6 +56,7 @@
           "color_scheme": "Színséma",
           "relief_color": "Domborzat színe",
           "relief_custom_color": "Egyéni domborzatszín",
+          "relief_width": "A domborzat vonalvastagsága",
           "show_course": "A Nap pályájának megjelenítése",
           "course_color": "A Nap pályájának színe",
           "course_custom_color": "A Nap pályájának egyéni színe",
@@ -68,6 +69,7 @@
           "color_scheme": "A képek palettája. Az Automatikus beállítás a képeket megjelenítő eszköz világos vagy sötét módját követi.",
           "relief_color": "A domborzat vonalainak színe.",
           "relief_custom_color": "Az Ön által választott szín a domborzat vonalaihoz.",
+          "relief_width": "A domborzat vonalainak vastagsága 1-től (legvékonyabb) 10-ig (legvastagabb); a közeli vonalak vastagabbak maradnak a távoliaknál.",
           "show_course": "Megrajzolja a Nap útját a nap folyamán, minden egész óránál egy ponttal.",
           "course_color": "A Nap pályájának és óránkénti pontjainak színe.",
           "course_custom_color": "Az Ön által választott szín a Nap pályájához és óránkénti pontjaihoz.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "A magassági csempéket nem sikerült letölteni ({error}). Ellenőrizze, hogy a Home Assistant eléri-e az s3.amazonaws.com címet, majd próbálja újra.",
+      "invalid_relief_width": "Adjon meg 1 és 10 közötti vonalvastagságot a domborzathoz.",
       "invalid_site": "A megfigyelő helye vagy magassága kívül esik a megengedett tartományon.",
       "moon_incomplete": "A Holdhoz az azimut és a magasság is szükséges.",
       "tilt_without_moon": "A Hold dőlésszögéhez a Hold azimutja és magassága is szükséges.",
@@ -106,6 +109,7 @@
           "color_scheme": "Színséma",
           "relief_color": "Domborzat színe",
           "relief_custom_color": "Egyéni domborzatszín",
+          "relief_width": "A domborzat vonalvastagsága",
           "show_course": "A Nap pályájának megjelenítése",
           "course_color": "A Nap pályájának színe",
           "course_custom_color": "A Nap pályájának egyéni színe",
@@ -123,6 +127,7 @@
           "color_scheme": "A képek palettája. Az Automatikus beállítás a képeket megjelenítő eszköz világos vagy sötét módját követi.",
           "relief_color": "A domborzat vonalainak színe.",
           "relief_custom_color": "Az Ön által választott szín a domborzat vonalaihoz.",
+          "relief_width": "A domborzat vonalainak vastagsága 1-től (legvékonyabb) 10-ig (legvastagabb); a közeli vonalak vastagabbak maradnak a távoliaknál.",
           "show_course": "Megrajzolja a Nap útját a nap folyamán, minden egész óránál egy ponttal.",
           "course_color": "A Nap pályájának és óránkénti pontjainak színe.",
           "course_custom_color": "Az Ön által választott szín a Nap pályájához és óránkénti pontjaihoz.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Ez a kivágás nem rajzolható meg: az azimutokat egész fokban adja meg, a felső szél magasságát pedig nagyobbra, mint az alsó szélét."
+      "invalid_frame": "Ez a kivágás nem rajzolható meg: az azimutokat egész fokban adja meg, a felső szél magasságát pedig nagyobbra, mint az alsó szélét.",
+      "invalid_relief_width": "Adjon meg 1 és 10 közötti vonalvastagságot a domborzathoz."
     }
   },
   "entity": {

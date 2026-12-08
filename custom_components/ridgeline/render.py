@@ -26,6 +26,7 @@ from .const import (
     ATTRIBUTION,
     COLOR_OPTIONS,
     CONF_COLOR_SCHEME,
+    CONF_RELIEF_WIDTH,
     CONF_SHOW_COURSE,
     CONF_SHOW_RIDGE_TIMES,
     CONF_TIME_FORMAT,
@@ -33,9 +34,12 @@ from .const import (
     DEFAULT_COURSE_COLOR,
     DEFAULT_CUSTOM_COLOR,
     DEFAULT_RELIEF_COLOR,
+    DEFAULT_RELIEF_WIDTH,
     DEFAULT_RIDGE_TIMES_COLOR,
     DEFAULT_SHOW_COURSE,
     DEFAULT_SHOW_RIDGE_TIMES,
+    MAX_RELIEF_WIDTH,
+    MIN_RELIEF_WIDTH,
     ColorChoice,
     ColorScheme,
     TimeFormat,
@@ -100,6 +104,10 @@ _EDGE_INSET_EM: Final = 0.2
 _ARROW_RISE_EM: Final = 0.25
 _TIME_RISE_EM: Final = 1.25
 _LABEL_HEIGHT_EM: Final = _TIME_RISE_EM + 1
+# Ratio of the relief stroke widths of two consecutive weight levels: equal
+# ratios look like equal steps, from 0.28 times the computed widths at the
+# finest level to 1.44 times at the boldest.
+_RELIEF_WIDTH_STEP: Final = 1.2
 # Named colours and lit moon of each colour scheme. An SVG image cannot read the CSS variables of the page, so the theme
 # colours are the primary and secondary text colours of the default theme of
 # the Home Assistant frontend; blue gray belongs to the integration.
@@ -147,11 +155,13 @@ class Style:
 
     The relief, the sun course with its hour dots and the ridge labels each
     take a named colour of the colour scheme or a custom colour; the course
-    and the labels can be left out.
+    and the labels can be left out. relief_width is the weight level of the
+    relief lines.
     """
 
     color_scheme: ColorScheme = DEFAULT_COLOR_SCHEME
     relief_color: Color = DEFAULT_RELIEF_COLOR
+    relief_width: float = DEFAULT_RELIEF_WIDTH
     course_color: Color = DEFAULT_COURSE_COLOR
     ridge_times_color: Color = DEFAULT_RIDGE_TIMES_COLOR
     show_course: bool = DEFAULT_SHOW_COURSE
@@ -159,12 +169,18 @@ class Style:
     hour_24: bool = True
 
     def __post_init__(self) -> None:
-        """Reject an unknown colour scheme or an invalid colour.
+        """Reject an unknown colour scheme, an invalid colour or weight level.
 
-        CUSTOM is not a colour: the custom colour itself is expected.
+        CUSTOM is not a colour: the custom colour itself is expected. The
+        comparisons of the weight level also reject NaN.
         """
         if self.color_scheme not in ColorScheme:
             raise ValueError(f"unknown colour scheme {self.color_scheme!r}")
+        if not MIN_RELIEF_WIDTH <= self.relief_width <= MAX_RELIEF_WIDTH:
+            raise ValueError(
+                f"relief width {self.relief_width!r} outside"
+                f" {MIN_RELIEF_WIDTH} to {MAX_RELIEF_WIDTH}"
+            )
         if (
             invalid := next(
                 (
@@ -205,6 +221,7 @@ class Style:
                 options.get(CONF_COLOR_SCHEME, DEFAULT_COLOR_SCHEME)
             ),
             relief_color=relief,
+            relief_width=options.get(CONF_RELIEF_WIDTH, DEFAULT_RELIEF_WIDTH),
             course_color=course,
             ridge_times_color=ridge_times,
             show_course=options.get(CONF_SHOW_COURSE, DEFAULT_SHOW_COURSE),
@@ -302,10 +319,11 @@ def _rules(style: Style, scheme: ColorScheme) -> str:
 def _style_sheet(style: Style) -> str:
     """Return the style sheet of the document.
 
-    Classes: l strokes the relief, c the sun course, t fills the ridge
-    labels, m paints the moon and mk scales the markers on small renders. The automatic scheme follows
-    prefers-color-scheme, which an SVG image takes from the color-scheme of
-    the page showing it.
+    Classes: l strokes the relief, whose paths scale their --w width by the
+    weight level, c the sun course, t fills the ridge labels, m paints the
+    moon and mk scales the markers on small renders. The automatic scheme
+    follows prefers-color-scheme, which an SVG image takes from the
+    color-scheme of the page showing it.
     """
     return (
         "<style>"
@@ -315,7 +333,9 @@ def _style_sheet(style: Style) -> str:
             if style.color_scheme is ColorScheme.AUTO
             else _rules(style, style.color_scheme)
         )
-        + f"@media (max-width:{_SMALL_VIEWPORT_PX}px)"
+        + ".l>path{stroke-width:calc(var(--w)*"
+        f"{_RELIEF_WIDTH_STEP ** (style.relief_width - DEFAULT_RELIEF_WIDTH):.3g}px)}}"
+        f"@media (max-width:{_SMALL_VIEWPORT_PX}px)"
         f"{{.mk{{scale:{_SMALL_MARKER_SCALE:g}}}}}</style>"
     )
 

@@ -56,6 +56,7 @@
           "color_scheme": "Fargeskjema",
           "relief_color": "Relieffarge",
           "relief_custom_color": "Egendefinert relieffarge",
+          "relief_width": "Strektykkelse for relieffet",
           "show_course": "Vis solbanen",
           "course_color": "Solbanens farge",
           "course_custom_color": "Egendefinert farge på solbanen",
@@ -68,6 +69,7 @@
           "color_scheme": "Fargepalett for bildene. Automatisk følger lys eller mørk modus på enheten som viser dem.",
           "relief_color": "Farge på relieffets linjer.",
           "relief_custom_color": "Farge du velger for relieffets linjer.",
+          "relief_width": "Tykkelsen på relieffets linjer, fra 1 (tynnest) til 10 (tykkest); nære linjer forblir tykkere enn fjerne.",
           "show_course": "Tegner solens vei gjennom dagen, med en prikk ved hver hele time.",
           "course_color": "Farge på solbanen og timeprikkene.",
           "course_custom_color": "Farge du velger for solbanen og timeprikkene.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Høydeflisene kunne ikke lastes ned ({error}). Kontroller at Home Assistant har tilgang til s3.amazonaws.com, og prøv igjen.",
+      "invalid_relief_width": "Angi en strektykkelse for relieffet fra 1 til 10.",
       "invalid_site": "Observatørens plassering eller høyde er utenfor tillatt område.",
       "moon_incomplete": "Månen trenger både asimut og høyde.",
       "tilt_without_moon": "Månens helning krever månens asimut og høyde.",
@@ -106,6 +109,7 @@
           "color_scheme": "Fargeskjema",
           "relief_color": "Relieffarge",
           "relief_custom_color": "Egendefinert relieffarge",
+          "relief_width": "Strektykkelse for relieffet",
           "show_course": "Vis solbanen",
           "course_color": "Solbanens farge",
           "course_custom_color": "Egendefinert farge på solbanen",
@@ -123,6 +127,7 @@
           "color_scheme": "Fargepalett for bildene. Automatisk følger lys eller mørk modus på enheten som viser dem.",
           "relief_color": "Farge på relieffets linjer.",
           "relief_custom_color": "Farge du velger for relieffets linjer.",
+          "relief_width": "Tykkelsen på relieffets linjer, fra 1 (tynnest) til 10 (tykkest); nære linjer forblir tykkere enn fjerne.",
           "show_course": "Tegner solens vei gjennom dagen, med en prikk ved hver hele time.",
           "course_color": "Farge på solbanen og timeprikkene.",
           "course_custom_color": "Farge du velger for solbanen og timeprikkene.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Dette utsnittet kan ikke tegnes: angi asimutene i hele grader, og sørg for at høyden ved øvre kant er større enn ved nedre kant."
+      "invalid_frame": "Dette utsnittet kan ikke tegnes: angi asimutene i hele grader, og sørg for at høyden ved øvre kant er større enn ved nedre kant.",
+      "invalid_relief_width": "Angi en strektykkelse for relieffet fra 1 til 10."
     }
   },
   "entity": {

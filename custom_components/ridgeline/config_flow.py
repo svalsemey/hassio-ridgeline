@@ -66,6 +66,7 @@ from .const import (
     CONF_OBSERVER_HEIGHT,
     CONF_RELIEF_COLOR,
     CONF_RELIEF_CUSTOM_COLOR,
+    CONF_RELIEF_WIDTH,
     CONF_RIDGE_TIMES_COLOR,
     CONF_RIDGE_TIMES_CUSTOM_COLOR,
     CONF_SHOW_COURSE,
@@ -81,13 +82,16 @@ from .const import (
     DEFAULT_ELEVATION_MIN,
     DEFAULT_OBSERVER_HEIGHT_M,
     DEFAULT_RELIEF_COLOR,
+    DEFAULT_RELIEF_WIDTH,
     DEFAULT_RIDGE_TIMES_COLOR,
     DEFAULT_SHOW_COURSE,
     DEFAULT_SHOW_RIDGE_TIMES,
     DEFAULT_TIME_FORMAT,
     DEFAULT_VISIBILITY_MARGIN,
     DOMAIN,
+    MAX_RELIEF_WIDTH,
     MAX_TILES,
+    MIN_RELIEF_WIDTH,
     MOON_ENTITY_KEYS,
     RADIUS_M,
     SUN_ENTITY_KEYS,
@@ -98,6 +102,7 @@ from .const import (
 from .coordinator import RidgelineConfigEntry
 from .downloader import RidgelineDownloadError, async_ensure_tiles
 from .models import Frame, Site
+from .render import Style
 from .terrain import TerrainError, TileKey, tile_keys
 
 # Title of the entries, which names their device and prefixes their entity ids.
@@ -187,6 +192,16 @@ APPEARANCE_SCHEMA: Final = probatio.Schema(
         **_color_fields(
             CONF_RELIEF_COLOR, CONF_RELIEF_CUSTOM_COLOR, DEFAULT_RELIEF_COLOR
         ),
+        probatio.Required(CONF_RELIEF_WIDTH, default=DEFAULT_RELIEF_WIDTH): (
+            NumberSelector(
+                NumberSelectorConfig(
+                    min=MIN_RELIEF_WIDTH,
+                    max=MAX_RELIEF_WIDTH,
+                    step=1,
+                    mode=NumberSelectorMode.SLIDER,
+                )
+            )
+        ),
         probatio.Required(CONF_SHOW_COURSE, default=DEFAULT_SHOW_COURSE): (
             BooleanSelector()
         ),
@@ -257,6 +272,19 @@ def _form_values(data: Mapping[str, Any]) -> dict[str, Any]:
             CONF_LONGITUDE: data[CONF_LONGITUDE],
         },
     }
+
+
+def _appearance_error(user_input: Mapping[str, Any]) -> str | None:
+    """Return the error of an appearance the renderer refuses, None if it is drawable.
+
+    The selectors check the range of the relief width, but not NaN, which
+    the API lets through; the other fields cannot make an invalid style.
+    """
+    try:
+        Style.from_options(user_input)
+    except ValueError:
+        return "invalid_relief_width"
+    return None
 
 
 def _source_errors(data: Mapping[str, Any]) -> dict[str, str]:
@@ -419,15 +447,23 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
         """Collect the appearance of the pictures, then create the entry with it.
 
         The location is checked again, before and after the form: another flow
-        may have created an entry there meanwhile.
+        may have created an entry there meanwhile. An appearance the renderer
+        refuses shows the form again with the submitted values.
         """
         self._abort_if_location_configured()
-        if user_input is None:
-            return self.async_show_form(
-                step_id="appearance", data_schema=APPEARANCE_SCHEMA
-            )
-        return self.async_create_entry(
-            title=_TITLE, data=self._data, options=user_input
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if (error := _appearance_error(user_input)) is None:
+                return self.async_create_entry(
+                    title=_TITLE, data=self._data, options=user_input
+                )
+            errors[CONF_RELIEF_WIDTH] = error
+        return self.async_show_form(
+            step_id="appearance",
+            data_schema=self.add_suggested_values_to_schema(
+                APPEARANCE_SCHEMA, user_input or {}
+            ),
+            errors=errors,
         )
 
     async def async_step_finish(
@@ -462,9 +498,9 @@ class RidgelineOptionsFlow(OptionsFlowWithReload):
         """Show and store the options.
 
         The stored options pre-fill the form, the defaults apply to the
-        others. The bounds must make a frame the coordinator accepts, which
-        the selectors alone do not guarantee: they check neither the whole
-        degrees nor NaN.
+        others. The bounds must make a frame the coordinator accepts, and the
+        appearance a style the renderer accepts, which the selectors alone do
+        not guarantee: they check neither the whole degrees nor NaN.
         """
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -472,7 +508,9 @@ class RidgelineOptionsFlow(OptionsFlowWithReload):
                 Frame.from_options(user_input)
             except ValueError:
                 errors["base"] = "invalid_frame"
-            else:
+            if (error := _appearance_error(user_input)) is not None:
+                errors[CONF_RELIEF_WIDTH] = error
+            if not errors:
                 return self.async_create_entry(data=user_input)
         return self.async_show_form(
             step_id="init",

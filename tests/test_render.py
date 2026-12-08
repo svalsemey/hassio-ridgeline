@@ -41,6 +41,8 @@ DARK = (
     ".l{stroke:#B0BEC5}.c{stroke:#9B9B9B}.t{fill:#9B9B9B}"
     ".m{fill:#ECEFF1;stroke:#ECEFF1}"
 )
+# Stroke rule of the relief at the default weight level, and markers rule.
+WIDTH_RULE = ".l>path{stroke-width:calc(var(--w)*1px)}"
 SMALL_RULES = "@media (max-width:900px){.mk{scale:1.5}}"
 # Rendered widths bounding the label bands, widest first.
 BOUNDS = [
@@ -630,7 +632,19 @@ def test_markers_across_seam(scene: Scene, centres: list[str]) -> None:
 def test_style_sheet(style: Style, rules: str) -> None:
     """Test the palettes of the colour schemes and the colours of the elements."""
     assert _find(_parse(render(FRAME, _relief(), style)), "./style").text == (
-        f"{rules}{SMALL_RULES}"
+        f"{rules}{WIDTH_RULE}{SMALL_RULES}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("width", "factor"),
+    [(1, "0.279"), (7, "0.833"), (8, "1"), (9, "1.2"), (10, "1.44")],
+)
+def test_relief_width(width: int, factor: str) -> None:
+    """Test that each weight level scales the relief strokes by 1.2 from level 8."""
+    assert (
+        f".l>path{{stroke-width:calc(var(--w)*{factor}px)}}{SMALL_RULES}</style>"
+        in render(FRAME, _relief(), Style(relief_width=width))
     )
 
 
@@ -646,12 +660,16 @@ def test_style_sheet(style: Style, rules: str) -> None:
         {"ridge_times_color": "neon"},
         {"relief_color": ()},
         {"course_color": ""},
+        {"relief_width": 0.9},
+        {"relief_width": 11},
+        {"relief_width": float("nan")},
     ],
 )
 def test_style_invalid(options: dict[str, Any]) -> None:
     """Test that an unknown scheme or an invalid colour is rejected.
 
-    CUSTOM only chooses a colour: the style needs the colour itself.
+    CUSTOM only chooses a colour: the style needs the colour itself; the
+    weight level stays from 1 to 10.
     """
     with pytest.raises(ValueError):
         Style(**options)
@@ -666,6 +684,7 @@ def test_style_invalid(options: dict[str, Any]) -> None:
                 "color_scheme": "dark",
                 "relief_color": "secondary",
                 "relief_custom_color": [1, 2, 3],
+                "relief_width": 3.0,
                 "course_color": "custom",
                 "course_custom_color": [255, 128, 0],
                 "ridge_times_color": "custom",
@@ -676,6 +695,7 @@ def test_style_invalid(options: dict[str, Any]) -> None:
             Style(
                 color_scheme=ColorScheme.DARK,
                 relief_color=ColorChoice.SECONDARY,
+                relief_width=3.0,
                 course_color=(255, 128, 0),
                 ridge_times_color=(3, 169, 244),
                 show_course=False,

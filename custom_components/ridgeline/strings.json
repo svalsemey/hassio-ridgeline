@@ -56,6 +56,7 @@
           "color_scheme": "Color scheme",
           "relief_color": "Relief color",
           "relief_custom_color": "Custom relief color",
+          "relief_width": "Relief line width",
           "show_course": "Show the sun course",
           "course_color": "Sun course color",
           "course_custom_color": "Custom sun course color",
@@ -68,6 +69,7 @@
           "color_scheme": "Palette of the pictures. Automatic follows the light or dark mode of the device showing them.",
           "relief_color": "Color of the relief lines.",
           "relief_custom_color": "Color of your choice for the relief lines.",
+          "relief_width": "Thickness of the relief lines, from 1 (finest) to 10 (boldest); the near lines stay bolder than the distant ones.",
           "show_course": "Draws the path of the sun across the day, with a dot at each full hour.",
           "course_color": "Color of the sun course and of its hour dots.",
           "course_custom_color": "Color of your choice for the sun course and its hour dots.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "The elevation tiles could not be downloaded ({error}). Check that Home Assistant can reach s3.amazonaws.com, then try again.",
+      "invalid_relief_width": "Enter a relief line width from 1 to 10.",
       "invalid_site": "The observer location or height is out of range.",
       "moon_incomplete": "The moon needs both its azimuth and its elevation.",
       "tilt_without_moon": "The moon tilt requires the moon azimuth and elevation.",
@@ -106,6 +109,7 @@
           "color_scheme": "Color scheme",
           "relief_color": "Relief color",
           "relief_custom_color": "Custom relief color",
+          "relief_width": "Relief line width",
           "show_course": "Show the sun course",
           "course_color": "Sun course color",
           "course_custom_color": "Custom sun course color",
@@ -123,6 +127,7 @@
           "color_scheme": "Palette of the pictures. Automatic follows the light or dark mode of the device showing them.",
           "relief_color": "Color of the relief lines.",
           "relief_custom_color": "Color of your choice for the relief lines.",
+          "relief_width": "Thickness of the relief lines, from 1 (finest) to 10 (boldest); the near lines stay bolder than the distant ones.",
           "show_course": "Draws the path of the sun across the day, with a dot at each full hour.",
           "course_color": "Color of the sun course and of its hour dots.",
           "course_custom_color": "Color of your choice for the sun course and its hour dots.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "This frame cannot be drawn: enter the azimuths in whole degrees, and a top edge elevation above the bottom edge elevation."
+      "invalid_frame": "This frame cannot be drawn: enter the azimuths in whole degrees, and a top edge elevation above the bottom edge elevation.",
+      "invalid_relief_width": "Enter a relief line width from 1 to 10."
     }
   },
   "entity": {

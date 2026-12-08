@@ -56,6 +56,7 @@
           "color_scheme": "配色",
           "relief_color": "地形の色",
           "relief_custom_color": "地形のカスタム色",
+          "relief_width": "地形の線の太さ",
           "show_course": "太陽の軌跡を表示",
           "course_color": "太陽の軌跡の色",
           "course_custom_color": "太陽の軌跡のカスタム色",
@@ -68,6 +69,7 @@
           "color_scheme": "画像のカラーパレット。「自動」は、画像を表示しているデバイスのライトモードまたはダークモードに従います。",
           "relief_color": "地形の線の色。",
           "relief_custom_color": "地形の線に使う任意の色。",
+          "relief_width": "地形の線の太さを 1（最も細い）から 10（最も太い）で指定します。近くの線は遠くの線より太いままです。",
           "show_course": "1 日の太陽の通り道を、正時ごとの点とともに描画します。",
           "course_color": "太陽の軌跡と正時の点の色。",
           "course_custom_color": "太陽の軌跡と正時の点に使う任意の色。",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "標高タイルをダウンロードできませんでした（{error}）。Home Assistant が s3.amazonaws.com に到達できることを確認してから、もう一度お試しください。",
+      "invalid_relief_width": "地形の線の太さは 1 から 10 の範囲で入力してください。",
       "invalid_site": "観測者の位置または高さが範囲外です。",
       "moon_incomplete": "月には方位角と高度角の両方が必要です。",
       "tilt_without_moon": "月の傾きには月の方位角と高度角が必要です。",
@@ -106,6 +109,7 @@
           "color_scheme": "配色",
           "relief_color": "地形の色",
           "relief_custom_color": "地形のカスタム色",
+          "relief_width": "地形の線の太さ",
           "show_course": "太陽の軌跡を表示",
           "course_color": "太陽の軌跡の色",
           "course_custom_color": "太陽の軌跡のカスタム色",
@@ -123,6 +127,7 @@
           "color_scheme": "画像のカラーパレット。「自動」は、画像を表示しているデバイスのライトモードまたはダークモードに従います。",
           "relief_color": "地形の線の色。",
           "relief_custom_color": "地形の線に使う任意の色。",
+          "relief_width": "地形の線の太さを 1（最も細い）から 10（最も太い）で指定します。近くの線は遠くの線より太いままです。",
           "show_course": "1 日の太陽の通り道を、正時ごとの点とともに描画します。",
           "course_color": "太陽の軌跡と正時の点の色。",
           "course_custom_color": "太陽の軌跡と正時の点に使う任意の色。",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "この表示範囲は描画できません。方位角は整数の度数で入力し、上端の高度角は下端の高度角より大きくしてください。"
+      "invalid_frame": "この表示範囲は描画できません。方位角は整数の度数で入力し、上端の高度角は下端の高度角より大きくしてください。",
+      "invalid_relief_width": "地形の線の太さは 1 から 10 の範囲で入力してください。"
     }
   },
   "entity": {

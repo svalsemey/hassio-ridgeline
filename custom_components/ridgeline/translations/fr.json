@@ -56,6 +56,7 @@
           "color_scheme": "Jeu de couleurs",
           "relief_color": "Couleur du relief",
           "relief_custom_color": "Couleur personnalisée du relief",
+          "relief_width": "Épaisseur des traits du relief",
           "show_course": "Afficher la course du soleil",
           "course_color": "Couleur de la course du soleil",
           "course_custom_color": "Couleur personnalisée de la course du soleil",
@@ -68,6 +69,7 @@
           "color_scheme": "Palette des images. Automatique suit le mode clair ou sombre de l’appareil qui les affiche.",
           "relief_color": "Couleur des lignes du relief.",
           "relief_custom_color": "Couleur de votre choix pour les lignes du relief.",
+          "relief_width": "Épaisseur des lignes du relief, de 1 (la plus fine) à 10 (la plus épaisse) ; les lignes proches restent plus épaisses que les lointaines.",
           "show_course": "Dessine la trajectoire du soleil au fil de la journée, avec un point à chaque heure pile.",
           "course_color": "Couleur de la course du soleil et de ses points horaires.",
           "course_custom_color": "Couleur de votre choix pour la course du soleil et ses points horaires.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Les dalles d’altitude n’ont pas pu être téléchargées ({error}). Vérifiez que Home Assistant peut joindre s3.amazonaws.com, puis réessayez.",
+      "invalid_relief_width": "Saisissez une épaisseur des traits du relief comprise entre 1 et 10.",
       "invalid_site": "L’emplacement ou la hauteur de l’observateur sort des limites admises.",
       "moon_incomplete": "La lune nécessite à la fois son azimut et sa hauteur.",
       "tilt_without_moon": "L’inclinaison de la lune nécessite l’azimut et la hauteur de la lune.",
@@ -106,6 +109,7 @@
           "color_scheme": "Jeu de couleurs",
           "relief_color": "Couleur du relief",
           "relief_custom_color": "Couleur personnalisée du relief",
+          "relief_width": "Épaisseur des traits du relief",
           "show_course": "Afficher la course du soleil",
           "course_color": "Couleur de la course du soleil",
           "course_custom_color": "Couleur personnalisée de la course du soleil",
@@ -123,6 +127,7 @@
           "color_scheme": "Palette des images. Automatique suit le mode clair ou sombre de l’appareil qui les affiche.",
           "relief_color": "Couleur des lignes du relief.",
           "relief_custom_color": "Couleur de votre choix pour les lignes du relief.",
+          "relief_width": "Épaisseur des lignes du relief, de 1 (la plus fine) à 10 (la plus épaisse) ; les lignes proches restent plus épaisses que les lointaines.",
           "show_course": "Dessine la trajectoire du soleil au fil de la journée, avec un point à chaque heure pile.",
           "course_color": "Couleur de la course du soleil et de ses points horaires.",
           "course_custom_color": "Couleur de votre choix pour la course du soleil et ses points horaires.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Ce cadrage ne peut pas être dessiné : saisissez les azimuts en degrés entiers, et une hauteur du bord supérieur au-dessus de celle du bord inférieur."
+      "invalid_frame": "Ce cadrage ne peut pas être dessiné : saisissez les azimuts en degrés entiers, et une hauteur du bord supérieur au-dessus de celle du bord inférieur.",
+      "invalid_relief_width": "Saisissez une épaisseur des traits du relief comprise entre 1 et 10."
     }
   },
   "entity": {

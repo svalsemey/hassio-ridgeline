@@ -56,6 +56,7 @@
           "color_scheme": "Schemat kolorów",
           "relief_color": "Kolor rzeźby terenu",
           "relief_custom_color": "Własny kolor rzeźby terenu",
+          "relief_width": "Grubość linii rzeźby terenu",
           "show_course": "Pokaż tor Słońca",
           "course_color": "Kolor toru Słońca",
           "course_custom_color": "Własny kolor toru Słońca",
@@ -68,6 +69,7 @@
           "color_scheme": "Paleta obrazów. Automatyczny dopasowuje się do jasnego lub ciemnego trybu urządzenia, na którym są wyświetlane.",
           "relief_color": "Kolor linii rzeźby terenu.",
           "relief_custom_color": "Wybrany przez ciebie kolor linii rzeźby terenu.",
+          "relief_width": "Grubość linii rzeźby terenu, od 1 (najcieńsza) do 10 (najgrubsza); bliskie linie pozostają grubsze niż odległe.",
           "show_course": "Rysuje drogę Słońca w ciągu dnia z kropką o każdej pełnej godzinie.",
           "course_color": "Kolor toru Słońca i jego kropek godzinowych.",
           "course_custom_color": "Wybrany przez ciebie kolor toru Słońca i jego kropek godzinowych.",
@@ -83,6 +85,7 @@
     },
     "error": {
       "download_failed": "Nie udało się pobrać kafli danych wysokościowych ({error}). Sprawdź, czy Home Assistant ma dostęp do s3.amazonaws.com, i spróbuj ponownie.",
+      "invalid_relief_width": "Podaj grubość linii rzeźby terenu od 1 do 10.",
       "invalid_site": "Lokalizacja lub wysokość obserwatora wykracza poza dozwolony zakres.",
       "moon_incomplete": "Księżyc wymaga podania zarówno azymutu, jak i wysokości.",
       "tilt_without_moon": "Nachylenie Księżyca wymaga azymutu i wysokości Księżyca.",
@@ -106,6 +109,7 @@
           "color_scheme": "Schemat kolorów",
           "relief_color": "Kolor rzeźby terenu",
           "relief_custom_color": "Własny kolor rzeźby terenu",
+          "relief_width": "Grubość linii rzeźby terenu",
           "show_course": "Pokaż tor Słońca",
           "course_color": "Kolor toru Słońca",
           "course_custom_color": "Własny kolor toru Słońca",
@@ -123,6 +127,7 @@
           "color_scheme": "Paleta obrazów. Automatyczny dopasowuje się do jasnego lub ciemnego trybu urządzenia, na którym są wyświetlane.",
           "relief_color": "Kolor linii rzeźby terenu.",
           "relief_custom_color": "Wybrany przez ciebie kolor linii rzeźby terenu.",
+          "relief_width": "Grubość linii rzeźby terenu, od 1 (najcieńsza) do 10 (najgrubsza); bliskie linie pozostają grubsze niż odległe.",
           "show_course": "Rysuje drogę Słońca w ciągu dnia z kropką o każdej pełnej godzinie.",
           "course_color": "Kolor toru Słońca i jego kropek godzinowych.",
           "course_custom_color": "Wybrany przez ciebie kolor toru Słońca i jego kropek godzinowych.",
@@ -135,7 +140,8 @@
       }
     },
     "error": {
-      "invalid_frame": "Nie można narysować tego kadru: podaj azymuty w pełnych stopniach, a wysokość górnej krawędzi większą niż dolnej."
+      "invalid_frame": "Nie można narysować tego kadru: podaj azymuty w pełnych stopniach, a wysokość górnej krawędzi większą niż dolnej.",
+      "invalid_relief_width": "Podaj grubość linii rzeźby terenu od 1 do 10."
     }
   },
   "entity": {
