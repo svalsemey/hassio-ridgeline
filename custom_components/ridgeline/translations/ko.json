@@ -48,6 +48,34 @@
       },
       "download": {
         "title": "표고 데이터"
+      },
+      "appearance": {
+        "title": "모양",
+        "description": "이미지를 그리는 방식을 선택합니다. 이 설정은 나중에 옵션에서 변경할 수 있으며, 파노라마의 표시 범위도 옵션에서 설정합니다. 테마 색상은 색 구성표에 따라 밝거나 어두운 Home Assistant 기본 테마의 색상입니다. 이미지는 사용자 지정 테마의 색상을 읽을 수 없습니다.",
+        "data": {
+          "color_scheme": "색 구성표",
+          "relief_color": "지형 색상",
+          "relief_custom_color": "사용자 지정 지형 색상",
+          "show_course": "태양 궤적 표시",
+          "course_color": "태양 궤적 색상",
+          "course_custom_color": "사용자 지정 태양 궤적 색상",
+          "show_ridge_times": "능선 시각 표시",
+          "ridge_times_color": "능선 시각 색상",
+          "ridge_times_custom_color": "사용자 지정 능선 시각 색상",
+          "time_format": "시간 형식"
+        },
+        "data_description": {
+          "color_scheme": "이미지의 색상 팔레트입니다. '자동'은 이미지를 표시하는 기기의 밝은 모드 또는 어두운 모드를 따릅니다.",
+          "relief_color": "지형 선의 색상입니다.",
+          "relief_custom_color": "지형 선에 사용할 원하는 색상입니다.",
+          "show_course": "하루 동안 태양이 지나는 길을 정시마다 점과 함께 그립니다.",
+          "course_color": "태양 궤적과 정시 점의 색상입니다.",
+          "course_custom_color": "태양 궤적과 정시 점에 사용할 원하는 색상입니다.",
+          "show_ridge_times": "태양이 지형 위로 떠오르고 지형 뒤로 지는 시각을 능선과 만나는 지점 위에 표시합니다.",
+          "ridge_times_color": "능선 일출 및 일몰 시각과 화살표의 색상입니다.",
+          "ridge_times_custom_color": "능선 시각과 화살표에 사용할 원하는 색상입니다.",
+          "time_format": "능선 일출 및 일몰 레이블에 사용하는 시계 형식입니다."
+        }
       }
     },
     "progress": {
@@ -69,15 +97,21 @@
     "step": {
       "init": {
         "title": "파노라마 옵션",
-        "description": "이미지의 표시 범위와 스타일입니다. 표시 범위를 바꾸면 지형을 다시 계산합니다.",
+        "description": "이미지의 표시 범위와 스타일입니다. 표시 범위를 바꾸면 지형을 다시 계산합니다. 테마 색상은 색 구성표에 따라 밝거나 어두운 Home Assistant 기본 테마의 색상입니다. 이미지는 사용자 지정 테마의 색상을 읽을 수 없습니다.",
         "data": {
           "azimuth_min": "왼쪽 가장자리 방위각",
           "azimuth_max": "오른쪽 가장자리 방위각",
           "elevation_min": "아래쪽 가장자리 고도각",
           "elevation_max": "위쪽 가장자리 고도각",
-          "custom_line_color": "사용자 지정 선 색상",
-          "line_color": "선 색상",
           "color_scheme": "색 구성표",
+          "relief_color": "지형 색상",
+          "relief_custom_color": "사용자 지정 지형 색상",
+          "show_course": "태양 궤적 표시",
+          "course_color": "태양 궤적 색상",
+          "course_custom_color": "사용자 지정 태양 궤적 색상",
+          "show_ridge_times": "능선 시각 표시",
+          "ridge_times_color": "능선 시각 색상",
+          "ridge_times_custom_color": "사용자 지정 능선 시각 색상",
           "time_format": "시간 형식",
           "visibility_margin": "가시성 여유"
         },
@@ -86,9 +120,15 @@
           "azimuth_max": "오른쪽 가장자리의 방위각입니다. 왼쪽 가장자리보다 작은 값이면 북쪽을 향하는 표시 범위가 되고, 왼쪽 가장자리와 같은 값이면 한 바퀴 전체가 됩니다.",
           "elevation_min": "아래쪽 가장자리의 고도각(도)입니다. 0보다 몇 도 낮게 하면 골짜기로 내려가는 경사면까지 보입니다.",
           "elevation_max": "위쪽 가장자리의 고도각(도)으로, 아래쪽 가장자리보다 커야 합니다.",
-          "custom_line_color": "지형 선, 태양 궤적, 레이블을 원하는 색으로 그립니다. 꺼져 있으면 색 구성표를 따릅니다.",
-          "line_color": "지형 선, 태양 궤적, 레이블의 색상입니다.",
           "color_scheme": "이미지의 색상 팔레트입니다. '자동'은 이미지를 표시하는 기기의 밝은 모드 또는 어두운 모드를 따릅니다.",
+          "relief_color": "지형 선의 색상입니다.",
+          "relief_custom_color": "지형 선에 사용할 원하는 색상입니다.",
+          "show_course": "하루 동안 태양이 지나는 길을 정시마다 점과 함께 그립니다.",
+          "course_color": "태양 궤적과 정시 점의 색상입니다.",
+          "course_custom_color": "태양 궤적과 정시 점에 사용할 원하는 색상입니다.",
+          "show_ridge_times": "태양이 지형 위로 떠오르고 지형 뒤로 지는 시각을 능선과 만나는 지점 위에 표시합니다.",
+          "ridge_times_color": "능선 일출 및 일몰 시각과 화살표의 색상입니다.",
+          "ridge_times_custom_color": "능선 시각과 화살표에 사용할 원하는 색상입니다.",
           "time_format": "능선 일출 및 일몰 레이블에 사용하는 시계 형식입니다.",
           "visibility_margin": "가시성 이진 센서에서 태양이나 달의 윗가장자리가 지형 위로 올라와야 하는 높이로, 표고 데이터에 포함되지 않은 나무와 지붕을 고려하기 위한 것입니다. 이미지와 능선 일출 및 일몰은 기하학적 계산 그대로 유지됩니다."
         }
@@ -134,6 +174,14 @@
     }
   },
   "selector": {
+    "color": {
+      "options": {
+        "primary": "기본 텍스트 색상",
+        "secondary": "보조 텍스트 색상",
+        "blue_gray": "블루 그레이",
+        "custom": "사용자 지정 색상"
+      }
+    },
     "color_scheme": {
       "options": {
         "auto": "자동",

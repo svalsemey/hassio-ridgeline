@@ -3,11 +3,12 @@
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime, tzinfo
 import math
+import re
 from typing import Any
 from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
-from custom_components.ridgeline.const import ATTRIBUTION
+from custom_components.ridgeline.const import ATTRIBUTION, ColorChoice, ColorScheme
 from custom_components.ridgeline.ephemeris import (
     SUN_SEMI_DIAMETER_DEG,
     Crossing,
@@ -32,9 +33,35 @@ SUMMER = date(2026, 6, 21)
 FRAME = Frame()
 RIDGE = 5.0
 BODY = '<g class="l" fill="none"><path stroke-width="1" d="M0 700h2400"/></g>'
-LIGHT = ".l{stroke:#44546A}.t{fill:#44546A}.m{fill:#78909C;stroke:#78909C}.h{stroke:#FFFFFF}"
-DARK = ".l{stroke:#B0BEC5}.t{fill:#B0BEC5}.m{fill:#ECEFF1;stroke:#ECEFF1}.h{stroke:#1C1C1C}"
-SMALL_RULES = "@media (max-width:900px){.lb{font-size:64.8px}.mk{scale:1.5}}"
+LIGHT = (
+    ".l{stroke:#44546A}.c{stroke:#5E5E5E}.t{fill:#5E5E5E}"
+    ".m{fill:#78909C;stroke:#78909C}"
+)
+DARK = (
+    ".l{stroke:#B0BEC5}.c{stroke:#9B9B9B}.t{fill:#9B9B9B}"
+    ".m{fill:#ECEFF1;stroke:#ECEFF1}"
+)
+SMALL_RULES = "@media (max-width:900px){.mk{scale:1.5}}"
+# Rendered widths bounding the label bands, widest first.
+BOUNDS = [
+    "2687.4",
+    "2239.5",
+    "1866.2",
+    "1555.2",
+    "1296",
+    "1080",
+    "900",
+    "750",
+    "625",
+    "520.8",
+    "434",
+    "361.7",
+    "301.4",
+]
+# Media query of a label band: its bound, its font size and its other rules.
+BAND = re.compile(
+    r"@media \(max-width:([\d.]+)px\)\{\.lb\{font-size:([\d.]+)px\}([^@]*)\}"
+)
 
 
 def _level(_azimuth: float) -> float:
@@ -108,6 +135,20 @@ def _find(root: ET.Element, path: str) -> ET.Element:
     """Return the element at a path, which must exist."""
     assert (element := root.find(path.replace("/", f"/{SVG}"))) is not None
     return element
+
+
+def _labels(scene: Scene) -> ET.Element | None:
+    """Return the group of the ridge labels of a scene over a level ridge, if any."""
+    return _draw(scene).find(f"./{SVG}g[@class='t lb']")
+
+
+def _rules(labels: ET.Element) -> dict[str, str]:
+    """Return the rules of the label bands that move a label, by bound."""
+    return {
+        bound: rules
+        for bound, _, rules in BAND.findall(_find(labels, "./style").text or "")
+        if rules
+    }
 
 
 def test_document_safe() -> None:
@@ -346,7 +387,7 @@ def test_hour_dots() -> None:
         )
     )
     assert _find(root, "./g/path").attrib == {
-        "class": "l",
+        "class": "c",
         "fill": "none",
         "stroke-width": "5",
         "stroke-linecap": "round",
@@ -359,9 +400,9 @@ def test_hour_dots() -> None:
 @pytest.mark.parametrize(
     ("zone", "hour_24", "texts"),
     [
-        (PARIS, True, ["↑ 07:42", "↓ 00:15"]),
-        (PARIS, False, ["↑ 7:42 AM", "↓ 12:15 AM"]),
-        (UTC, True, ["↑ 05:42", "↓ 22:15"]),
+        (PARIS, True, ["↑", "07:42", "↓", "00:15"]),
+        (PARIS, False, ["↑", "7:42 AM", "↓", "12:15 AM"]),
+        (UTC, True, ["↑", "05:42", "↓", "22:15"]),
     ],
 )
 def test_labels_time(zone: tzinfo, hour_24: bool, texts: list[str]) -> None:
@@ -387,21 +428,54 @@ def test_labels_time(zone: tzinfo, hour_24: bool, texts: list[str]) -> None:
     ).findall(f"./{SVG}g")
     assert masked.get("mask") == "url(#m)"
     assert masked.find(f".//{SVG}text") is None
-    assert labels.get("class") == "t h lb"
-    assert [text.text for text in labels] == texts
+    assert labels.get("class") == "t lb"
+    assert labels.get("stroke") is labels.get("stroke-width") is None
+    assert [text.text for text in labels.iterfind(f"./{SVG}text")] == texts
+
+
+def test_label_bands() -> None:
+    """Test the label font of each band, the size of a state label at its middle.
+
+    The widest band draws the labels without a media query, each narrower
+    band sets the font size in a max-width query, narrower bands last so
+    they win. A label away from the edges and the sun needs nothing else:
+    its arrow stands just above the crossing, its time one line higher.
+    """
+    assert (
+        labels := _labels(
+            Scene(sun=None, course=_course(crossings=[_crossing(5, 42, True)]))
+        )
+    ) is not None
+    bands = BAND.findall(_find(labels, "./style").text or "")
+    assert [(bound, rules) for bound, _, rules in bands] == [
+        (bound, "") for bound in BOUNDS
+    ]
+    root = math.sqrt(1.2)
+    assert [
+        float(size) * middle / FRAME.size[0]
+        for size, middle in zip(
+            [labels.get("font-size", ""), *(size for _, size, _ in bands)],
+            [float(BOUNDS[0]) * root, *(float(bound) / root for bound in BOUNDS)],
+            strict=True,
+        )
+    ] == pytest.approx([14] * 14, rel=0.01)
+    assert [
+        (text.get("x"), text.get("y"), text.get("dy"))
+        for text in labels.iterfind(f"./{SVG}text")
+    ] == [("600", "640", "-0.25em"), ("600", "640", "-1.25em")]
 
 
 @pytest.mark.parametrize(
-    ("azimuth", "elevation", "position"),
+    ("azimuth", "elevation", "placement"),
     [
-        (120.0, 6.0, (None, "600", None, "604")),
-        (61.0, 6.0, ("start", "0", "0.2em", "604")),
-        (59.68, 6.0, ("start", "0", "0.2em", "604")),
-        (299.0, 6.0, ("end", "2400", "-0.2em", "604")),
-        (303.69, 6.0, ("end", "2400", "-0.2em", "604")),
-        (120.0, 69.9, (None, "600", None, "64.8")),
-        (120.0, -12.0, (None, "600", None, "760")),
-        (52.0, 6.0, None),
+        (120.0, 6.0, ("600", "middle", "600", "640")),
+        (61.0, 6.0, ("10", "start", "2.3", "640")),
+        (59.68, 6.0, ("5.7", "start", "2.3", "640")),
+        (299.0, 6.0, ("2390", "end", "2397.7", "640")),
+        (300.5, 6.0, ("2394.3", "end", "2397.7", "640")),
+        (120.0, 69.9, ("600", "middle", "600", "25.7")),
+        (120.0, -12.0, ("600", "middle", "600", "760")),
+        (58.2, 6.0, None),
         (30.0, 6.0, None),
     ],
     ids=[
@@ -417,53 +491,93 @@ def test_labels_time(zone: tzinfo, hour_24: bool, texts: list[str]) -> None:
     ],
 )
 def test_labels_in_frame(
-    azimuth: float,
-    elevation: float,
-    position: tuple[str | None, str, str | None, str] | None,
+    azimuth: float, elevation: float, placement: tuple[str, str, str, str] | None
 ) -> None:
-    """Test that the labels stay whole inside the frame at the enlarged size.
+    """Test the arrow on the crossing and the time above it, whole inside the frame.
 
-    A label overflowing an edge is anchored on it with an inset, a crossing less than half
-    a label outside the frame keeps its label there, and the top of the
-    label stays in the frame; a crossing farther outside has none.
+    The place checked is that of the widest band: the x of the arrow, then
+    the anchor and the x of the time, and the y both stand on. A time
+    overflowing an edge is anchored on it with an inset, an arrow within
+    half a glyph of an edge moves inside, a crossing less than half a time
+    outside the frame keeps its label there, and the label box stays in the
+    frame; a crossing farther outside has none.
     """
-    text = _draw(
+    labels = _labels(
         Scene(
             sun=None,
             course=_course(crossings=[_crossing(5, 42, True, azimuth, elevation)]),
         )
-    ).find(f".//{SVG}text")
+    )
     assert (
         None
-        if text is None
-        else (text.get("text-anchor"), text.get("x"), text.get("dx"), text.get("y"))
-    ) == position
+        if labels is None
+        else (
+            (texts := labels.findall(f"./{SVG}text"))[0].get("x"),
+            texts[1].get("text-anchor"),
+            texts[1].get("x"),
+            texts[1].get("y"),
+        )
+    ) == placement
+
+
+def test_label_rules_cascade() -> None:
+    """Test that a narrower band only declares what differs from the next wider one.
+
+    A max-width query also matches every narrower render, so a time
+    anchored on the edge from one band keeps that anchor in the narrower
+    bands, which only move it as its inset grows; the arrow, farther than
+    half a glyph from the edge, stays on the crossing.
+    """
+    assert (
+        labels := _labels(
+            Scene(sun=None, course=_course(crossings=[_crossing(5, 42, True, 73.0)]))
+        )
+    ) is not None
+    assert _rules(labels) == {
+        "434": ".tm0{translate:-113px 0px;text-anchor:start}",
+        "361.7": ".tm0{translate:-109.6px 0px}",
+        "301.4": ".tm0{translate:-105.6px 0px}",
+    }
 
 
 @pytest.mark.parametrize(
-    ("sun", "baseline"),
+    ("sun", "base", "lift"),
     [
-        ((122.0, 8.0), "521.3"),
-        ((122.0, 20.0), "401.3"),
-        ((122.0, 0.0), "601.3"),
-        ((122.0, 25.0), "604"),
-        ((122.0, -5.0), "604"),
-        ((143.0, 8.0), "604"),
+        ((120.0, 6.0), "585", ("900", "-27.5")),
+        ((122.0, 20.0), "640", ("900", "-222.5")),
+        ((120.0, -2.0), "640", ("900", "-2.5")),
+        ((140.0, 6.0), "640", ("434", "-82.5")),
+        ((120.0, 45.0), "640", None),
+        ((120.0, -12.0), "640", None),
+        ((160.0, 6.0), "640", None),
     ],
-    ids=["at_rise", "rising_past", "below", "above", "far_below", "aside"],
+    ids=["at_rise", "rising_past", "below", "aside", "above", "far_below", "far_aside"],
 )
-def test_label_avoids_sun(sun: Position, baseline: str) -> None:
-    """Test that a label overlapping the sun icon rises above it.
+def test_label_avoids_sun(
+    sun: Position, base: str, lift: tuple[str, str] | None
+) -> None:
+    """Test that a label whose box overlaps the sun icon stands on top of it.
 
-    The boxes are those of the label and the icon enlarged on small renders,
-    so the label clears the sun at both sizes; a sun aside, wholly above or
-    wholly below the label leaves it in place.
+    The label box grows in the narrower bands and the sun icon up to the
+    small renders, so a sun clear of the label in the widest band can lift
+    it from a narrower band on, which the narrower ones inherit; a sun far
+    above, below or aside leaves it on the crossing.
     """
-    text = _find(
-        _draw(Scene(sun=sun, course=_course(crossings=[_crossing(5, 42, True)]))),
-        "./g[@class='t h lb']/text",
+    assert (
+        labels := _labels(
+            Scene(sun=sun, course=_course(crossings=[_crossing(5, 42, True)]))
+        )
+    ) is not None
+    assert {text.get("y") for text in labels.iterfind(f"./{SVG}text")} == {base}
+    assert _rules(labels) == (
+        {}
+        if lift is None
+        else {
+            lift[
+                0
+            ]: f".ar0{{translate:0px {lift[1]}px}}.tm0{{translate:0px {lift[1]}px}}"
+        }
     )
-    assert (text.get("x"), text.get("y")) == ("600", baseline)
 
 
 @pytest.mark.parametrize(
@@ -495,20 +609,26 @@ def test_markers_across_seam(scene: Scene, centres: list[str]) -> None:
         (Style(color_scheme="light"), LIGHT),
         (Style(color_scheme="dark"), DARK),
         (
-            Style(line_color=(1, 2, 255)),
-            f"{LIGHT}@media (prefers-color-scheme:dark){{{DARK}}}".replace(
-                "#44546A", "#0102ff"
-            ).replace("#B0BEC5", "#0102ff"),
+            Style(
+                relief_color=(1, 2, 255),
+                course_color=ColorChoice.PRIMARY,
+                ridge_times_color=ColorChoice.BLUE_GRAY,
+            ),
+            ".l{stroke:#0102ff}.c{stroke:#141414}.t{fill:#44546A}"
+            ".m{fill:#78909C;stroke:#78909C}"
+            "@media (prefers-color-scheme:dark){"
+            ".l{stroke:#0102ff}.c{stroke:#E1E1E1}.t{fill:#B0BEC5}"
+            ".m{fill:#ECEFF1;stroke:#ECEFF1}}",
         ),
         (
-            Style(color_scheme="dark", line_color=(255, 160, 0)),
-            DARK.replace("#B0BEC5", "#ffa000"),
+            Style(color_scheme="dark", course_color=(255, 160, 0)),
+            DARK.replace(".c{stroke:#9B9B9B}", ".c{stroke:#ffa000}"),
         ),
     ],
-    ids=["auto", "light", "dark", "auto_line_color", "dark_line_color"],
+    ids=["auto", "light", "dark", "auto_colors", "dark_custom_course"],
 )
 def test_style_sheet(style: Style, rules: str) -> None:
-    """Test the palettes of the colour schemes and the line colour."""
+    """Test the palettes of the colour schemes and the colours of the elements."""
     assert _find(_parse(render(FRAME, _relief(), style)), "./style").text == (
         f"{rules}{SMALL_RULES}"
     )
@@ -518,16 +638,87 @@ def test_style_sheet(style: Style, rules: str) -> None:
     "options",
     [
         {"color_scheme": "neon"},
-        {"line_color": (256, 0, 0)},
-        {"line_color": (-1, 0, 0)},
-        {"line_color": (1.5, 0, 0)},
-        {"line_color": (1, 2)},
+        {"relief_color": (256, 0, 0)},
+        {"course_color": (-1, 0, 0)},
+        {"ridge_times_color": (1.5, 0, 0)},
+        {"relief_color": (1, 2)},
+        {"course_color": ColorChoice.CUSTOM},
+        {"ridge_times_color": "neon"},
+        {"relief_color": ()},
+        {"course_color": ""},
     ],
 )
 def test_style_invalid(options: dict[str, Any]) -> None:
-    """Test that an unknown scheme or an invalid line colour is rejected."""
+    """Test that an unknown scheme or an invalid colour is rejected.
+
+    CUSTOM only chooses a colour: the style needs the colour itself.
+    """
     with pytest.raises(ValueError):
         Style(**options)
+
+
+@pytest.mark.parametrize(
+    ("options", "style"),
+    [
+        pytest.param({}, Style(), id="defaults"),
+        pytest.param(
+            {
+                "color_scheme": "dark",
+                "relief_color": "secondary",
+                "relief_custom_color": [1, 2, 3],
+                "course_color": "custom",
+                "course_custom_color": [255, 128, 0],
+                "ridge_times_color": "custom",
+                "show_course": False,
+                "show_ridge_times": False,
+                "time_format": "12h",
+            },
+            Style(
+                color_scheme=ColorScheme.DARK,
+                relief_color=ColorChoice.SECONDARY,
+                course_color=(255, 128, 0),
+                ridge_times_color=(3, 169, 244),
+                show_course=False,
+                show_ridge_times=False,
+                hour_24=False,
+            ),
+            id="options",
+        ),
+    ],
+)
+def test_style_from_options(options: dict[str, Any], style: Style) -> None:
+    """Test the style of config entry options.
+
+    A custom colour counts only while CUSTOM is chosen, and a missing one
+    takes the default custom colour.
+    """
+    assert Style.from_options(options) == style
+
+
+@pytest.mark.parametrize(
+    ("style", "course", "texts"),
+    [
+        pytest.param(Style(show_course=False), False, ["↑", "07:42"], id="no_course"),
+        pytest.param(Style(show_ridge_times=False), True, [], id="no_ridge_times"),
+    ],
+)
+def test_hidden_elements(style: Style, course: bool, texts: list[str]) -> None:
+    """Test that the style leaves the sun course or the ridge times out, not the sun."""
+    root = _draw(
+        Scene(
+            sun=(180.0, 30.0),
+            course=_course(
+                [(90.0, 10.0), (150.0, 20.0)],
+                [(150.0, 20.0)],
+                [_crossing(5, 42, True)],
+            ),
+            zone=PARIS,
+        ),
+        style=style,
+    )
+    assert (root.find(f".//{SVG}path[@class='c']") is not None) is course
+    assert [text.text for text in root.iter(f"{SVG}text")] == texts
+    assert _find(root, "./g/g").get("class") == "mk"
 
 
 def test_snapshot(snapshot: SnapshotAssertion) -> None:
@@ -548,7 +739,12 @@ def test_snapshot(snapshot: SnapshotAssertion) -> None:
         render(
             frame,
             _relief(frame, lambda azimuth: max(2.0, 12 - abs(azimuth - 180) / 3)),
-            Style(line_color=(32, 64, 96), hour_24=False),
+            Style(
+                relief_color=(32, 64, 96),
+                course_color=ColorChoice.PRIMARY,
+                ridge_times_color=(200, 80, 40),
+                hour_24=False,
+            ),
             scene=Scene(
                 sun=(150.0, 15.0),
                 moon=(230.0, 20.0),

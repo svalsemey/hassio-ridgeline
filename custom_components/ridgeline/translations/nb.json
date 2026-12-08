@@ -48,6 +48,34 @@
       },
       "download": {
         "title": "Høydedata"
+      },
+      "appearance": {
+        "title": "Utseende",
+        "description": "Velg hvordan bildene tegnes. Disse innstillingene kan endres senere i alternativene, der også utsnittet av panoramaet angis. Temafargene er fargene i standardtemaet i Home Assistant, lyst eller mørkt etter fargeskjemaet: et bilde kan ikke lese fargene i et egendefinert tema.",
+        "data": {
+          "color_scheme": "Fargeskjema",
+          "relief_color": "Relieffarge",
+          "relief_custom_color": "Egendefinert relieffarge",
+          "show_course": "Vis solbanen",
+          "course_color": "Solbanens farge",
+          "course_custom_color": "Egendefinert farge på solbanen",
+          "show_ridge_times": "Vis tidspunktene ved kammen",
+          "ridge_times_color": "Farge på tidspunktene ved kammen",
+          "ridge_times_custom_color": "Egendefinert farge på tidspunktene ved kammen",
+          "time_format": "Tidsformat"
+        },
+        "data_description": {
+          "color_scheme": "Fargepalett for bildene. Automatisk følger lys eller mørk modus på enheten som viser dem.",
+          "relief_color": "Farge på relieffets linjer.",
+          "relief_custom_color": "Farge du velger for relieffets linjer.",
+          "show_course": "Tegner solens vei gjennom dagen, med en prikk ved hver hele time.",
+          "course_color": "Farge på solbanen og timeprikkene.",
+          "course_custom_color": "Farge du velger for solbanen og timeprikkene.",
+          "show_ridge_times": "Skriver tidspunktene da solen går opp over relieffet og ned bak det, over punktene der den krysser kammen.",
+          "ridge_times_color": "Farge på tidspunktene for oppgang og nedgang ved kammen og pilene deres.",
+          "ridge_times_custom_color": "Farge du velger for tidspunktene ved kammen og pilene deres.",
+          "time_format": "Klokkeformat for etikettene for oppgang og nedgang ved kammen."
+        }
       }
     },
     "progress": {
@@ -69,15 +97,21 @@
     "step": {
       "init": {
         "title": "Alternativer for panoramaet",
-        "description": "Utsnitt og stil for bildene. Ved et nytt utsnitt beregnes relieffet på nytt.",
+        "description": "Utsnitt og stil for bildene. Ved et nytt utsnitt beregnes relieffet på nytt. Temafargene er fargene i standardtemaet i Home Assistant, lyst eller mørkt etter fargeskjemaet: et bilde kan ikke lese fargene i et egendefinert tema.",
         "data": {
           "azimuth_min": "Asimut ved venstre kant",
           "azimuth_max": "Asimut ved høyre kant",
           "elevation_min": "Høyde ved nedre kant",
           "elevation_max": "Høyde ved øvre kant",
-          "custom_line_color": "Egendefinert linjefarge",
-          "line_color": "Linjefarge",
           "color_scheme": "Fargeskjema",
+          "relief_color": "Relieffarge",
+          "relief_custom_color": "Egendefinert relieffarge",
+          "show_course": "Vis solbanen",
+          "course_color": "Solbanens farge",
+          "course_custom_color": "Egendefinert farge på solbanen",
+          "show_ridge_times": "Vis tidspunktene ved kammen",
+          "ridge_times_color": "Farge på tidspunktene ved kammen",
+          "ridge_times_custom_color": "Egendefinert farge på tidspunktene ved kammen",
           "time_format": "Tidsformat",
           "visibility_margin": "Synlighetsmargin"
         },
@@ -86,9 +120,15 @@
           "azimuth_max": "Asimut ved høyre kant. En verdi under verdien for venstre kant gir et utsnitt mot nord; verdien for venstre kant gir en hel runde.",
           "elevation_min": "Høyde ved nedre kant, i grader. Noen grader under 0 holder skråningene ned mot dalen i bildet.",
           "elevation_max": "Høyde ved øvre kant, i grader, over høyden ved nedre kant.",
-          "custom_line_color": "Tegner relieffets linjer, solbanen og etikettene i en farge du velger. Når dette er av, følger de fargeskjemaet.",
-          "line_color": "Farge på relieffets linjer, solbanen og etikettene.",
           "color_scheme": "Fargepalett for bildene. Automatisk følger lys eller mørk modus på enheten som viser dem.",
+          "relief_color": "Farge på relieffets linjer.",
+          "relief_custom_color": "Farge du velger for relieffets linjer.",
+          "show_course": "Tegner solens vei gjennom dagen, med en prikk ved hver hele time.",
+          "course_color": "Farge på solbanen og timeprikkene.",
+          "course_custom_color": "Farge du velger for solbanen og timeprikkene.",
+          "show_ridge_times": "Skriver tidspunktene da solen går opp over relieffet og ned bak det, over punktene der den krysser kammen.",
+          "ridge_times_color": "Farge på tidspunktene for oppgang og nedgang ved kammen og pilene deres.",
+          "ridge_times_custom_color": "Farge du velger for tidspunktene ved kammen og pilene deres.",
           "time_format": "Klokkeformat for etikettene for oppgang og nedgang ved kammen.",
           "visibility_margin": "Høyden solens eller månens øvre rand må rage over relieffet for de binære synlighetssensorene, for å ta hensyn til trær og tak, som mangler i høydedataene. Bildene samt oppgang og nedgang ved kammen forblir geometriske."
         }
@@ -134,6 +174,14 @@
     }
   },
   "selector": {
+    "color": {
+      "options": {
+        "primary": "Primær tekstfarge",
+        "secondary": "Sekundær tekstfarge",
+        "blue_gray": "Blågrå",
+        "custom": "Egendefinert farge"
+      }
+    },
     "color_scheme": {
       "options": {
         "auto": "Automatisk",

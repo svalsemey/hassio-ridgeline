@@ -48,6 +48,34 @@
       },
       "download": {
         "title": "Dane wysokościowe"
+      },
+      "appearance": {
+        "title": "Wygląd",
+        "description": "Wybierz, jak mają być rysowane obrazy. Te ustawienia można później zmienić w opcjach, w których ustawia się też kadr panoramy. Kolory motywu to kolory domyślnego motywu Home Assistant, jasnego lub ciemnego zależnie od schematu kolorów: obraz nie może odczytać kolorów motywu niestandardowego.",
+        "data": {
+          "color_scheme": "Schemat kolorów",
+          "relief_color": "Kolor rzeźby terenu",
+          "relief_custom_color": "Własny kolor rzeźby terenu",
+          "show_course": "Pokaż tor Słońca",
+          "course_color": "Kolor toru Słońca",
+          "course_custom_color": "Własny kolor toru Słońca",
+          "show_ridge_times": "Pokaż godziny na grzbiecie",
+          "ridge_times_color": "Kolor godzin na grzbiecie",
+          "ridge_times_custom_color": "Własny kolor godzin na grzbiecie",
+          "time_format": "Format czasu"
+        },
+        "data_description": {
+          "color_scheme": "Paleta obrazów. Automatyczny dopasowuje się do jasnego lub ciemnego trybu urządzenia, na którym są wyświetlane.",
+          "relief_color": "Kolor linii rzeźby terenu.",
+          "relief_custom_color": "Wybrany przez ciebie kolor linii rzeźby terenu.",
+          "show_course": "Rysuje drogę Słońca w ciągu dnia z kropką o każdej pełnej godzinie.",
+          "course_color": "Kolor toru Słońca i jego kropek godzinowych.",
+          "course_custom_color": "Wybrany przez ciebie kolor toru Słońca i jego kropek godzinowych.",
+          "show_ridge_times": "Wypisuje godziny, o których Słońce wschodzi zza rzeźby terenu i zachodzi za nią, nad punktami, w których przecina grzbiet.",
+          "ridge_times_color": "Kolor godzin wschodu i zachodu na grzbiecie oraz ich strzałek.",
+          "ridge_times_custom_color": "Wybrany przez ciebie kolor godzin na grzbiecie i ich strzałek.",
+          "time_format": "Format zegara w etykietach wschodu zza grzbietu i zachodu za grzbiet."
+        }
       }
     },
     "progress": {
@@ -69,15 +97,21 @@
     "step": {
       "init": {
         "title": "Opcje panoramy",
-        "description": "Kadr i styl obrazów. Zmiana kadru powoduje ponowne obliczenie rzeźby terenu.",
+        "description": "Kadr i styl obrazów. Zmiana kadru powoduje ponowne obliczenie rzeźby terenu. Kolory motywu to kolory domyślnego motywu Home Assistant, jasnego lub ciemnego zależnie od schematu kolorów: obraz nie może odczytać kolorów motywu niestandardowego.",
         "data": {
           "azimuth_min": "Azymut lewej krawędzi",
           "azimuth_max": "Azymut prawej krawędzi",
           "elevation_min": "Wysokość dolnej krawędzi",
           "elevation_max": "Wysokość górnej krawędzi",
-          "custom_line_color": "Własny kolor linii",
-          "line_color": "Kolor linii",
           "color_scheme": "Schemat kolorów",
+          "relief_color": "Kolor rzeźby terenu",
+          "relief_custom_color": "Własny kolor rzeźby terenu",
+          "show_course": "Pokaż tor Słońca",
+          "course_color": "Kolor toru Słońca",
+          "course_custom_color": "Własny kolor toru Słońca",
+          "show_ridge_times": "Pokaż godziny na grzbiecie",
+          "ridge_times_color": "Kolor godzin na grzbiecie",
+          "ridge_times_custom_color": "Własny kolor godzin na grzbiecie",
           "time_format": "Format czasu",
           "visibility_margin": "Margines widoczności"
         },
@@ -86,9 +120,15 @@
           "azimuth_max": "Azymut przy prawej krawędzi. Wartość mniejsza niż przy lewej krawędzi daje kadr skierowany na północ; wartość równa lewej krawędzi daje pełny obrót.",
           "elevation_min": "Wysokość przy dolnej krawędzi, w stopniach. Kilka stopni poniżej 0 pozwala zachować w kadrze stoki opadające ku dolinie.",
           "elevation_max": "Wysokość przy górnej krawędzi, w stopniach, większa niż przy dolnej krawędzi.",
-          "custom_line_color": "Rysuje linie rzeźby terenu, tor Słońca i etykiety w wybranym przez ciebie kolorze. Gdy opcja jest wyłączona, ich kolor zależy od schematu kolorów.",
-          "line_color": "Kolor linii rzeźby terenu, toru Słońca i etykiet.",
           "color_scheme": "Paleta obrazów. Automatyczny dopasowuje się do jasnego lub ciemnego trybu urządzenia, na którym są wyświetlane.",
+          "relief_color": "Kolor linii rzeźby terenu.",
+          "relief_custom_color": "Wybrany przez ciebie kolor linii rzeźby terenu.",
+          "show_course": "Rysuje drogę Słońca w ciągu dnia z kropką o każdej pełnej godzinie.",
+          "course_color": "Kolor toru Słońca i jego kropek godzinowych.",
+          "course_custom_color": "Wybrany przez ciebie kolor toru Słońca i jego kropek godzinowych.",
+          "show_ridge_times": "Wypisuje godziny, o których Słońce wschodzi zza rzeźby terenu i zachodzi za nią, nad punktami, w których przecina grzbiet.",
+          "ridge_times_color": "Kolor godzin wschodu i zachodu na grzbiecie oraz ich strzałek.",
+          "ridge_times_custom_color": "Wybrany przez ciebie kolor godzin na grzbiecie i ich strzałek.",
           "time_format": "Format zegara w etykietach wschodu zza grzbietu i zachodu za grzbiet.",
           "visibility_margin": "Wysokość, o jaką górny brzeg tarczy Słońca lub Księżyca musi wystawać ponad rzeźbę terenu dla sensorów binarnych widoczności, aby uwzględnić drzewa i dachy, których brakuje w danych wysokościowych. Obrazy oraz wschód zza grzbietu i zachód za grzbiet pozostają czysto geometryczne."
         }
@@ -134,6 +174,14 @@
     }
   },
   "selector": {
+    "color": {
+      "options": {
+        "primary": "Główny kolor tekstu",
+        "secondary": "Dodatkowy kolor tekstu",
+        "blue_gray": "Niebieskoszary",
+        "custom": "Własny kolor"
+      }
+    },
     "color_scheme": {
       "options": {
         "auto": "Automatyczny",

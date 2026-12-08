@@ -6,11 +6,22 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 from aiohttp import ClientError
-from custom_components.ridgeline.const import CONF_AZIMUTH_MIN, DOMAIN
+from custom_components.ridgeline.const import (
+    CONF_AZIMUTH_MIN,
+    CONF_COURSE_COLOR,
+    CONF_COURSE_CUSTOM_COLOR,
+    CONF_RELIEF_COLOR,
+    CONF_RELIEF_CUSTOM_COLOR,
+    CONF_RIDGE_TIMES_COLOR,
+    CONF_RIDGE_TIMES_CUSTOM_COLOR,
+    CONF_VISIBILITY_MARGIN,
+    DOMAIN,
+)
 from custom_components.ridgeline.coordinator import _SETUP_DOWNLOAD_S
 from custom_components.ridgeline.downloader import tile_cache_dir
 from custom_components.ridgeline.models import Relief
 from custom_components.ridgeline.relief import compute_relief
+from custom_components.ridgeline.render import Style
 from custom_components.ridgeline.terrain import TerrainError, tile_url
 from freezegun.api import FrozenDateTimeFactory
 import pytest
@@ -278,3 +289,73 @@ async def test_relief_failed_cleared_by_stored_relief(
     assert init_integration.runtime_data.relief is not None
     assert compute_spy.call_count == 2
     assert not issue_registry.issues
+
+
+@pytest.mark.parametrize(
+    ("minor_version", "options", "migrated", "style"),
+    [
+        pytest.param(
+            1,
+            {CONF_VISIBILITY_MARGIN: 1.5, "line_color": [40, 80, 120]},
+            {
+                CONF_VISIBILITY_MARGIN: 1.5,
+                CONF_RELIEF_COLOR: "custom",
+                CONF_RELIEF_CUSTOM_COLOR: [40, 80, 120],
+                CONF_COURSE_COLOR: "custom",
+                CONF_COURSE_CUSTOM_COLOR: [40, 80, 120],
+                CONF_RIDGE_TIMES_COLOR: "custom",
+                CONF_RIDGE_TIMES_CUSTOM_COLOR: [40, 80, 120],
+            },
+            Style(
+                relief_color=(40, 80, 120),
+                course_color=(40, 80, 120),
+                ridge_times_color=(40, 80, 120),
+            ),
+            id="line_color",
+        ),
+        pytest.param(
+            1,
+            {CONF_VISIBILITY_MARGIN: 1.5},
+            {CONF_VISIBILITY_MARGIN: 1.5},
+            Style(),
+            id="palette",
+        ),
+        pytest.param(
+            3,
+            {CONF_VISIBILITY_MARGIN: 1.5, "line_color": [40, 80, 120]},
+            {CONF_VISIBILITY_MARGIN: 1.5, "line_color": [40, 80, 120]},
+            Style(),
+            id="newer_minor_version",
+        ),
+    ],
+)
+@pytest.mark.usefixtures("mock_tiles", "source_states")
+async def test_migrate_entry(
+    hass: HomeAssistant,
+    minor_version: int,
+    options: dict[str, Any],
+    migrated: dict[str, Any],
+    style: Style,
+) -> None:
+    """Test that the line colour of minor version 1 colours every element.
+
+    An entry of a later minor version, left by a downgrade, is kept as it is.
+    """
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        entry_id=ENTRY_ID,
+        title="Ridgeline",
+        data=ENTRY_DATA,
+        options=options,
+        version=1,
+        minor_version=minor_version,
+    )
+    entry.add_to_hass(hass)
+
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.minor_version == max(minor_version, 2)
+    assert entry.options == migrated
+    assert entry.runtime_data.style == style

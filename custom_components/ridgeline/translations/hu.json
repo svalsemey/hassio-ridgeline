@@ -48,6 +48,34 @@
       },
       "download": {
         "title": "Magassági adatok"
+      },
+      "appearance": {
+        "title": "Megjelenés",
+        "description": "Válassza ki, hogyan készüljenek a képek. Ezek a beállítások később az opciók között módosíthatók, ahol a panoráma kivágása is megadható. A téma színei a Home Assistant alapértelmezett témájának színei, a színsémától függően világosak vagy sötétek: egy kép nem tudja kiolvasni egy egyéni téma színeit.",
+        "data": {
+          "color_scheme": "Színséma",
+          "relief_color": "Domborzat színe",
+          "relief_custom_color": "Egyéni domborzatszín",
+          "show_course": "A Nap pályájának megjelenítése",
+          "course_color": "A Nap pályájának színe",
+          "course_custom_color": "A Nap pályájának egyéni színe",
+          "show_ridge_times": "A gerinc-időpontok megjelenítése",
+          "ridge_times_color": "A gerinc-időpontok színe",
+          "ridge_times_custom_color": "A gerinc-időpontok egyéni színe",
+          "time_format": "Időformátum"
+        },
+        "data_description": {
+          "color_scheme": "A képek palettája. Az Automatikus beállítás a képeket megjelenítő eszköz világos vagy sötét módját követi.",
+          "relief_color": "A domborzat vonalainak színe.",
+          "relief_custom_color": "Az Ön által választott szín a domborzat vonalaihoz.",
+          "show_course": "Megrajzolja a Nap útját a nap folyamán, minden egész óránál egy ponttal.",
+          "course_color": "A Nap pályájának és óránkénti pontjainak színe.",
+          "course_custom_color": "Az Ön által választott szín a Nap pályájához és óránkénti pontjaihoz.",
+          "show_ridge_times": "Kiírja, mikor kel fel a Nap a domborzat fölé és mikor nyugszik le mögé, azok fölé a pontok fölé, ahol átlépi a gerincet.",
+          "ridge_times_color": "A gerinc feletti felkelés és a gerinc mögötti nyugvás időpontjainak és nyilaiknak a színe.",
+          "ridge_times_custom_color": "Az Ön által választott szín a gerinc-időpontokhoz és nyilaikhoz.",
+          "time_format": "Az óra formátuma a gerinc feletti felkelés és a gerinc mögötti nyugvás feliratain."
+        }
       }
     },
     "progress": {
@@ -69,15 +97,21 @@
     "step": {
       "init": {
         "title": "Panoráma beállításai",
-        "description": "A képek kivágása és stílusa. Új kivágás megadásakor a rendszer újraszámítja a domborzatot.",
+        "description": "A képek kivágása és stílusa. Új kivágás megadásakor a rendszer újraszámítja a domborzatot. A téma színei a Home Assistant alapértelmezett témájának színei, a színsémától függően világosak vagy sötétek: egy kép nem tudja kiolvasni egy egyéni téma színeit.",
         "data": {
           "azimuth_min": "Bal szél azimutja",
           "azimuth_max": "Jobb szél azimutja",
           "elevation_min": "Alsó szél magassága",
           "elevation_max": "Felső szél magassága",
-          "custom_line_color": "Egyéni vonalszín",
-          "line_color": "Vonalszín",
           "color_scheme": "Színséma",
+          "relief_color": "Domborzat színe",
+          "relief_custom_color": "Egyéni domborzatszín",
+          "show_course": "A Nap pályájának megjelenítése",
+          "course_color": "A Nap pályájának színe",
+          "course_custom_color": "A Nap pályájának egyéni színe",
+          "show_ridge_times": "A gerinc-időpontok megjelenítése",
+          "ridge_times_color": "A gerinc-időpontok színe",
+          "ridge_times_custom_color": "A gerinc-időpontok egyéni színe",
           "time_format": "Időformátum",
           "visibility_margin": "Láthatósági ráhagyás"
         },
@@ -86,9 +120,15 @@
           "azimuth_max": "Azimut a jobb szélen. A bal szélnél kisebb érték észak felé néző kivágást ad; a bal szél értéke teljes kört ad.",
           "elevation_min": "Magasság az alsó szélen, fokban. Néhány fokkal 0 alatt a völgy felé lejtő hegyoldalak is a képen maradnak.",
           "elevation_max": "Magasság a felső szélen, fokban; nagyobbnak kell lennie az alsó szélénél.",
-          "custom_line_color": "A domborzat vonalait, a Nap pályáját és a feliratokat az Ön által választott színnel rajzolja meg. Kikapcsolt állapotban ezek a színsémát követik.",
-          "line_color": "A domborzat vonalainak, a Nap pályájának és a feliratoknak a színe.",
           "color_scheme": "A képek palettája. Az Automatikus beállítás a képeket megjelenítő eszköz világos vagy sötét módját követi.",
+          "relief_color": "A domborzat vonalainak színe.",
+          "relief_custom_color": "Az Ön által választott szín a domborzat vonalaihoz.",
+          "show_course": "Megrajzolja a Nap útját a nap folyamán, minden egész óránál egy ponttal.",
+          "course_color": "A Nap pályájának és óránkénti pontjainak színe.",
+          "course_custom_color": "Az Ön által választott szín a Nap pályájához és óránkénti pontjaihoz.",
+          "show_ridge_times": "Kiírja, mikor kel fel a Nap a domborzat fölé és mikor nyugszik le mögé, azok fölé a pontok fölé, ahol átlépi a gerincet.",
+          "ridge_times_color": "A gerinc feletti felkelés és a gerinc mögötti nyugvás időpontjainak és nyilaiknak a színe.",
+          "ridge_times_custom_color": "Az Ön által választott szín a gerinc-időpontokhoz és nyilaikhoz.",
           "time_format": "Az óra formátuma a gerinc feletti felkelés és a gerinc mögötti nyugvás feliratain.",
           "visibility_margin": "Az a magasság, amennyivel a Nap vagy a Hold felső peremének a domborzat fölé kell emelkednie a láthatósági bináris érzékelők szempontjából, hogy a magassági adatokból hiányzó fák és tetők is figyelembe legyenek véve. A képek, valamint a gerinc feletti felkelés és a gerinc mögötti nyugvás tisztán geometriai számításon alapulnak."
         }
@@ -134,6 +174,14 @@
     }
   },
   "selector": {
+    "color": {
+      "options": {
+        "primary": "Elsődleges szövegszín",
+        "secondary": "Másodlagos szövegszín",
+        "blue_gray": "Kékesszürke",
+        "custom": "Egyéni szín"
+      }
+    },
     "color_scheme": {
       "options": {
         "auto": "Automatikus",

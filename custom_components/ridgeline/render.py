@@ -3,7 +3,8 @@
 Pure string builders without Home Assistant imports: the relief layer (the
 markup relief.py computes once per site and frame), the sky overlay (sun
 course with its hour dots, sun, moon and ridge labels), or both stacked in one
-document. Everything written here is a number, a colour built from validated
+document. The style chooses the colours of the relief, of the sun course and
+of the ridge labels, and whether the course and the labels are drawn. Everything written here is a number, a colour built from validated
 integers or escaped text, so no entity state can inject markup; the document
 holds no script, no event attribute and no external reference, as Home
 Assistant serves it on its own origin.
@@ -13,14 +14,32 @@ and _GHOST_GRAY over the ground, so their parts hidden by the relief fade to
 0.3 opacity exactly along any ridge slope, with a single copy of each element.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, tzinfo
+from itertools import pairwise
 import math
-from typing import Final
+from typing import Any, Final, Self
 from xml.sax.saxutils import escape
 
-from .const import ATTRIBUTION, DEFAULT_COLOR_SCHEME, ColorScheme
+from .const import (
+    ATTRIBUTION,
+    COLOR_OPTIONS,
+    CONF_COLOR_SCHEME,
+    CONF_SHOW_COURSE,
+    CONF_SHOW_RIDGE_TIMES,
+    CONF_TIME_FORMAT,
+    DEFAULT_COLOR_SCHEME,
+    DEFAULT_COURSE_COLOR,
+    DEFAULT_CUSTOM_COLOR,
+    DEFAULT_RELIEF_COLOR,
+    DEFAULT_RIDGE_TIMES_COLOR,
+    DEFAULT_SHOW_COURSE,
+    DEFAULT_SHOW_RIDGE_TIMES,
+    ColorChoice,
+    ColorScheme,
+    TimeFormat,
+)
 from .ephemeris import SUN_SEMI_DIAMETER_DEG, Crossing, DayCourse, clears
 from .models import Frame, Position, Relief
 from .svg import Point, num, path_data
@@ -44,63 +63,156 @@ _SUN_ICON: Final = (
 )
 _SUN_ICON_BOX: Final = 24
 _SUN_ICON_REACH: Final = 11 / 24
-# Sizes in degrees of the frame, so they scale with it: sun icon box, moon
-# radius and label font.
+# Sizes in degrees of the frame, so they scale with it: sun icon box and moon
+# radius.
 _SUN_SIZE_DEG: Final = 12.0
 _MOON_RADIUS_DEG: Final = 4.0
-_LABEL_SIZE_DEG: Final = 3.6
-# Rendered narrower than this (CSS px, e.g. a phone card), labels and markers
-# grow so they stay legible: media queries inside an SVG image test the size
-# of the image itself.
+# Rendered narrower than this (CSS px, e.g. a phone card), markers grow so
+# they stay legible: media queries inside an SVG image test the size of the
+# image itself.
 _SMALL_VIEWPORT_PX: Final = 900
-_SMALL_LABEL_SCALE: Final = 1.8
 _SMALL_MARKER_SCALE: Final = 1.5
+# Ridge labels keep the size of the state labels of a card, _LABEL_PX CSS px,
+# at any rendered width: their font is set for bands of rendered widths
+# _BAND_RATIO apart, bounded by these widths in CSS px (one of them is
+# _SMALL_VIEWPORT_PX), each band showing _LABEL_PX at its geometric middle,
+# so within 10 % of it from 300 to 2700 px wide.
+_LABEL_PX: Final = 14
+_BAND_RATIO: Final = 1.2
+_BAND_BOUNDS: Final = tuple(
+    _SMALL_VIEWPORT_PX * _BAND_RATIO**power for power in range(-6, 7)
+)
 # An SVG image cannot load the web fonts of the frontend: system fonts that
 # all have the arrows of the ridge labels.
 _FONT_FAMILY: Final = (
     "system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans','Helvetica Neue',"
     "Arial,sans-serif"
 )
-# Average glyph width of the label font, in em, to place labels in the frame;
-# a label box spans one em above its baseline (ascent and halo) and
-# _LABEL_DESCENT_EM below it.
+# Average glyph width of the label font, and inset of a time anchored on an
+# edge, which keeps the side bearing of its outer glyph and a small margin
+# inside the frame, in em of the label font.
 _GLYPH_WIDTH_EM: Final = 0.6
-_LABEL_DESCENT_EM: Final = 0.25
-# Inset of a label anchored on an edge, in em of its own font, which keeps
-# the halo and the side bearing of the outer glyph inside the frame.
 _EDGE_INSET_EM: Final = 0.2
-# Line (relief, course and labels), lit moon and label halo (the card
-# background) of each colour scheme.
+# Baselines of the arrow and of the time centred above it, in em of the
+# label font above the point the label stands on, so the tail or the tip of
+# the arrow comes close to the ridge crossing; the label box rises one more
+# em above the time, the ascent of its glyphs.
+_ARROW_RISE_EM: Final = 0.25
+_TIME_RISE_EM: Final = 1.25
+_LABEL_HEIGHT_EM: Final = _TIME_RISE_EM + 1
+# Named colours and lit moon of each colour scheme. An SVG image cannot read the CSS variables of the page, so the theme
+# colours are the primary and secondary text colours of the default theme of
+# the Home Assistant frontend; blue gray belongs to the integration.
 _PALETTES: Final = {
-    ColorScheme.LIGHT: ("#44546A", "#78909C", "#FFFFFF"),
-    ColorScheme.DARK: ("#B0BEC5", "#ECEFF1", "#1C1C1C"),
+    ColorScheme.LIGHT: (
+        {
+            ColorChoice.PRIMARY: "#141414",
+            ColorChoice.SECONDARY: "#5E5E5E",
+            ColorChoice.BLUE_GRAY: "#44546A",
+        },
+        "#78909C",
+    ),
+    ColorScheme.DARK: (
+        {
+            ColorChoice.PRIMARY: "#E1E1E1",
+            ColorChoice.SECONDARY: "#9B9B9B",
+            ColorChoice.BLUE_GRAY: "#B0BEC5",
+        },
+        "#ECEFF1",
+    ),
 }
+
+# Colour of a drawn element: a named colour of the palettes (any ColorChoice
+# but CUSTOM), or red, green and blue from 0 to 255.
+type Color = ColorChoice | tuple[int, int, int]
+
+
+def _color(
+    options: Mapping[str, Any], key: str, custom: str, default: ColorChoice
+) -> Color:
+    """Return the colour of an element from options, its custom colour for CUSTOM.
+
+    A custom colour missing from the options is DEFAULT_CUSTOM_COLOR.
+    """
+    return (
+        tuple(options.get(custom, DEFAULT_CUSTOM_COLOR))
+        if (choice := ColorChoice(options.get(key, default))) is ColorChoice.CUSTOM
+        else choice
+    )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Style:
     """Drawing options.
 
-    line_color, red, green and blue from 0 to 255, replaces the line colour
-    of the palettes.
+    The relief, the sun course with its hour dots and the ridge labels each
+    take a named colour of the colour scheme or a custom colour; the course
+    and the labels can be left out.
     """
 
     color_scheme: ColorScheme = DEFAULT_COLOR_SCHEME
-    line_color: tuple[int, int, int] | None = None
+    relief_color: Color = DEFAULT_RELIEF_COLOR
+    course_color: Color = DEFAULT_COURSE_COLOR
+    ridge_times_color: Color = DEFAULT_RIDGE_TIMES_COLOR
+    show_course: bool = DEFAULT_SHOW_COURSE
+    show_ridge_times: bool = DEFAULT_SHOW_RIDGE_TIMES
     hour_24: bool = True
 
     def __post_init__(self) -> None:
-        """Reject an unknown colour scheme or an invalid line colour."""
+        """Reject an unknown colour scheme or an invalid colour.
+
+        CUSTOM is not a colour: the custom colour itself is expected.
+        """
         if self.color_scheme not in ColorScheme:
             raise ValueError(f"unknown colour scheme {self.color_scheme!r}")
-        if self.line_color is not None and (
-            len(self.line_color) != 3
-            or not all(
-                isinstance(value, int) and 0 <= value <= 255
-                for value in self.line_color
+        if (
+            invalid := next(
+                (
+                    color
+                    for color in self.colors
+                    if not (
+                        color in ColorChoice and color != ColorChoice.CUSTOM
+                        if isinstance(color, str)
+                        else len(color) == 3
+                        and all(
+                            isinstance(value, int) and 0 <= value <= 255
+                            for value in color
+                        )
+                    )
+                ),
+                None,
             )
-        ):
-            raise ValueError("the line colour needs three integers from 0 to 255")
+        ) is not None:
+            raise ValueError(
+                f"invalid colour {invalid!r}: a named colour or three integers"
+                " from 0 to 255 are expected"
+            )
+
+    @property
+    def colors(self) -> tuple[Color, Color, Color]:
+        """Return the colours of the relief, of the sun course and of the ridge labels."""
+        return self.relief_color, self.course_color, self.ridge_times_color
+
+    @classmethod
+    def from_options(cls, options: Mapping[str, Any]) -> Self:
+        """Build the style of config entry options, defaults for the missing ones.
+
+        An unknown time format keeps the 24-hour clock.
+        """
+        relief, course, ridge_times = (_color(options, *keys) for keys in COLOR_OPTIONS)
+        return cls(
+            color_scheme=ColorScheme(
+                options.get(CONF_COLOR_SCHEME, DEFAULT_COLOR_SCHEME)
+            ),
+            relief_color=relief,
+            course_color=course,
+            ridge_times_color=ridge_times,
+            show_course=options.get(CONF_SHOW_COURSE, DEFAULT_SHOW_COURSE),
+            show_ridge_times=options.get(
+                CONF_SHOW_RIDGE_TIMES, DEFAULT_SHOW_RIDGE_TIMES
+            ),
+            hour_24=options.get(CONF_TIME_FORMAT) != TimeFormat.H12,
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -174,44 +286,44 @@ def screen_rotation(bearing: float, elevation: float) -> float:
     )
 
 
-def _rules(palette: tuple[str, str, str], line: str | None) -> str:
-    """Return the colour rules of a palette, its line colour optionally replaced."""
-    default, moon, halo = palette
+def _rules(style: Style, scheme: ColorScheme) -> str:
+    """Return the colour rules of a style in a colour scheme."""
+    named, moon = _PALETTES[scheme]
+    relief, course, times = (
+        named[color] if isinstance(color, str) else f"#{bytes(color).hex()}"
+        for color in style.colors
+    )
     return (
-        f".l{{stroke:{line or default}}}.t{{fill:{line or default}}}"
-        f".m{{fill:{moon};stroke:{moon}}}.h{{stroke:{halo}}}"
+        f".l{{stroke:{relief}}}.c{{stroke:{course}}}.t{{fill:{times}}}"
+        f".m{{fill:{moon};stroke:{moon}}}"
     )
 
 
-def _style_sheet(frame: Frame, style: Style) -> str:
+def _style_sheet(style: Style) -> str:
     """Return the style sheet of the document.
 
-    Classes: l strokes and t fills in the line colour, m paints the moon, h
-    strokes the label halo, lb sizes the labels on small renders and mk
-    scales the markers there. The automatic scheme follows
+    Classes: l strokes the relief, c the sun course, t fills the ridge
+    labels, m paints the moon and mk scales the markers on small renders. The automatic scheme follows
     prefers-color-scheme, which an SVG image takes from the color-scheme of
     the page showing it.
     """
-    line = None if style.line_color is None else f"#{bytes(style.line_color).hex()}"
     return (
         "<style>"
         + (
-            f"{_rules(_PALETTES[ColorScheme.LIGHT], line)}"
-            f"@media (prefers-color-scheme:dark)"
-            f"{{{_rules(_PALETTES[ColorScheme.DARK], line)}}}"
+            f"{_rules(style, ColorScheme.LIGHT)}@media (prefers-color-scheme:dark)"
+            f"{{{_rules(style, ColorScheme.DARK)}}}"
             if style.color_scheme is ColorScheme.AUTO
-            else _rules(_PALETTES[style.color_scheme], line)
+            else _rules(style, style.color_scheme)
         )
-        + f"@media (max-width:{_SMALL_VIEWPORT_PX}px){{.lb{{font-size:"
-        f"{num(_LABEL_SIZE_DEG * frame.px_per_deg * _SMALL_LABEL_SCALE)}px}}"
-        f".mk{{scale:{_SMALL_MARKER_SCALE:g}}}}}</style>"
+        + f"@media (max-width:{_SMALL_VIEWPORT_PX}px)"
+        f"{{.mk{{scale:{_SMALL_MARKER_SCALE:g}}}}}</style>"
     )
 
 
-def _line_path(data: str, attributes: str) -> str:
-    """Return a path stroked in the line colour at screen width, empty without data."""
+def _course_path(data: str, attributes: str) -> str:
+    """Return a path stroked in the course colour at screen width, empty without data."""
     return (
-        f'<path class="l" fill="none" {attributes}'
+        f'<path class="c" fill="none" {attributes}'
         f' vector-effect="non-scaling-stroke" d="{data}"/>'
         if data
         else ""
@@ -220,10 +332,10 @@ def _line_path(data: str, attributes: str) -> str:
 
 def _course(frame: Frame, course: DayCourse) -> str:
     """Return the dotted sun course and the dots of its hours inside the frame."""
-    return _line_path(
+    return _course_path(
         "".join(map(path_data, frame.runs(course.track))),
         'stroke-width="1.5" stroke-dasharray="5 5" stroke-opacity=".5"',
-    ) + _line_path(
+    ) + _course_path(
         "".join(
             f"{path_data([frame.xy(frame.offset(azimuth), elevation)])}h0"
             for _, azimuth, elevation in course.hours
@@ -326,79 +438,214 @@ def _time_label(moment: datetime, hour_24: bool) -> str:
     )
 
 
-def _label(frame: Frame, crossing: Crossing, text: str, suns: Sequence[Point]) -> str:
-    """Return a label above a ridge crossing, whole inside the frame, clear of the sun.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _Band:
+    """Ridge labels in a band of rendered widths.
 
-    A crossing at most half a label beyond an edge keeps its label. A label
-    that would overflow an edge is anchored on it, so it stays whole
-    whatever the font, and a label overlapping the sun icon rises above it.
-    The boxes are those of the font and the icon enlarged on small renders,
-    so this holds at both sizes. Empty for a crossing farther outside.
+    bound is the widest rendered width of the band in CSS px, infinite for
+    the widest band; em is the label font size and reach the half extent of
+    the sun icon there, in px of the picture.
     """
-    width, height = frame.size
-    size = _LABEL_SIZE_DEG * frame.px_per_deg
-    em, reach = (
-        size * _SMALL_LABEL_SCALE,
-        _SUN_SIZE_DEG * _SUN_ICON_REACH * frame.px_per_deg * _SMALL_MARKER_SCALE,
+
+    bound: float
+    em: float
+    reach: float
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _Placement:
+    """Place of a ridge label in a band, in px of the picture.
+
+    The time is drawn at time_x with its text anchor and the arrow centred
+    at arrow_x, both standing on base.
+    """
+
+    anchor: str
+    time_x: float
+    arrow_x: float
+    base: float
+
+
+def _bands(frame: Frame) -> list[_Band]:
+    """Return the label bands of a frame, widest first as their media queries cascade.
+
+    A max-width query also matches every narrower render, so the narrower
+    bands come later and win. The sun icon grows in the bands up to
+    _SMALL_VIEWPORT_PX, as the markers do.
+    """
+    root = math.sqrt(_BAND_RATIO)
+    return [
+        _Band(
+            bound=bound,
+            em=_LABEL_PX * frame.size[0] / middle,
+            reach=_SUN_SIZE_DEG
+            * _SUN_ICON_REACH
+            * frame.px_per_deg
+            * (_SMALL_MARKER_SCALE if bound <= _SMALL_VIEWPORT_PX else 1),
+        )
+        for bound, middle in (
+            (math.inf, _BAND_BOUNDS[-1] * root),
+            *((bound, bound / root) for bound in reversed(_BAND_BOUNDS)),
+        )
+    ]
+
+
+def _placement(
+    frame: Frame, crossing: Point, glyphs: int, band: _Band, suns: Sequence[Point]
+) -> _Placement:
+    """Return the place in a band of a label whose time has glyphs above a crossing.
+
+    The time is centred above the crossing unless it would overflow an edge,
+    where it is anchored on the edge, inset, so it stays whole whatever the
+    font; the arrow stays on the crossing, moved inside the frame only within
+    half a glyph of an edge. The label stands on the crossing, or on the top
+    of a sun icon its box would overlap, and stays inside the frame.
+    """
+    (width, height), (x, y) = frame.size, crossing
+    half, inset = glyphs * _GLYPH_WIDTH_EM * band.em / 2, _EDGE_INSET_EM * band.em
+    centre, margin = (
+        min(max(x, half + inset), width - half - inset),
+        (_GLYPH_WIDTH_EM / 2 + _EDGE_INSET_EM) * band.em,
     )
-    half = len(text) * em * _GLYPH_WIDTH_EM / 2
+    anchor, time_x = (
+        ("start", inset)
+        if centre > x
+        else ("end", width - inset)
+        if centre < x
+        else ("middle", x)
+    )
+    base = min(
+        (
+            sun_y - band.reach
+            for sun_x, sun_y in suns
+            if abs(sun_x - centre) < half + band.reach
+            and sun_y - band.reach < y
+            and sun_y + band.reach > y - _LABEL_HEIGHT_EM * band.em
+        ),
+        default=y,
+    )
+    return _Placement(
+        anchor=anchor,
+        time_x=time_x,
+        arrow_x=min(max(x, margin), width - margin),
+        base=min(max(base, _LABEL_HEIGHT_EM * band.em), height),
+    )
+
+
+def _declarations(first: _Placement, place: _Placement) -> dict[str, tuple[str, ...]]:
+    """Return the declarations moving the arrow and the time from a first place."""
+    shift = num(place.base - first.base)
+    return {
+        "ar": (f"translate:{num(place.arrow_x - first.arrow_x)}px {shift}px",),
+        "tm": (
+            f"translate:{num(place.time_x - first.time_x)}px {shift}px",
+            f"text-anchor:{place.anchor}",
+        ),
+    }
+
+
+def _label(
+    frame: Frame,
+    bands: Sequence[_Band],
+    index: int,
+    crossing: Crossing,
+    time: str,
+    suns: Sequence[Point],
+) -> tuple[str, list[str]] | None:
+    """Return a ridge label and its rules in the narrower bands, None far outside.
+
+    The label is drawn at its place in the widest band: the time centred
+    above an arrow pointing up or down from the crossing. The rules of each
+    narrower band move the arrow (class ar<index>) and the time (tm<index>),
+    and change the anchor of the time, only where they differ from the next
+    wider band, whose rules the narrower renders inherit. A crossing at most
+    half a time of the widest band beyond an edge keeps its label.
+    """
+    width = frame.size[0]
     # Outside the span, the offset is counted from the closer edge.
     offset = frame.offset(crossing.azimuth)
     if 360 - offset < offset - frame.span:
         offset -= 360
     if abs((x := offset * frame.px_per_deg) - width / 2) > (
-        width / 2 + half / _SMALL_LABEL_SCALE
+        width / 2 + len(time) * _GLYPH_WIDTH_EM * bands[0].em / 2
     ):
-        return ""
-    centre, rest = (
-        min(max(x, half), width - half),
-        (frame.elevation_max - crossing.elevation) * frame.px_per_deg - size,
-    )
-    baseline = min(
-        (
-            sun_y - reach - em * _LABEL_DESCENT_EM
-            for sun_x, sun_y in suns
-            if abs(sun_x - centre) < half + reach
-            and sun_y - reach < rest + em * _LABEL_DESCENT_EM
-            and sun_y + reach > rest - em
-        ),
-        default=rest,
-    )
-    anchor = (
-        f' text-anchor="start" x="0" dx="{_EDGE_INSET_EM}em"'
-        if x < half
-        else f' text-anchor="end" x="{num(width)}" dx="-{_EDGE_INSET_EM}em"'
-        if x > width - half
-        else f' x="{num(x)}"'
-    )
+        return None
+    placements = [
+        _placement(
+            frame,
+            (x, (frame.elevation_max - crossing.elevation) * frame.px_per_deg),
+            len(time),
+            band,
+            suns,
+        )
+        for band in bands
+    ]
+    first = placements[0]
+    styles = [_declarations(first, place) for place in placements]
     return (
-        f'<text{anchor} y="{num(min(max(baseline, em), height))}">{escape(text)}</text>'
+        f'<text class="ar{index}" x="{num(first.arrow_x)}" y="{num(first.base)}"'
+        f' dy="-{_ARROW_RISE_EM}em">{"↑" if crossing.rising else "↓"}</text>'
+        f'<text class="tm{index}" text-anchor="{first.anchor}"'
+        f' x="{num(first.time_x)}" y="{num(first.base)}"'
+        f' dy="-{_TIME_RISE_EM}em">{escape(time)}</text>',
+        [
+            "".join(
+                f".{name}{index}{{{';'.join(changed)}}}"
+                for name, declarations in style.items()
+                if (
+                    changed := [
+                        declaration
+                        for declaration, inherited in zip(
+                            declarations, wider[name], strict=True
+                        )
+                        if declaration != inherited
+                    ]
+                )
+            )
+            for wider, style in pairwise(styles)
+        ],
     )
 
 
 def _labels(frame: Frame, style: Style, scene: Scene, suns: Sequence[Point]) -> str:
-    """Return the local times of the ridge rise and set above them, with a halo."""
-    texts = (
-        ""
-        if (course := scene.course) is None
-        else "".join(
-            _label(
+    """Return the local times of the ridge rise and set above them.
+
+    The labels are drawn for the widest band; the font size and the rules
+    of each narrower band follow in its max-width media query. Nothing is
+    drawn when the style leaves the ridge times out.
+    """
+    if not style.show_ridge_times or (course := scene.course) is None:
+        return ""
+    bands = _bands(frame)
+    labels = [
+        label
+        for index, crossing in enumerate((course.ridge_rise, course.ridge_set))
+        if crossing is not None
+        and (
+            label := _label(
                 frame,
+                bands,
+                index,
                 crossing,
-                f"{'↑' if crossing.rising else '↓'}"
-                f" {_time_label(crossing.moment.astimezone(scene.zone), style.hour_24)}",
+                _time_label(crossing.moment.astimezone(scene.zone), style.hour_24),
                 suns,
             )
-            for crossing in (course.ridge_rise, course.ridge_set)
-            if crossing is not None
         )
-    )
+        is not None
+    ]
     return (
-        f'<g class="t h lb" font-family="{_FONT_FAMILY}"'
-        f' font-size="{num(_LABEL_SIZE_DEG * frame.px_per_deg)}"'
-        ' text-anchor="middle" stroke-width=".16em" stroke-linejoin="round"'
-        f' paint-order="stroke">{texts}</g>'
-        if texts
+        f'<g class="t lb" font-family="{_FONT_FAMILY}"'
+        f' font-size="{num(bands[0].em)}" text-anchor="middle"><style>'
+        + "".join(
+            f"@media (max-width:{num(band.bound)}px){{.lb{{font-size:{num(band.em)}px}}"
+            + "".join(rules[position] for _, rules in labels)
+            + "}"
+            for position, band in enumerate(bands[1:])
+        )
+        + "</style>"
+        + "".join(markup for markup, _ in labels)
+        + "</g>"
+        if labels
         else ""
     )
 
@@ -406,11 +653,16 @@ def _labels(frame: Frame, style: Style, scene: Scene, suns: Sequence[Point]) -> 
 def _overlay(
     frame: Frame, relief: Relief, style: Style, scene: Scene, width: str, height: str
 ) -> str:
-    """Return the masked course and markers of a scene, then its ridge labels."""
+    """Return the masked course and markers of a scene, then its ridge labels.
+
+    The course is drawn only when the style shows it.
+    """
     suns = [] if scene.sun is None else _markers(frame, scene.sun, _SUN_SIZE_DEG / 2)
     masked = "".join(
         (
-            "" if scene.course is None else _course(frame, scene.course),
+            ""
+            if scene.course is None or not style.show_course
+            else _course(frame, scene.course),
             "" if scene.sun is None else _sun(frame, relief, scene.sun, suns),
             ""
             if scene.sun is None or scene.moon is None
@@ -444,7 +696,7 @@ def render(
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}"'
         f' width="{width}" height="{height}"><!-- {ATTRIBUTION} -->'
-        f"{_style_sheet(frame, style)}{relief.body if relief_layer else ''}"
+        f"{_style_sheet(style)}{relief.body if relief_layer else ''}"
         f"{'' if scene is None else _overlay(frame, relief, style, scene, width, height)}"
         "</svg>"
     )

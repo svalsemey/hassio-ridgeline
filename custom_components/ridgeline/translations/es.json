@@ -48,6 +48,34 @@
       },
       "download": {
         "title": "Datos de altitud"
+      },
+      "appearance": {
+        "title": "Apariencia",
+        "description": "Elige cómo se dibujan las imágenes. Estos ajustes se pueden cambiar más tarde en las opciones, que también definen el encuadre del panorama. Los colores del tema son los del tema predeterminado de Home Assistant, claro u oscuro según el esquema de colores: una imagen no puede leer los colores de un tema personalizado.",
+        "data": {
+          "color_scheme": "Esquema de colores",
+          "relief_color": "Color del relieve",
+          "relief_custom_color": "Color personalizado del relieve",
+          "show_course": "Mostrar la trayectoria del sol",
+          "course_color": "Color de la trayectoria del sol",
+          "course_custom_color": "Color personalizado de la trayectoria del sol",
+          "show_ridge_times": "Mostrar las horas sobre la cresta",
+          "ridge_times_color": "Color de las horas sobre la cresta",
+          "ridge_times_custom_color": "Color personalizado de las horas sobre la cresta",
+          "time_format": "Formato de hora"
+        },
+        "data_description": {
+          "color_scheme": "Paleta de las imágenes. Automático sigue el modo claro u oscuro del dispositivo que las muestra.",
+          "relief_color": "Color de las líneas del relieve.",
+          "relief_custom_color": "Color que elijas para las líneas del relieve.",
+          "show_course": "Dibuja el recorrido del sol a lo largo del día, con un punto en cada hora en punto.",
+          "course_color": "Color de la trayectoria del sol y de sus puntos horarios.",
+          "course_custom_color": "Color que elijas para la trayectoria del sol y sus puntos horarios.",
+          "show_ridge_times": "Escribe las horas a las que el sol sale sobre el relieve y se pone tras él, encima de los puntos donde cruza la cresta.",
+          "ridge_times_color": "Color de las horas de salida y puesta sobre la cresta y de sus flechas.",
+          "ridge_times_custom_color": "Color que elijas para las horas sobre la cresta y sus flechas.",
+          "time_format": "Formato de hora de las etiquetas de salida y puesta sobre la cresta."
+        }
       }
     },
     "progress": {
@@ -69,15 +97,21 @@
     "step": {
       "init": {
         "title": "Opciones del panorama",
-        "description": "Encuadre y estilo de las imágenes. Cambiar el encuadre vuelve a calcular el relieve.",
+        "description": "Encuadre y estilo de las imágenes. Cambiar el encuadre vuelve a calcular el relieve. Los colores del tema son los del tema predeterminado de Home Assistant, claro u oscuro según el esquema de colores: una imagen no puede leer los colores de un tema personalizado.",
         "data": {
           "azimuth_min": "Acimut del borde izquierdo",
           "azimuth_max": "Acimut del borde derecho",
           "elevation_min": "Elevación del borde inferior",
           "elevation_max": "Elevación del borde superior",
-          "custom_line_color": "Color personalizado de las líneas",
-          "line_color": "Color de las líneas",
           "color_scheme": "Esquema de colores",
+          "relief_color": "Color del relieve",
+          "relief_custom_color": "Color personalizado del relieve",
+          "show_course": "Mostrar la trayectoria del sol",
+          "course_color": "Color de la trayectoria del sol",
+          "course_custom_color": "Color personalizado de la trayectoria del sol",
+          "show_ridge_times": "Mostrar las horas sobre la cresta",
+          "ridge_times_color": "Color de las horas sobre la cresta",
+          "ridge_times_custom_color": "Color personalizado de las horas sobre la cresta",
           "time_format": "Formato de hora",
           "visibility_margin": "Margen de visibilidad"
         },
@@ -86,9 +120,15 @@
           "azimuth_max": "Acimut en el borde derecho. Un valor inferior al del borde izquierdo da un encuadre orientado al norte; el mismo valor que el del borde izquierdo da una vuelta completa.",
           "elevation_min": "Elevación en el borde inferior, en grados. Unos grados por debajo de 0 mantienen a la vista las laderas que descienden hacia el valle.",
           "elevation_max": "Elevación en el borde superior, en grados, por encima de la del borde inferior.",
-          "custom_line_color": "Dibuja las líneas del relieve, la trayectoria del sol y las etiquetas en el color que elijas. Si se desactiva, siguen el esquema de colores.",
-          "line_color": "Color de las líneas del relieve, de la trayectoria del sol y de las etiquetas.",
           "color_scheme": "Paleta de las imágenes. Automático sigue el modo claro u oscuro del dispositivo que las muestra.",
+          "relief_color": "Color de las líneas del relieve.",
+          "relief_custom_color": "Color que elijas para las líneas del relieve.",
+          "show_course": "Dibuja el recorrido del sol a lo largo del día, con un punto en cada hora en punto.",
+          "course_color": "Color de la trayectoria del sol y de sus puntos horarios.",
+          "course_custom_color": "Color que elijas para la trayectoria del sol y sus puntos horarios.",
+          "show_ridge_times": "Escribe las horas a las que el sol sale sobre el relieve y se pone tras él, encima de los puntos donde cruza la cresta.",
+          "ridge_times_color": "Color de las horas de salida y puesta sobre la cresta y de sus flechas.",
+          "ridge_times_custom_color": "Color que elijas para las horas sobre la cresta y sus flechas.",
           "time_format": "Formato de hora de las etiquetas de salida y puesta sobre la cresta.",
           "visibility_margin": "Altura en la que el limbo superior del sol o de la luna debe superar el relieve para los sensores binarios de visibilidad, a fin de tener en cuenta los árboles y los tejados, ausentes de los datos de altitud. Las imágenes y la salida y la puesta sobre la cresta siguen siendo geométricas."
         }
@@ -134,6 +174,14 @@
     }
   },
   "selector": {
+    "color": {
+      "options": {
+        "primary": "Color de texto principal",
+        "secondary": "Color de texto secundario",
+        "blue_gray": "Gris azulado",
+        "custom": "Color personalizado"
+      }
+    },
     "color_scheme": {
       "options": {
         "auto": "Automático",

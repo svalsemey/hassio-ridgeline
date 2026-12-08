@@ -45,12 +45,22 @@ CONF_AZIMUTH_MIN: Final = "azimuth_min"
 CONF_AZIMUTH_MAX: Final = "azimuth_max"
 CONF_ELEVATION_MIN: Final = "elevation_min"
 CONF_ELEVATION_MAX: Final = "elevation_max"
-# Line colour as [red, green, blue], absent for the automatic palette.
-CONF_LINE_COLOR: Final = "line_color"
-# Switch of the options form showing the line colour field; it is not stored,
-# the presence of the line colour telling its state.
-CONF_CUSTOM_LINE_COLOR: Final = "custom_line_color"
+# Palette of the pictures: see ColorScheme.
 CONF_COLOR_SCHEME: Final = "color_scheme"
+# Colour of the relief, of the sun course and of the ridge times: a
+# ColorChoice, CUSTOM taking the [red, green, blue] colour of the matching
+# custom option.
+CONF_RELIEF_COLOR: Final = "relief_color"
+CONF_RELIEF_CUSTOM_COLOR: Final = "relief_custom_color"
+CONF_COURSE_COLOR: Final = "course_color"
+CONF_COURSE_CUSTOM_COLOR: Final = "course_custom_color"
+CONF_RIDGE_TIMES_COLOR: Final = "ridge_times_color"
+CONF_RIDGE_TIMES_CUSTOM_COLOR: Final = "ridge_times_custom_color"
+# Switches drawing the sun course with its hour dots, and the times of the
+# ridge rise and set above their crossings.
+CONF_SHOW_COURSE: Final = "show_course"
+CONF_SHOW_RIDGE_TIMES: Final = "show_ridge_times"
+# Clock of the ridge times: see TimeFormat.
 CONF_TIME_FORMAT: Final = "time_format"
 # Height (degrees) the upper limb of a body must clear above the relief for
 # the visible binary sensors: trees and roofs are not in the elevation data.
@@ -65,8 +75,21 @@ class ColorScheme(StrEnum):
     DARK = "dark"
 
 
+class ColorChoice(StrEnum):
+    """Colour of a drawn element.
+
+    A text colour of the theme, the blue gray of the integration palette, or
+    a custom one.
+    """
+
+    PRIMARY = "primary"
+    SECONDARY = "secondary"
+    BLUE_GRAY = "blue_gray"
+    CUSTOM = "custom"
+
+
 class TimeFormat(StrEnum):
-    """Clock of the ridge labels."""
+    """Clock of the ridge times."""
 
     H24 = "24h"
     H12 = "12h"
@@ -80,9 +103,27 @@ DEFAULT_AZIMUTH_MAX: Final = 300.0
 DEFAULT_ELEVATION_MIN: Final = -6.0
 DEFAULT_ELEVATION_MAX: Final = 70.0
 DEFAULT_COLOR_SCHEME: Final = ColorScheme.AUTO
+# The relief keeps the blue gray of the palette, softer than a text colour
+# on the lines of the foreground; the sun course and the ridge times take the
+# more discreet secondary text colour.
+DEFAULT_RELIEF_COLOR: Final = ColorChoice.BLUE_GRAY
+DEFAULT_COURSE_COLOR: Final = ColorChoice.SECONDARY
+DEFAULT_RIDGE_TIMES_COLOR: Final = ColorChoice.SECONDARY
+# First value offered for a custom colour: a blue legible on light and dark
+# cards.
+DEFAULT_CUSTOM_COLOR: Final = (3, 169, 244)
+DEFAULT_SHOW_COURSE: Final = True
+DEFAULT_SHOW_RIDGE_TIMES: Final = True
 DEFAULT_TIME_FORMAT: Final = TimeFormat.H24
 # The visible binary sensors are geometric by default, like the images.
 DEFAULT_VISIBILITY_MARGIN: Final = 0.0
+# Colour option, custom colour option and default colour of the relief, of
+# the sun course and of the ridge times, in this order.
+COLOR_OPTIONS: Final = (
+    (CONF_RELIEF_COLOR, CONF_RELIEF_CUSTOM_COLOR, DEFAULT_RELIEF_COLOR),
+    (CONF_COURSE_COLOR, CONF_COURSE_CUSTOM_COLOR, DEFAULT_COURSE_COLOR),
+    (CONF_RIDGE_TIMES_COLOR, CONF_RIDGE_TIMES_CUSTOM_COLOR, DEFAULT_RIDGE_TIMES_COLOR),
+)
 
 ## Panorama geometry
 

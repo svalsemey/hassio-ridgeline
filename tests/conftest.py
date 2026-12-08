@@ -123,6 +123,7 @@ def mock_config_entry_fixture() -> MockConfigEntry:
         title="Ridgeline",
         data=ENTRY_DATA,
         version=1,
+        minor_version=2,
     )
 
 

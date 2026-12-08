@@ -30,18 +30,18 @@ Ready-to-use cards and automations are given in [Examples](#examples).
 - Image entity serving an SVG panorama for a picture-elements card, computed from the 1 arc-second SRTM elevation data (about 30 m):
   - the skyline, the silhouettes of the nearer ridges seen against it, and the spurs, gullies and slope breaks of the foreground, with strokes getting thinner and fainter with the distance;
   - the sun, orange while its upper limb clears the ridge, grey while it is hidden behind the relief, light grey below the astronomical horizon;
-  - its course of the day as a dotted line, with a dot at each full hour, and the times of the first ridge rise and the last ridge set of the day as labels (↑ 08:40, ↓ 16:25), placed clear of the sun;
+  - its course of the day as a dotted line, with a dot at each full hour, and the times of the first ridge rise and the last ridge set of the day as labels, each centred above an arrow whose tail (↑, rise) or tip (↓, set) points at the ridge crossing, placed clear of the sun; the course and the times can each be left out;
   - the moon with its phase and the orientation of its lit side as seen from the location, computed from the positions of the sun and the moon;
   - whatever lies behind the relief is drawn faded;
-  - light and dark palettes following the dark mode of the dashboard, an optional line color, labels and markers enlarged on narrow screens.
+  - the relief, the course and the times each in blue gray, in the primary or secondary text color of the default Home Assistant theme, light or dark following the dark mode of the dashboard, or in a custom color; labels kept at the size of the state labels of a card whatever its width, markers enlarged on narrow screens.
 - Two more images, disabled by default: the relief alone and the sky overlay alone, for a layered card that downloads the relief once (see [Examples](#examples)).
 - Sensors: ridge rise and ridge set of the day, apparent elevation of the relief toward the sun and toward the moon.
 - Binary sensors: sun visible and moon visible above the relief.
-- Config flow with the location and the source entities, a progress bar while the elevation tiles download, reconfiguration, and options for the frame, the colors, the time format and a visibility margin for the binary sensors.
+- Config flow with the location and the source entities, a progress bar while the elevation tiles download, then the appearance of the images; reconfiguration, and options for the frame, the appearance and a visibility margin for the binary sensors.
 - Source entities followed when they are renamed in Home Assistant.
 - Computed locally: the tiles are downloaded once and cached, and the relief is computed once per location and frame, then stored.
 - Diagnostics download with the location rounded to about 11 km, and repair issues for a missing or disabled source entity or a failed relief computation.
-- Translations available (en, fr)
+- Translations in 27 languages (see [Translations](#translations)).
 - iot_class: calculated
 
 ## Requirements
@@ -89,10 +89,12 @@ Step overview:
 2. Elevation data (download)
    - The elevation tiles covering 100 km around the location are downloaded, with a progress bar advancing as each tile is stored; tiles already in the cache are reused.
    - When the download fails, the form shows again with an error; submitting it retries, keeping the tiles already downloaded.
-3. Relief computation
+3. Appearance
+   - The color scheme, the colors of the relief, of the course of the sun and of the ridge times, whether the course and the times are drawn, and the time format: the appearance fields of the [options](#options), where they can be changed later. Submitting the form as it is keeps the defaults.
+4. Relief computation
    - The entry is created, and the relief is computed in the background, which takes a few seconds; the entities become available once it is done.
 
-Errors are reported on the form so the input can be corrected: a moon azimuth without elevation or the reverse, a moon tilt without the moon position, a location needing too many tiles (see [Known limitations](#known-limitations)), a failed download. The flow aborts when an entry already exists for the same location, including one created by another flow during the download.
+Errors are reported on the form so the input can be corrected: a moon azimuth without elevation or the reverse, a moon tilt without the moon position, a location needing too many tiles (see [Known limitations](#known-limitations)), a failed download. The flow aborts when an entry already exists for the same location, including one created by another flow during the download or the appearance step.
 
 The [Sun](https://www.home-assistant.io/integrations/sun/) integration computes the position of the sun for the home location of Home Assistant: keep the Ridgeline location close to it. A few kilometers make no visible difference.
 
@@ -109,13 +111,21 @@ Afterwards:
 | Right edge azimuth | 300° | 0° to 359°, whole degrees | Azimuth at the right edge of the frame; below the left edge, the frame faces north (300° to 60° spans 120° across north); equal to the left edge, it spans the full turn |
 | Bottom edge elevation | −6° | −30° to 89° | Elevation at the bottom edge of the frame; a few degrees below the horizon keep the slopes falling toward the valley in the picture |
 | Top edge elevation | 70° | −29° to 90° | Elevation at the top edge of the frame; it must stay above the bottom edge elevation |
-| Custom line color | off | on, off | Draws the relief, the course and the labels in the line color below rather than with the palettes; switching it off brings the palettes back |
-| Line color | — | any color | Color of the relief, the course and the labels, shown while *Custom line color* is on |
-| Color scheme | Automatic | Automatic, Light, Dark | Palette of the lines and labels: *Automatic* follows the dark mode of the dashboard showing the image |
-| Time format | 24-hour | 24-hour, 12-hour (AM/PM) | Format of the ridge rise and ridge set labels |
+| Color scheme | Automatic | Automatic, Light, Dark | Light or dark named colors and moon: *Automatic* follows the dark mode of the dashboard showing the image |
+| Relief color | Blue gray | Primary text color, Secondary text color, Blue gray, Custom color | Color of the relief lines |
+| Custom relief color | blue | any color | Color of the relief lines, shown while *Relief color* is *Custom color* |
+| Show the sun course | on | on, off | Draws the course of the sun and its hour dots |
+| Sun course color | Secondary text color | Primary text color, Secondary text color, Blue gray, Custom color | Color of the course and its hour dots, shown while the course is drawn |
+| Custom sun course color | blue | any color | Color of the course and its hour dots, shown while *Sun course color* is *Custom color* |
+| Show the ridge times | on | on, off | Writes the ridge rise and ridge set times, with their arrows, above their crossings |
+| Ridge times color | Secondary text color | Primary text color, Secondary text color, Blue gray, Custom color | Color of the times and their arrows, shown while the times are drawn |
+| Custom ridge times color | blue | any color | Color of the times and their arrows, shown while *Ridge times color* is *Custom color* |
+| Time format | 24-hour | 24-hour, 12-hour (AM/PM) | Format of the ridge times, shown while they are drawn |
 | Visibility margin | 0° | 0° to 10°, by 0.1° | Height the upper limb of the sun or the moon must clear above the relief for *Sun visible* and *Moon visible*, to allow for trees and roofs, which the elevation data leaves out; the images, ridge rise and ridge set stay geometric |
 
-A new frame recomputes the relief, which takes a few seconds; the colors and the time format only redraw the image, and the visibility margin only changes the binary sensors.
+A new frame recomputes the relief, which takes a few seconds; the appearance only redraws the images, and the visibility margin only changes the binary sensors. Leaving the course or the ridge times out of the images keeps the *Ridge rise* and *Ridge set* sensors.
+
+The theme colors are the text colors of the default Home Assistant theme: primary #141414 and secondary #5E5E5E in light mode, #E1E1E1 and #9B9B9B in dark mode. Blue gray, #44546A in light mode and #B0BEC5 in dark mode, is the color of the integration; choosing it for the course and the times too gives the look of the versions before 0.0.3. A field hidden by another choice is not stored: a custom color is forgotten once a theme color is chosen again, and so are the colors of the course or of the times while they are left out.
 
 The image is drawn at 10 px per degree: the default frame (240° by 76°) is 2400 × 760 px, and a full turn is 3600 px wide. Azimuth runs from left to right and elevation from bottom to top, both linearly, so a point at azimuth *a* and elevation *e* sits at `left: 100% × ((a − left edge azimuth) mod 360) / width` and `top: 100% × (top edge elevation − e) / height` of the card, with the width and the height of the frame in degrees.
 
@@ -306,6 +316,7 @@ actions:
 - The moon elevation published by Moon Astro does not include the atmospheric refraction, unlike the sun elevation of the Sun integration: near the horizon, the moon is drawn about half a degree lower than it appears.
 - The ridge rise, the ridge set and the course of the sun are computed by the integration for the configured location; the source entities only place the sun and the moon on the image and feed the elevation sensors and the binary sensors.
 - The color scheme *Automatic* follows the dark mode of the dashboard in browsers that pass it to images, and otherwise the dark mode of the device; choose *Light* or *Dark* in the options to force a palette.
+- An image cannot read the colors of the dashboard theme: the theme colors are those of the default Home Assistant theme, so a custom theme is not followed. Choose custom colors to match it.
 
 ## Security and privacy
 
@@ -339,7 +350,7 @@ actions:
 - Repair issue about a missing source entity: a configured source entity no longer exists, after the removal of its integration for instance, or it is disabled. Enable it, or select another entity with *Reconfigure*.
 - Sun missing from the image, sun sensors unknown: the sun source entities are unavailable or not numeric. The *Solar azimuth* and *Solar elevation* sensors of the Sun integration are disabled by default; enable them.
 - Ridge rise or ridge set unknown: the sun does not cross the relief on that day (see [Entities](#entities)).
-- Lines too dark or too light for the dashboard: choose the color scheme or a line color in the options.
+- Lines or times too dark or too light for the dashboard, or not matching a custom theme: choose the color scheme, the other theme color or a custom color in the options.
 - Logs:
   - Enable debug logging for the integration to assist diagnosis.
   - Before the integration is configured, enable it from Developer tools → Actions, with the `logger.set_level` action and the data `custom_components.ridgeline: debug`, then retry the setup and download the log from Settings → System → Logs → ⋮ → *Download full log*.
@@ -364,8 +375,8 @@ The device, the entities and the stored relief of the entry are removed; the til
 ## Translations
 
 Includes 27 languages: Arabic, Chinese (Simplified), Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Italian, Japanese, Korean, Norwegian Bokmål, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Turkish and Ukrainian. Key UI strings cover:
-- Setup, download progress and reconfiguration
-- Options (frame, colors, time format)
+- Setup, download progress, appearance and reconfiguration
+- Options (frame, appearance, visibility margin)
 - Errors, repair issues and exceptions
 - Entity names
 

@@ -3,15 +3,19 @@
 Flows provided by this module:
  - user: pick the observer location (the Home Assistant location by default),
    the height of the observer above the ground and the source entities, then
-   download the elevation tiles around the site behind a progress dialog; the
-   entry is created once every tile is available.
+   download the elevation tiles around the site behind a progress dialog;
+   once every tile is available, the appearance of the pictures is chosen
+   and the entry is created with it as its options.
  - reconfigure: change the same fields; the tiles of the new site are
    downloaded the same way before the entry is updated and reloaded.
- - options: frame of the panorama, custom line colour, colour scheme, time
-   format and visibility margin; the entry reloads when they change.
+ - options: frame of the panorama, the same appearance fields and the
+   visibility margin; the entry reloads when they change.
 
 The moon sources are optional but go together: an azimuth needs an elevation,
-and the moon tilt needs both.
+and the moon tilt needs both. The appearance fields of an element only show
+while it is drawn, and a custom colour only while it is chosen: Home
+Assistant leaves the hidden fields out of the submitted data, so the stored
+options never hold a stale colour.
 """
 
 import asyncio
@@ -31,6 +35,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE, DEGREE, UnitOfLength
 from homeassistant.core import callback
+from homeassistant.helpers.field_visibility import FieldCondition
 from homeassistant.helpers.selector import (
     BooleanSelector,
     ColorRGBSelector,
@@ -50,23 +55,35 @@ from .const import (
     CONF_AZIMUTH_MAX,
     CONF_AZIMUTH_MIN,
     CONF_COLOR_SCHEME,
-    CONF_CUSTOM_LINE_COLOR,
+    CONF_COURSE_COLOR,
+    CONF_COURSE_CUSTOM_COLOR,
     CONF_ELEVATION_MAX,
     CONF_ELEVATION_MIN,
-    CONF_LINE_COLOR,
     CONF_LOCATION,
     CONF_MOON_AZIMUTH_ENTITY,
     CONF_MOON_ELEVATION_ENTITY,
     CONF_MOON_TILT_ENTITY,
     CONF_OBSERVER_HEIGHT,
+    CONF_RELIEF_COLOR,
+    CONF_RELIEF_CUSTOM_COLOR,
+    CONF_RIDGE_TIMES_COLOR,
+    CONF_RIDGE_TIMES_CUSTOM_COLOR,
+    CONF_SHOW_COURSE,
+    CONF_SHOW_RIDGE_TIMES,
     CONF_TIME_FORMAT,
     CONF_VISIBILITY_MARGIN,
     DEFAULT_AZIMUTH_MAX,
     DEFAULT_AZIMUTH_MIN,
     DEFAULT_COLOR_SCHEME,
+    DEFAULT_COURSE_COLOR,
+    DEFAULT_CUSTOM_COLOR,
     DEFAULT_ELEVATION_MAX,
     DEFAULT_ELEVATION_MIN,
     DEFAULT_OBSERVER_HEIGHT_M,
+    DEFAULT_RELIEF_COLOR,
+    DEFAULT_RIDGE_TIMES_COLOR,
+    DEFAULT_SHOW_COURSE,
+    DEFAULT_SHOW_RIDGE_TIMES,
     DEFAULT_TIME_FORMAT,
     DEFAULT_VISIBILITY_MARGIN,
     DOMAIN,
@@ -74,6 +91,7 @@ from .const import (
     MOON_ENTITY_KEYS,
     RADIUS_M,
     SUN_ENTITY_KEYS,
+    ColorChoice,
     ColorScheme,
     TimeFormat,
 )
@@ -115,6 +133,32 @@ def _choice(options: type[StrEnum], translation_key: str) -> SelectSelector:
     )
 
 
+def _on(switch: str) -> FieldCondition:
+    """Return the condition showing a field while a switch is on."""
+    return {"field": switch, "value": True}
+
+
+def _color_fields(
+    key: str, custom: str, default: ColorChoice, switch: str | None = None
+) -> dict[probatio.Marker, Any]:
+    """Return the fields of the colour of an element and of its custom colour.
+
+    The colour shows while the switch drawing the element, if any, is on; the
+    custom colour while CUSTOM is chosen, and never while the colour itself
+    is hidden.
+    """
+    return {
+        data_entry_flow.Required(
+            key, default=default, visible=None if switch is None else _on(switch)
+        ): _choice(ColorChoice, "color"),
+        data_entry_flow.Required(
+            custom,
+            default=list(DEFAULT_CUSTOM_COLOR),
+            visible={"field": key, "value": ColorChoice.CUSTOM},
+        ): ColorRGBSelector(),
+    }
+
+
 SITE_SCHEMA: Final = probatio.Schema(
     {
         probatio.Required(CONF_LOCATION): LocationSelector(
@@ -135,6 +179,39 @@ SITE_SCHEMA: Final = probatio.Schema(
         **{probatio.Optional(key): _ANGLE_SOURCE for key in MOON_ENTITY_KEYS},
     }
 )
+APPEARANCE_SCHEMA: Final = probatio.Schema(
+    {
+        probatio.Required(CONF_COLOR_SCHEME, default=DEFAULT_COLOR_SCHEME): _choice(
+            ColorScheme, CONF_COLOR_SCHEME
+        ),
+        **_color_fields(
+            CONF_RELIEF_COLOR, CONF_RELIEF_CUSTOM_COLOR, DEFAULT_RELIEF_COLOR
+        ),
+        probatio.Required(CONF_SHOW_COURSE, default=DEFAULT_SHOW_COURSE): (
+            BooleanSelector()
+        ),
+        **_color_fields(
+            CONF_COURSE_COLOR,
+            CONF_COURSE_CUSTOM_COLOR,
+            DEFAULT_COURSE_COLOR,
+            CONF_SHOW_COURSE,
+        ),
+        probatio.Required(CONF_SHOW_RIDGE_TIMES, default=DEFAULT_SHOW_RIDGE_TIMES): (
+            BooleanSelector()
+        ),
+        **_color_fields(
+            CONF_RIDGE_TIMES_COLOR,
+            CONF_RIDGE_TIMES_CUSTOM_COLOR,
+            DEFAULT_RIDGE_TIMES_COLOR,
+            CONF_SHOW_RIDGE_TIMES,
+        ),
+        data_entry_flow.Required(
+            CONF_TIME_FORMAT,
+            default=DEFAULT_TIME_FORMAT,
+            visible=_on(CONF_SHOW_RIDGE_TIMES),
+        ): _choice(TimeFormat, CONF_TIME_FORMAT),
+    }
+)
 OPTIONS_SCHEMA: Final = probatio.Schema(
     {
         probatio.Required(CONF_AZIMUTH_MIN, default=DEFAULT_AZIMUTH_MIN): _angle(
@@ -149,19 +226,7 @@ OPTIONS_SCHEMA: Final = probatio.Schema(
         probatio.Required(CONF_ELEVATION_MAX, default=DEFAULT_ELEVATION_MAX): _angle(
             -29, 90
         ),
-        # The colour field only shows with the custom colour switched on: a
-        # hidden field is left out of the submitted options, which brings the
-        # palette back.
-        probatio.Required(CONF_CUSTOM_LINE_COLOR, default=False): BooleanSelector(),
-        data_entry_flow.Optional(
-            CONF_LINE_COLOR, visible={"field": CONF_CUSTOM_LINE_COLOR, "value": True}
-        ): ColorRGBSelector(),
-        probatio.Required(CONF_COLOR_SCHEME, default=DEFAULT_COLOR_SCHEME): _choice(
-            ColorScheme, CONF_COLOR_SCHEME
-        ),
-        probatio.Required(CONF_TIME_FORMAT, default=DEFAULT_TIME_FORMAT): _choice(
-            TimeFormat, CONF_TIME_FORMAT
-        ),
+        **APPEARANCE_SCHEMA.schema,
         probatio.Required(
             CONF_VISIBILITY_MARGIN, default=DEFAULT_VISIBILITY_MARGIN
         ): _angle(0, 10, 0.1),
@@ -214,6 +279,7 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle the configuration and the reconfiguration of Ridgeline."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         """Initialize the flow state."""
@@ -332,7 +398,9 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
             self._placeholders["error"] = err.error
             next_step_id = "download_failed"
         else:
-            next_step_id = "finish"
+            next_step_id = (
+                "finish" if self.source == SOURCE_RECONFIGURE else "appearance"
+            )
         finally:
             self._download_task = None
         return self.async_show_progress_done(next_step_id=next_step_id)
@@ -345,20 +413,35 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
             _form_values(self._data), {"base": "download_failed"}
         )
 
+    async def async_step_appearance(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Collect the appearance of the pictures, then create the entry with it.
+
+        The location is checked again, before and after the form: another flow
+        may have created an entry there meanwhile.
+        """
+        self._abort_if_location_configured()
+        if user_input is None:
+            return self.async_show_form(
+                step_id="appearance", data_schema=APPEARANCE_SCHEMA
+            )
+        return self.async_create_entry(
+            title=_TITLE, data=self._data, options=user_input
+        )
+
     async def async_step_finish(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Create the entry, or update and reload the reconfigured one.
+        """Update and reload the reconfigured entry.
 
         The location is checked again: another flow may have created an entry
         there during the download.
         """
         self._abort_if_location_configured()
-        if self.source == SOURCE_RECONFIGURE:
-            return self.async_update_reload_and_abort(
-                self._get_reconfigure_entry(), data=self._data
-            )
-        return self.async_create_entry(title=_TITLE, data=self._data)
+        return self.async_update_reload_and_abort(
+            self._get_reconfigure_entry(), data=self._data
+        )
 
     @staticmethod
     @callback
@@ -381,8 +464,7 @@ class RidgelineOptionsFlow(OptionsFlowWithReload):
         The stored options pre-fill the form, the defaults apply to the
         others. The bounds must make a frame the coordinator accepts, which
         the selectors alone do not guarantee: they check neither the whole
-        degrees nor NaN. The custom colour switch only drives the form: it
-        shows on while a line colour is stored, and is not stored itself.
+        degrees nor NaN.
         """
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -391,15 +473,11 @@ class RidgelineOptionsFlow(OptionsFlowWithReload):
             except ValueError:
                 errors["base"] = "invalid_frame"
             else:
-                return self.async_create_entry(
-                    data=_without(user_input, CONF_CUSTOM_LINE_COLOR)
-                )
-        options = user_input or self.config_entry.options
+                return self.async_create_entry(data=user_input)
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                OPTIONS_SCHEMA,
-                {CONF_CUSTOM_LINE_COLOR: CONF_LINE_COLOR in options, **options},
+                OPTIONS_SCHEMA, user_input or self.config_entry.options
             ),
             errors=errors,
         )

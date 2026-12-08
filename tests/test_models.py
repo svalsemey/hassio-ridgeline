@@ -47,7 +47,7 @@ def test_site_invalid_observer_height(height: float) -> None:
                 "azimuth_max": 60.0,
                 "elevation_min": -10.0,
                 "elevation_max": 45.0,
-                "line_color": [40, 80, 120],
+                "relief_color": "secondary",
                 "time_format": "12h",
             },
             NORTH_LOW,

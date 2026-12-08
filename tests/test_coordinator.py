@@ -9,13 +9,16 @@ from custom_components.ridgeline.const import (
     CONF_COLOR_SCHEME,
     CONF_ELEVATION_MAX,
     CONF_ELEVATION_MIN,
-    CONF_LINE_COLOR,
+    CONF_RELIEF_COLOR,
+    CONF_RELIEF_CUSTOM_COLOR,
+    CONF_SHOW_COURSE,
     CONF_SUN_AZIMUTH_ENTITY,
     CONF_TIME_FORMAT,
     CONF_VISIBILITY_MARGIN,
     DOMAIN,
     SOURCE_ENTITY_KEYS,
     SUN_ENTITY_KEYS,
+    ColorScheme,
 )
 from custom_components.ridgeline.coordinator import RidgelineCoordinator, RidgelineSky
 from custom_components.ridgeline.ephemeris import (
@@ -290,8 +293,10 @@ async def test_options(hass: HomeAssistant, init_integration: MockConfigEntry) -
             CONF_AZIMUTH_MAX: 60.0,
             CONF_ELEVATION_MIN: -10.0,
             CONF_ELEVATION_MAX: 40.0,
-            CONF_LINE_COLOR: [255, 128, 0],
             CONF_COLOR_SCHEME: "dark",
+            CONF_RELIEF_COLOR: "custom",
+            CONF_RELIEF_CUSTOM_COLOR: [255, 128, 0],
+            CONF_SHOW_COURSE: False,
             CONF_TIME_FORMAT: "12h",
             CONF_VISIBILITY_MARGIN: 1.5,
         },
@@ -303,7 +308,10 @@ async def test_options(hass: HomeAssistant, init_integration: MockConfigEntry) -
         azimuth_min=300.0, azimuth_max=60.0, elevation_min=-10.0, elevation_max=40.0
     )
     assert coordinator.style == Style(
-        color_scheme="dark", line_color=(255, 128, 0), hour_24=False
+        color_scheme=ColorScheme.DARK,
+        relief_color=(255, 128, 0),
+        show_course=False,
+        hour_24=False,
     )
     assert coordinator.margin == 1.5
     assert coordinator.site.fallback_ground == 500.0

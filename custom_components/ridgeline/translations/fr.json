@@ -48,6 +48,34 @@
       },
       "download": {
         "title": "Données d’altitude"
+      },
+      "appearance": {
+        "title": "Apparence",
+        "description": "Choisissez comment les images sont dessinées. Ces réglages pourront être modifiés plus tard dans les options, qui définissent aussi le cadrage du panorama. Les couleurs du thème sont celles du thème par défaut de Home Assistant, clair ou sombre selon le jeu de couleurs : une image ne peut pas lire les couleurs d’un thème personnalisé.",
+        "data": {
+          "color_scheme": "Jeu de couleurs",
+          "relief_color": "Couleur du relief",
+          "relief_custom_color": "Couleur personnalisée du relief",
+          "show_course": "Afficher la course du soleil",
+          "course_color": "Couleur de la course du soleil",
+          "course_custom_color": "Couleur personnalisée de la course du soleil",
+          "show_ridge_times": "Afficher les heures de franchissement",
+          "ridge_times_color": "Couleur des heures de franchissement",
+          "ridge_times_custom_color": "Couleur personnalisée des heures de franchissement",
+          "time_format": "Format de l’heure"
+        },
+        "data_description": {
+          "color_scheme": "Palette des images. Automatique suit le mode clair ou sombre de l’appareil qui les affiche.",
+          "relief_color": "Couleur des lignes du relief.",
+          "relief_custom_color": "Couleur de votre choix pour les lignes du relief.",
+          "show_course": "Dessine la trajectoire du soleil au fil de la journée, avec un point à chaque heure pile.",
+          "course_color": "Couleur de la course du soleil et de ses points horaires.",
+          "course_custom_color": "Couleur de votre choix pour la course du soleil et ses points horaires.",
+          "show_ridge_times": "Indique les heures auxquelles le soleil se lève au-dessus du relief et se couche derrière lui, au-dessus des points où il franchit la crête.",
+          "ridge_times_color": "Couleur des heures de lever et de coucher sur la crête et de leurs flèches.",
+          "ridge_times_custom_color": "Couleur de votre choix pour les heures de franchissement et leurs flèches.",
+          "time_format": "Horloge utilisée par les étiquettes de lever et de coucher sur la crête."
+        }
       }
     },
     "progress": {
@@ -69,15 +97,21 @@
     "step": {
       "init": {
         "title": "Options du panorama",
-        "description": "Cadrage et style des images. Un nouveau cadrage entraîne un nouveau calcul du relief.",
+        "description": "Cadrage et style des images. Un nouveau cadrage entraîne un nouveau calcul du relief. Les couleurs du thème sont celles du thème par défaut de Home Assistant, clair ou sombre selon le jeu de couleurs : une image ne peut pas lire les couleurs d’un thème personnalisé.",
         "data": {
           "azimuth_min": "Azimut du bord gauche",
           "azimuth_max": "Azimut du bord droit",
           "elevation_min": "Hauteur du bord inférieur",
           "elevation_max": "Hauteur du bord supérieur",
-          "custom_line_color": "Couleur des lignes personnalisée",
-          "line_color": "Couleur des lignes",
           "color_scheme": "Jeu de couleurs",
+          "relief_color": "Couleur du relief",
+          "relief_custom_color": "Couleur personnalisée du relief",
+          "show_course": "Afficher la course du soleil",
+          "course_color": "Couleur de la course du soleil",
+          "course_custom_color": "Couleur personnalisée de la course du soleil",
+          "show_ridge_times": "Afficher les heures de franchissement",
+          "ridge_times_color": "Couleur des heures de franchissement",
+          "ridge_times_custom_color": "Couleur personnalisée des heures de franchissement",
           "time_format": "Format de l’heure",
           "visibility_margin": "Marge de visibilité"
         },
@@ -86,9 +120,15 @@
           "azimuth_max": "Azimut au bord droit. Une valeur inférieure à celle du bord gauche donne un cadrage tourné vers le nord ; la valeur du bord gauche donne un tour complet.",
           "elevation_min": "Hauteur au bord inférieur, en degrés. Quelques degrés sous 0 gardent visibles les pentes qui descendent vers la vallée.",
           "elevation_max": "Hauteur au bord supérieur, en degrés, au-dessus de celle du bord inférieur.",
-          "custom_line_color": "Dessine les lignes du relief, la course du soleil et les étiquettes dans la couleur de votre choix. Désactivée, elles suivent le jeu de couleurs.",
-          "line_color": "Couleur des lignes du relief, de la course du soleil et des étiquettes.",
           "color_scheme": "Palette des images. Automatique suit le mode clair ou sombre de l’appareil qui les affiche.",
+          "relief_color": "Couleur des lignes du relief.",
+          "relief_custom_color": "Couleur de votre choix pour les lignes du relief.",
+          "show_course": "Dessine la trajectoire du soleil au fil de la journée, avec un point à chaque heure pile.",
+          "course_color": "Couleur de la course du soleil et de ses points horaires.",
+          "course_custom_color": "Couleur de votre choix pour la course du soleil et ses points horaires.",
+          "show_ridge_times": "Indique les heures auxquelles le soleil se lève au-dessus du relief et se couche derrière lui, au-dessus des points où il franchit la crête.",
+          "ridge_times_color": "Couleur des heures de lever et de coucher sur la crête et de leurs flèches.",
+          "ridge_times_custom_color": "Couleur de votre choix pour les heures de franchissement et leurs flèches.",
           "time_format": "Horloge utilisée par les étiquettes de lever et de coucher sur la crête.",
           "visibility_margin": "Hauteur dont le bord supérieur du soleil ou de la lune doit dépasser le relief pour les capteurs binaires de visibilité, afin de tenir compte des arbres et des toits, absents des données d’altitude. Les images ainsi que le lever et le coucher sur la crête restent géométriques."
         }
@@ -134,6 +174,14 @@
     }
   },
   "selector": {
+    "color": {
+      "options": {
+        "primary": "Couleur principale du texte",
+        "secondary": "Couleur secondaire du texte",
+        "blue_gray": "Gris-bleu",
+        "custom": "Couleur personnalisée"
+      }
+    },
     "color_scheme": {
       "options": {
         "auto": "Automatique",

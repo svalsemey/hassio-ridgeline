@@ -10,6 +10,9 @@ relief whenever their source entities change.
 The tile cache only keeps the tiles of the configured sites: each setup, and
 each removal, deletes the others, such as those of a previous site after a
 reconfiguration; the cache goes with the last entry.
+
+Entries of minor version 1 had one line colour for the relief, the sun
+course and the ridge labels; their migration gives each of them that colour.
 """
 
 from collections.abc import Iterable
@@ -19,7 +22,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN
+from .const import COLOR_OPTIONS, DOMAIN, ColorChoice
 from .coordinator import (
     RidgelineConfigEntry,
     RidgelineCoordinator,
@@ -29,6 +32,9 @@ from .coordinator import (
 from .downloader import async_prune_tile_cache
 
 _PLATFORMS: Final = [Platform.BINARY_SENSOR, Platform.IMAGE, Platform.SENSOR]
+# Option of minor version 1: the custom colour, [red, green, blue], of the
+# relief, the sun course and the ridge labels, absent for the palette.
+_LINE_COLOR: Final = "line_color"
 
 
 async def _async_prune_tiles(
@@ -38,6 +44,20 @@ async def _async_prune_tiles(
     await async_prune_tile_cache(
         hass, {key for entry in entries for key in entry_tiles(entry)}
     )
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: RidgelineConfigEntry) -> None:
+    """Migrate an entry of an earlier minor version.
+
+    Minor version 2 replaces the line colour with a colour for each element,
+    all three custom in that colour; without it, the defaults apply.
+    """
+    if entry.minor_version < 2:
+        options = dict(entry.options)
+        if (color := options.pop(_LINE_COLOR, None)) is not None:
+            for key, custom, _ in COLOR_OPTIONS:
+                options |= {key: ColorChoice.CUSTOM, custom: list(color)}
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: RidgelineConfigEntry) -> None:

@@ -48,6 +48,34 @@
       },
       "download": {
         "title": "Höhendaten"
+      },
+      "appearance": {
+        "title": "Darstellung",
+        "description": "Lege fest, wie die Bilder gezeichnet werden. Diese Einstellungen lassen sich später in den Optionen ändern, in denen auch der Bildausschnitt des Panoramas festgelegt wird. Die Designfarben sind die des Standarddesigns von Home Assistant, hell oder dunkel je nach Farbschema: Ein Bild kann die Farben eines benutzerdefinierten Designs nicht auslesen.",
+        "data": {
+          "color_scheme": "Farbschema",
+          "relief_color": "Relieffarbe",
+          "relief_custom_color": "Eigene Relieffarbe",
+          "show_course": "Sonnenbahn anzeigen",
+          "course_color": "Farbe der Sonnenbahn",
+          "course_custom_color": "Eigene Farbe der Sonnenbahn",
+          "show_ridge_times": "Zeiten am Kamm anzeigen",
+          "ridge_times_color": "Farbe der Zeiten am Kamm",
+          "ridge_times_custom_color": "Eigene Farbe der Zeiten am Kamm",
+          "time_format": "Uhrzeitformat"
+        },
+        "data_description": {
+          "color_scheme": "Farbpalette der Bilder. „Automatisch“ folgt dem hellen oder dunklen Modus des Geräts, das sie anzeigt.",
+          "relief_color": "Farbe der Relieflinien.",
+          "relief_custom_color": "Farbe deiner Wahl für die Relieflinien.",
+          "show_course": "Zeichnet den Weg der Sonne über den Tag, mit einem Punkt zu jeder vollen Stunde.",
+          "course_color": "Farbe der Sonnenbahn und ihrer Stundenpunkte.",
+          "course_custom_color": "Farbe deiner Wahl für die Sonnenbahn und ihre Stundenpunkte.",
+          "show_ridge_times": "Schreibt die Uhrzeiten, zu denen die Sonne über dem Relief aufgeht und hinter ihm untergeht, über die Punkte, an denen sie den Kamm kreuzt.",
+          "ridge_times_color": "Farbe der Auf- und Untergangszeiten am Kamm und ihrer Pfeile.",
+          "ridge_times_custom_color": "Farbe deiner Wahl für die Zeiten am Kamm und ihre Pfeile.",
+          "time_format": "Uhrzeitanzeige der Beschriftungen für Auf- und Untergang am Kamm."
+        }
       }
     },
     "progress": {
@@ -69,15 +97,21 @@
     "step": {
       "init": {
         "title": "Panorama-Optionen",
-        "description": "Bildausschnitt und Stil der Bilder. Bei einem neuen Bildausschnitt wird das Relief neu berechnet.",
+        "description": "Bildausschnitt und Stil der Bilder. Bei einem neuen Bildausschnitt wird das Relief neu berechnet. Die Designfarben sind die des Standarddesigns von Home Assistant, hell oder dunkel je nach Farbschema: Ein Bild kann die Farben eines benutzerdefinierten Designs nicht auslesen.",
         "data": {
           "azimuth_min": "Azimut am linken Rand",
           "azimuth_max": "Azimut am rechten Rand",
           "elevation_min": "Höhe am unteren Rand",
           "elevation_max": "Höhe am oberen Rand",
-          "custom_line_color": "Eigene Linienfarbe",
-          "line_color": "Linienfarbe",
           "color_scheme": "Farbschema",
+          "relief_color": "Relieffarbe",
+          "relief_custom_color": "Eigene Relieffarbe",
+          "show_course": "Sonnenbahn anzeigen",
+          "course_color": "Farbe der Sonnenbahn",
+          "course_custom_color": "Eigene Farbe der Sonnenbahn",
+          "show_ridge_times": "Zeiten am Kamm anzeigen",
+          "ridge_times_color": "Farbe der Zeiten am Kamm",
+          "ridge_times_custom_color": "Eigene Farbe der Zeiten am Kamm",
           "time_format": "Uhrzeitformat",
           "visibility_margin": "Sichtbarkeitsreserve"
         },
@@ -86,9 +120,15 @@
           "azimuth_max": "Azimut am rechten Rand. Ein Wert unter dem des linken Rands ergibt einen nach Norden ausgerichteten Ausschnitt; der Wert des linken Rands ergibt einen vollen Rundumblick.",
           "elevation_min": "Höhe am unteren Rand, in Grad. Einige Grad unter 0 halten die ins Tal abfallenden Hänge im Bild.",
           "elevation_max": "Höhe am oberen Rand, in Grad, über der des unteren Rands.",
-          "custom_line_color": "Zeichnet die Relieflinien, die Sonnenbahn und die Beschriftungen in einer Farbe deiner Wahl. Wenn deaktiviert, folgen sie dem Farbschema.",
-          "line_color": "Farbe der Relieflinien, der Sonnenbahn und der Beschriftungen.",
           "color_scheme": "Farbpalette der Bilder. „Automatisch“ folgt dem hellen oder dunklen Modus des Geräts, das sie anzeigt.",
+          "relief_color": "Farbe der Relieflinien.",
+          "relief_custom_color": "Farbe deiner Wahl für die Relieflinien.",
+          "show_course": "Zeichnet den Weg der Sonne über den Tag, mit einem Punkt zu jeder vollen Stunde.",
+          "course_color": "Farbe der Sonnenbahn und ihrer Stundenpunkte.",
+          "course_custom_color": "Farbe deiner Wahl für die Sonnenbahn und ihre Stundenpunkte.",
+          "show_ridge_times": "Schreibt die Uhrzeiten, zu denen die Sonne über dem Relief aufgeht und hinter ihm untergeht, über die Punkte, an denen sie den Kamm kreuzt.",
+          "ridge_times_color": "Farbe der Auf- und Untergangszeiten am Kamm und ihrer Pfeile.",
+          "ridge_times_custom_color": "Farbe deiner Wahl für die Zeiten am Kamm und ihre Pfeile.",
           "time_format": "Uhrzeitanzeige der Beschriftungen für Auf- und Untergang am Kamm.",
           "visibility_margin": "Höhe, um die der obere Rand von Sonne oder Mond das Relief für die Sichtbarkeits-Binärsensoren überragen muss, um Bäume und Dächer zu berücksichtigen, die in den Höhendaten fehlen. Die Bilder sowie Auf- und Untergang am Kamm bleiben geometrisch."
         }
@@ -134,6 +174,14 @@
     }
   },
   "selector": {
+    "color": {
+      "options": {
+        "primary": "Primäre Textfarbe",
+        "secondary": "Sekundäre Textfarbe",
+        "blue_gray": "Blaugrau",
+        "custom": "Eigene Farbe"
+      }
+    },
     "color_scheme": {
       "options": {
         "auto": "Automatisch",

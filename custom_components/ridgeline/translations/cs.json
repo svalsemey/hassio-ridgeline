@@ -48,6 +48,34 @@
       },
       "download": {
         "title": "Výšková data"
+      },
+      "appearance": {
+        "title": "Vzhled",
+        "description": "Zvolte, jak se obrázky vykreslují. Tato nastavení lze později změnit v možnostech, kde se nastavuje i výřez panoramatu. Barvy motivu jsou barvy výchozího motivu Home Assistant, světlého nebo tmavého podle barevného schématu: obrázek nedokáže načíst barvy vlastního motivu.",
+        "data": {
+          "color_scheme": "Barevné schéma",
+          "relief_color": "Barva reliéfu",
+          "relief_custom_color": "Vlastní barva reliéfu",
+          "show_course": "Zobrazit dráhu Slunce",
+          "course_color": "Barva dráhy Slunce",
+          "course_custom_color": "Vlastní barva dráhy Slunce",
+          "show_ridge_times": "Zobrazit časy nad hřebenem",
+          "ridge_times_color": "Barva časů nad hřebenem",
+          "ridge_times_custom_color": "Vlastní barva časů nad hřebenem",
+          "time_format": "Formát času"
+        },
+        "data_description": {
+          "color_scheme": "Paleta obrázků. Možnost Automatické se řídí světlým nebo tmavým režimem zařízení, které je zobrazuje.",
+          "relief_color": "Barva čar reliéfu.",
+          "relief_custom_color": "Barva podle vašeho výběru pro čáry reliéfu.",
+          "show_course": "Vykreslí cestu Slunce během dne s tečkou v každou celou hodinu.",
+          "course_color": "Barva dráhy Slunce a jejích hodinových teček.",
+          "course_custom_color": "Barva podle vašeho výběru pro dráhu Slunce a její hodinové tečky.",
+          "show_ridge_times": "Vypíše časy, kdy Slunce vychází nad reliéf a zapadá za něj, nad místa, kde překračuje hřeben.",
+          "ridge_times_color": "Barva časů východu a západu u hřebene a jejich šipek.",
+          "ridge_times_custom_color": "Barva podle vašeho výběru pro časy nad hřebenem a jejich šipky.",
+          "time_format": "Formát hodin v popiscích východu nad hřebenem a západu za hřeben."
+        }
       }
     },
     "progress": {
@@ -69,15 +97,21 @@
     "step": {
       "init": {
         "title": "Možnosti panoramatu",
-        "description": "Výřez a styl obrázků. Při změně výřezu se reliéf vypočítá znovu.",
+        "description": "Výřez a styl obrázků. Při změně výřezu se reliéf vypočítá znovu. Barvy motivu jsou barvy výchozího motivu Home Assistant, světlého nebo tmavého podle barevného schématu: obrázek nedokáže načíst barvy vlastního motivu.",
         "data": {
           "azimuth_min": "Azimut levého okraje",
           "azimuth_max": "Azimut pravého okraje",
           "elevation_min": "Výška dolního okraje",
           "elevation_max": "Výška horního okraje",
-          "custom_line_color": "Vlastní barva čar",
-          "line_color": "Barva čar",
           "color_scheme": "Barevné schéma",
+          "relief_color": "Barva reliéfu",
+          "relief_custom_color": "Vlastní barva reliéfu",
+          "show_course": "Zobrazit dráhu Slunce",
+          "course_color": "Barva dráhy Slunce",
+          "course_custom_color": "Vlastní barva dráhy Slunce",
+          "show_ridge_times": "Zobrazit časy nad hřebenem",
+          "ridge_times_color": "Barva časů nad hřebenem",
+          "ridge_times_custom_color": "Vlastní barva časů nad hřebenem",
           "time_format": "Formát času",
           "visibility_margin": "Rezerva viditelnosti"
         },
@@ -86,9 +120,15 @@
           "azimuth_max": "Azimut na pravém okraji. Hodnota menší než u levého okraje dává výřez směřující k severu; hodnota levého okraje dává plný kruh.",
           "elevation_min": "Výška na dolním okraji ve stupních. Několik stupňů pod 0 ponechá v záběru svahy klesající do údolí.",
           "elevation_max": "Výška na horním okraji ve stupních, vyšší než u dolního okraje.",
-          "custom_line_color": "Vykreslí čáry reliéfu, dráhu Slunce a popisky barvou podle vašeho výběru. Když je volba vypnutá, řídí se barevným schématem.",
-          "line_color": "Barva čar reliéfu, dráhy Slunce a popisků.",
           "color_scheme": "Paleta obrázků. Možnost Automatické se řídí světlým nebo tmavým režimem zařízení, které je zobrazuje.",
+          "relief_color": "Barva čar reliéfu.",
+          "relief_custom_color": "Barva podle vašeho výběru pro čáry reliéfu.",
+          "show_course": "Vykreslí cestu Slunce během dne s tečkou v každou celou hodinu.",
+          "course_color": "Barva dráhy Slunce a jejích hodinových teček.",
+          "course_custom_color": "Barva podle vašeho výběru pro dráhu Slunce a její hodinové tečky.",
+          "show_ridge_times": "Vypíše časy, kdy Slunce vychází nad reliéf a zapadá za něj, nad místa, kde překračuje hřeben.",
+          "ridge_times_color": "Barva časů východu a západu u hřebene a jejich šipek.",
+          "ridge_times_custom_color": "Barva podle vašeho výběru pro časy nad hřebenem a jejich šipky.",
           "time_format": "Formát hodin v popiscích východu nad hřebenem a západu za hřeben.",
           "visibility_margin": "Výška, o kterou musí horní okraj Slunce nebo Měsíce převyšovat reliéf pro binární senzory viditelnosti, aby se zohlednily stromy a střechy, které výšková data nezahrnují. Obrázky i východ nad hřebenem a západ za hřeben zůstávají čistě geometrické."
         }
@@ -134,6 +174,14 @@
     }
   },
   "selector": {
+    "color": {
+      "options": {
+        "primary": "Primární barva textu",
+        "secondary": "Sekundární barva textu",
+        "blue_gray": "Modrošedá",
+        "custom": "Vlastní barva"
+      }
+    },
     "color_scheme": {
       "options": {
         "auto": "Automatické",

@@ -12,15 +12,21 @@ from custom_components.ridgeline.const import (
     CONF_AZIMUTH_MAX,
     CONF_AZIMUTH_MIN,
     CONF_COLOR_SCHEME,
-    CONF_CUSTOM_LINE_COLOR,
+    CONF_COURSE_COLOR,
+    CONF_COURSE_CUSTOM_COLOR,
     CONF_ELEVATION_MAX,
     CONF_ELEVATION_MIN,
-    CONF_LINE_COLOR,
     CONF_LOCATION,
     CONF_MOON_AZIMUTH_ENTITY,
     CONF_MOON_ELEVATION_ENTITY,
     CONF_MOON_TILT_ENTITY,
     CONF_OBSERVER_HEIGHT,
+    CONF_RELIEF_COLOR,
+    CONF_RELIEF_CUSTOM_COLOR,
+    CONF_RIDGE_TIMES_COLOR,
+    CONF_RIDGE_TIMES_CUSTOM_COLOR,
+    CONF_SHOW_COURSE,
+    CONF_SHOW_RIDGE_TIMES,
     CONF_TIME_FORMAT,
     CONF_VISIBILITY_MARGIN,
     DEFAULT_OBSERVER_HEIGHT_M,
@@ -72,14 +78,33 @@ OTHER_DATA: Final = {
     CONF_LATITUDE: 45.6,
     CONF_LONGITUDE: 6.6,
 }
+# Appearance form input: every element shown, the relief in a custom colour.
+APPEARANCE: Final = {
+    CONF_COLOR_SCHEME: "dark",
+    CONF_RELIEF_COLOR: "custom",
+    CONF_RELIEF_CUSTOM_COLOR: [40, 80, 120],
+    CONF_SHOW_COURSE: True,
+    CONF_COURSE_COLOR: "primary",
+    CONF_SHOW_RIDGE_TIMES: True,
+    CONF_RIDGE_TIMES_COLOR: "primary",
+    CONF_TIME_FORMAT: "12h",
+}
+# Appearance stored from an appearance form submitted without input.
+DEFAULT_APPEARANCE: Final = {
+    CONF_COLOR_SCHEME: "auto",
+    CONF_RELIEF_COLOR: "blue_gray",
+    CONF_SHOW_COURSE: True,
+    CONF_COURSE_COLOR: "secondary",
+    CONF_SHOW_RIDGE_TIMES: True,
+    CONF_RIDGE_TIMES_COLOR: "secondary",
+    CONF_TIME_FORMAT: "24h",
+}
 OPTIONS: Final = {
     CONF_AZIMUTH_MIN: 300.0,
     CONF_AZIMUTH_MAX: 60.0,
     CONF_ELEVATION_MIN: -10.0,
     CONF_ELEVATION_MAX: 45.0,
-    CONF_LINE_COLOR: [40, 80, 120],
-    CONF_COLOR_SCHEME: "dark",
-    CONF_TIME_FORMAT: "12h",
+    **APPEARANCE,
     CONF_VISIBILITY_MARGIN: 1.5,
 }
 # Placeholders of the site forms.
@@ -87,8 +112,6 @@ PLACEHOLDERS: Final = {
     "max_tiles": str(MAX_TILES),
     "radius_km": str(TEST_RADIUS // 1000),
 }
-# Options form input storing OPTIONS: the line colour shows with its switch.
-OPTIONS_INPUT: Final = {**OPTIONS, CONF_CUSTOM_LINE_COLOR: True}
 INTEGRATION_DIR: Final = Path(__file__).parents[1] / "custom_components" / DOMAIN
 # Placeholder of a translated string, such as {radius_km}.
 PLACEHOLDER: Final = re.compile(r"\{\w+\}")
@@ -111,6 +134,19 @@ async def _async_submit_site(
     return await hass.config_entries.flow.async_configure(flow_id)
 
 
+async def _async_create(
+    hass: HomeAssistant,
+    flow_id: str,
+    user_input: dict[str, Any],
+    appearance: dict[str, Any] | None = None,
+) -> ConfigFlowResult:
+    """Submit the site form, let the download complete, then the appearance form."""
+    result = await _async_submit_site(hass, flow_id, user_input)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "appearance"
+    return await hass.config_entries.flow.async_configure(flow_id, appearance or {})
+
+
 def _assert_form(
     result: ConfigFlowResult,
     step_id: str,
@@ -128,7 +164,7 @@ def _assert_form(
 async def test_user_flow(
     hass: HomeAssistant, mock_tiles: AiohttpClientMocker, mock_setup_entry: AsyncMock
 ) -> None:
-    """Test the creation of an entry through the tile download and its progress."""
+    """Test the creation of an entry through the tile download, then its appearance."""
     progress = async_capture_events(hass, EVENT_DATA_ENTRY_FLOW_PROGRESS_UPDATE)
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
@@ -140,11 +176,13 @@ async def test_user_flow(
     ).default()
     assert default == DEFAULT_OBSERVER_HEIGHT_M
 
-    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+    result = await _async_create(hass, result["flow_id"], USER_INPUT, APPEARANCE)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Ridgeline"
     assert result["data"] == ENTRY_DATA
+    assert result["options"] == APPEARANCE
+    assert result["result"].minor_version == 2
     assert mock_tiles.call_count == 1
     assert [event.data["progress"] for event in progress] == [1.0]
     assert (
@@ -163,7 +201,7 @@ async def test_user_flow_sun_only(hass: HomeAssistant) -> None:
         DOMAIN, context={"source": SOURCE_USER}
     )
 
-    result = await _async_submit_site(
+    result = await _async_create(
         hass,
         result["flow_id"],
         _without(
@@ -181,6 +219,7 @@ async def test_user_flow_sun_only(hass: HomeAssistant) -> None:
         CONF_MOON_ELEVATION_ENTITY,
         CONF_MOON_TILT_ENTITY,
     )
+    assert result["options"] == DEFAULT_APPEARANCE
 
 
 @pytest.mark.parametrize(
@@ -222,7 +261,7 @@ async def test_user_flow_inconsistent_moon(
     _assert_form(result, "user", user_input, errors)
     assert mock_tiles.call_count == 0
 
-    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+    result = await _async_create(hass, result["flow_id"], USER_INPUT)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == ENTRY_DATA
@@ -244,7 +283,7 @@ async def test_user_flow_download_failed(
 
     aioclient_mock.clear_requests()
     aioclient_mock.get(tile_url(TILE_KEY), content=tile_payload)
-    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+    result = await _async_create(hass, result["flow_id"], USER_INPUT)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == ENTRY_DATA
@@ -265,7 +304,7 @@ async def test_user_flow_too_many_tiles(
     assert result["description_placeholders"] == PLACEHOLDERS
     assert mock_tiles.call_count == 0
 
-    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+    result = await _async_create(hass, result["flow_id"], USER_INPUT)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
@@ -286,7 +325,7 @@ async def test_user_flow_invalid_site(
     assert result["errors"] == {"base": "invalid_site"}
     assert mock_tiles.call_count == 0
 
-    result = await _async_submit_site(hass, result["flow_id"], USER_INPUT)
+    result = await _async_create(hass, result["flow_id"], USER_INPUT)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == ENTRY_DATA
@@ -315,7 +354,10 @@ async def test_user_flow_already_configured(
 async def test_user_flow_concurrent(
     hass: HomeAssistant, mock_tiles: AiohttpClientMocker
 ) -> None:
-    """Test that the slower of two flows at the same location aborts at the end."""
+    """Test that the slower of two flows at the same location aborts at the end.
+
+    Both reach the appearance form; the second one submitted aborts.
+    """
     flows = [
         (
             await hass.config_entries.flow.async_init(
@@ -328,9 +370,12 @@ async def test_user_flow_concurrent(
         result = await hass.config_entries.flow.async_configure(flow_id, USER_INPUT)
         assert result["type"] is FlowResultType.SHOW_PROGRESS
     await hass.async_block_till_done()
+    for flow_id in flows:
+        result = await hass.config_entries.flow.async_configure(flow_id)
+        assert result["step_id"] == "appearance"
 
     first, second = [
-        await hass.config_entries.flow.async_configure(flow_id) for flow_id in flows
+        await hass.config_entries.flow.async_configure(flow_id, {}) for flow_id in flows
     ]
 
     assert first["type"] is FlowResultType.CREATE_ENTRY
@@ -410,14 +455,14 @@ async def test_options_flow(
     mock_config_entry: MockConfigEntry,
     mock_setup_entry: AsyncMock,
 ) -> None:
-    """Test that the options are stored, without the colour switch, and reload the entry."""
+    """Test that the options are stored and reload the entry."""
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
-    _assert_form(result, "init", {CONF_CUSTOM_LINE_COLOR: False}, {})
+    _assert_form(result, "init", {}, {})
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], OPTIONS_INPUT
+        result["flow_id"], OPTIONS
     )
     await hass.async_block_till_done()
 
@@ -426,24 +471,45 @@ async def test_options_flow(
     assert len(mock_setup_entry.mock_calls) == 2
 
 
-async def test_options_flow_clears_line_color(
+async def test_options_flow_hidden_fields(
     hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
-    """Test that switching the custom colour off brings the palette back.
+    """Test that the fields hidden by the submitted choices are not stored.
 
-    The browser always submits the hidden colour field it last showed; the
-    flow leaves it out of the options.
+    The browser may submit the fields it last showed: a custom colour no
+    longer chosen, and the colours and the time format of hidden elements,
+    stay out of the options.
     """
     mock_config_entry.add_to_hass(hass)
     hass.config_entries.async_update_entry(mock_config_entry, options=OPTIONS)
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {**OPTIONS, CONF_CUSTOM_LINE_COLOR: False}
+        result["flow_id"],
+        {
+            **OPTIONS,
+            CONF_RELIEF_COLOR: "secondary",
+            CONF_SHOW_COURSE: False,
+            CONF_COURSE_CUSTOM_COLOR: [1, 2, 3],
+            CONF_SHOW_RIDGE_TIMES: False,
+            CONF_RIDGE_TIMES_COLOR: "custom",
+            CONF_RIDGE_TIMES_CUSTOM_COLOR: [4, 5, 6],
+        },
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert mock_config_entry.options == _without(OPTIONS, CONF_LINE_COLOR)
+    assert mock_config_entry.options == {
+        **_without(
+            OPTIONS,
+            CONF_RELIEF_CUSTOM_COLOR,
+            CONF_COURSE_COLOR,
+            CONF_RIDGE_TIMES_COLOR,
+            CONF_TIME_FORMAT,
+        ),
+        CONF_RELIEF_COLOR: "secondary",
+        CONF_SHOW_COURSE: False,
+        CONF_SHOW_RIDGE_TIMES: False,
+    }
 
 
 @pytest.mark.parametrize(
@@ -464,7 +530,7 @@ async def test_options_flow_invalid_frame(
     """
     mock_config_entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
-    user_input = {**OPTIONS_INPUT, **frame}
+    user_input = {**OPTIONS, **frame}
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], user_input
@@ -475,33 +541,23 @@ async def test_options_flow_invalid_frame(
     assert mock_config_entry.options == {}
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], OPTIONS_INPUT
+        result["flow_id"], OPTIONS
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert mock_config_entry.options == OPTIONS
 
 
-@pytest.mark.parametrize(
-    ("options", "custom"),
-    [
-        pytest.param(OPTIONS, True, id="custom_color"),
-        pytest.param(_without(OPTIONS, CONF_LINE_COLOR), False, id="palette"),
-    ],
-)
 async def test_options_flow_suggests_stored_options(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
-    options: dict[str, Any],
-    custom: bool,
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
-    """Test that the stored options pre-fill the form, the colour switch with them."""
+    """Test that the stored options pre-fill the form."""
     mock_config_entry.add_to_hass(hass)
-    hass.config_entries.async_update_entry(mock_config_entry, options=options)
+    hass.config_entries.async_update_entry(mock_config_entry, options=OPTIONS)
 
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
 
-    _assert_form(result, "init", {**options, CONF_CUSTOM_LINE_COLOR: custom}, {})
+    _assert_form(result, "init", OPTIONS, {})
 
 
 def _placeholders(node: dict[str, Any], prefix: str = "") -> dict[str, list[str]]:

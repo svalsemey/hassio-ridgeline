@@ -48,6 +48,34 @@
       },
       "download": {
         "title": "Višinski podatki"
+      },
+      "appearance": {
+        "title": "Videz",
+        "description": "Izberite, kako se slike izrišejo. Te nastavitve lahko pozneje spremenite v možnostih, kjer se nastavi tudi izrez panorame. Barve teme so barve privzete teme Home Assistanta, svetle ali temne glede na barvno shemo: slika ne more prebrati barv teme po meri.",
+        "data": {
+          "color_scheme": "Barvna shema",
+          "relief_color": "Barva reliefa",
+          "relief_custom_color": "Barva reliefa po meri",
+          "show_course": "Prikaži pot Sonca",
+          "course_color": "Barva poti Sonca",
+          "course_custom_color": "Barva poti Sonca po meri",
+          "show_ridge_times": "Prikaži čase nad grebenom",
+          "ridge_times_color": "Barva časov nad grebenom",
+          "ridge_times_custom_color": "Barva časov nad grebenom po meri",
+          "time_format": "Časovni format"
+        },
+        "data_description": {
+          "color_scheme": "Paleta slik. Možnost Samodejna sledi svetlemu ali temnemu načinu naprave, ki jih prikazuje.",
+          "relief_color": "Barva črt reliefa.",
+          "relief_custom_color": "Barva po vaši izbiri za črte reliefa.",
+          "show_course": "Izriše pot Sonca čez dan, s piko ob vsaki polni uri.",
+          "course_color": "Barva poti Sonca in njenih urnih pik.",
+          "course_custom_color": "Barva po vaši izbiri za pot Sonca in njene urne pike.",
+          "show_ridge_times": "Izpiše čase, ko Sonce vzide nad relief in zaide za njim, nad točkami, kjer prečka greben.",
+          "ridge_times_color": "Barva časov vzhoda in zahoda ob grebenu ter njihovih puščic.",
+          "ridge_times_custom_color": "Barva po vaši izbiri za čase nad grebenom in njihove puščice.",
+          "time_format": "Oblika ure v oznakah vzhoda nad grebenom in zahoda za greben."
+        }
       }
     },
     "progress": {
@@ -69,15 +97,21 @@
     "step": {
       "init": {
         "title": "Možnosti panorame",
-        "description": "Izrez in slog slik. Ob spremembi izreza se relief izračuna znova.",
+        "description": "Izrez in slog slik. Ob spremembi izreza se relief izračuna znova. Barve teme so barve privzete teme Home Assistanta, svetle ali temne glede na barvno shemo: slika ne more prebrati barv teme po meri.",
         "data": {
           "azimuth_min": "Azimut levega roba",
           "azimuth_max": "Azimut desnega roba",
           "elevation_min": "Višina spodnjega roba",
           "elevation_max": "Višina zgornjega roba",
-          "custom_line_color": "Barva črt po meri",
-          "line_color": "Barva črt",
           "color_scheme": "Barvna shema",
+          "relief_color": "Barva reliefa",
+          "relief_custom_color": "Barva reliefa po meri",
+          "show_course": "Prikaži pot Sonca",
+          "course_color": "Barva poti Sonca",
+          "course_custom_color": "Barva poti Sonca po meri",
+          "show_ridge_times": "Prikaži čase nad grebenom",
+          "ridge_times_color": "Barva časov nad grebenom",
+          "ridge_times_custom_color": "Barva časov nad grebenom po meri",
           "time_format": "Časovni format",
           "visibility_margin": "Rezerva vidnosti"
         },
@@ -86,9 +120,15 @@
           "azimuth_max": "Azimut na desnem robu. Vrednost, manjša od vrednosti levega roba, pomeni izrez, obrnjen proti severu; vrednost levega roba pomeni poln krog.",
           "elevation_min": "Višina na spodnjem robu v stopinjah. Nekaj stopinj pod 0 ohrani v kadru pobočja, ki se spuščajo proti dolini.",
           "elevation_max": "Višina na zgornjem robu v stopinjah, večja od višine spodnjega roba.",
-          "custom_line_color": "Črte reliefa, pot Sonca in oznake izriše v barvi po vaši izbiri. Ko je možnost izklopljena, sledijo barvni shemi.",
-          "line_color": "Barva črt reliefa, poti Sonca in oznak.",
           "color_scheme": "Paleta slik. Možnost Samodejna sledi svetlemu ali temnemu načinu naprave, ki jih prikazuje.",
+          "relief_color": "Barva črt reliefa.",
+          "relief_custom_color": "Barva po vaši izbiri za črte reliefa.",
+          "show_course": "Izriše pot Sonca čez dan, s piko ob vsaki polni uri.",
+          "course_color": "Barva poti Sonca in njenih urnih pik.",
+          "course_custom_color": "Barva po vaši izbiri za pot Sonca in njene urne pike.",
+          "show_ridge_times": "Izpiše čase, ko Sonce vzide nad relief in zaide za njim, nad točkami, kjer prečka greben.",
+          "ridge_times_color": "Barva časov vzhoda in zahoda ob grebenu ter njihovih puščic.",
+          "ridge_times_custom_color": "Barva po vaši izbiri za čase nad grebenom in njihove puščice.",
           "time_format": "Oblika ure v oznakah vzhoda nad grebenom in zahoda za greben.",
           "visibility_margin": "Višina, za katero mora zgornji rob Sonca ali Lune presegati relief pri binarnih senzorjih vidnosti, da se upoštevajo drevesa in strehe, ki jih višinski podatki ne vsebujejo. Slike ter vzhod nad grebenom in zahod za greben se še naprej računajo zgolj geometrijsko."
         }
@@ -134,6 +174,14 @@
     }
   },
   "selector": {
+    "color": {
+      "options": {
+        "primary": "Primarna barva besedila",
+        "secondary": "Sekundarna barva besedila",
+        "blue_gray": "Modrosiva",
+        "custom": "Barva po meri"
+      }
+    },
     "color_scheme": {
       "options": {
         "auto": "Samodejna",

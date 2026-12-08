@@ -45,17 +45,13 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    CONF_COLOR_SCHEME,
-    CONF_LINE_COLOR,
     CONF_MOON_AZIMUTH_ENTITY,
     CONF_MOON_ELEVATION_ENTITY,
     CONF_MOON_TILT_ENTITY,
     CONF_OBSERVER_HEIGHT,
     CONF_SUN_AZIMUTH_ENTITY,
     CONF_SUN_ELEVATION_ENTITY,
-    CONF_TIME_FORMAT,
     CONF_VISIBILITY_MARGIN,
-    DEFAULT_COLOR_SCHEME,
     DEFAULT_VISIBILITY_MARGIN,
     DOMAIN,
     RADIUS_M,
@@ -63,8 +59,6 @@ from .const import (
     RENDER_COOLDOWN_S,
     SOURCE_ENTITY_KEYS,
     STORAGE_VERSION,
-    ColorScheme,
-    TimeFormat,
 )
 from .downloader import RidgelineDownloadError, async_ensure_tiles
 from .ephemeris import SUN_SEMI_DIAMETER_DEG, Crossing, DayCourse, clears, day_course
@@ -218,15 +212,7 @@ class RidgelineCoordinator(DataUpdateCoordinator[RidgelineSky]):
             fallback_ground=float(hass.config.elevation),
         )
         self.frame = Frame.from_options(options)
-        self.style = Style(
-            color_scheme=ColorScheme(
-                options.get(CONF_COLOR_SCHEME, DEFAULT_COLOR_SCHEME)
-            ),
-            line_color=None
-            if (color := options.get(CONF_LINE_COLOR)) is None
-            else tuple(color),
-            hour_24=options.get(CONF_TIME_FORMAT) != TimeFormat.H12,
-        )
+        self.style = Style.from_options(options)
         self.margin: float = options.get(
             CONF_VISIBILITY_MARGIN, DEFAULT_VISIBILITY_MARGIN
         )
