@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "観測者とソース",
+        "description": "Ridgeline は、この位置から見た地形を、ソースエンティティが示す太陽と月とともに描画します。半径 {radius_km} km 以内の標高タイル（最大 {max_tiles} ファイル、展開後はそれぞれ約 26 MB）は、このステップの後に一度だけダウンロードされ、Home Assistant のキャッシュフォルダーに保存されます。",
+        "data": {
+          "location": "観測者の位置",
+          "observer_height": "観測者の高さ",
+          "sun_azimuth_entity": "太陽の方位角",
+          "sun_elevation_entity": "太陽の高度角",
+          "moon_azimuth_entity": "月の方位角",
+          "moon_elevation_entity": "月の高度角",
+          "moon_tilt_entity": "月の傾き"
+        },
+        "data_description": {
+          "location": "パノラマを見る地点。既定では Home Assistant の位置です。",
+          "observer_height": "この位置における地面から目までの高さ。例えば 2 階のバルコニーなら 5 m です。",
+          "sun_azimuth_entity": "太陽の方位角を北から時計回りの度数で示すエンティティ。例えば太陽統合の「太陽の方位角」センサーですが、既定では無効になっているため、先に太陽デバイスのページで有効にしてください。",
+          "sun_elevation_entity": "地平線からの太陽の見かけの高度角を度数で示すエンティティ。例えば太陽統合の「太陽高度」センサーですが、既定では無効になっているため、先に太陽デバイスのページで有効にしてください。",
+          "moon_azimuth_entity": "月の方位角を北から時計回りの度数で示すエンティティ（任意）。月の高度角が必要です。",
+          "moon_elevation_entity": "地平線からの月の見かけの高度角を度数で示すエンティティ（任意）。月の方位角が必要です。",
+          "moon_tilt_entity": "月相画像の傾きを度数で示すエンティティ（任意）。例えば Moon Astro の傾きセンサーです。指定しない場合、明るい縁の向きは太陽と月の位置から計算されます。月の方位角と高度角が必要です。"
+        }
+      },
+      "reconfigure": {
+        "title": "観測者またはソースの変更",
+        "description": "新しい位置ではその標高タイル（最大 {max_tiles} ファイル）がダウンロードされ、位置または観測者の高さを変更すると地形が再計算されます。エンティティは保持されます。",
+        "data": {
+          "location": "観測者の位置",
+          "observer_height": "観測者の高さ",
+          "sun_azimuth_entity": "太陽の方位角",
+          "sun_elevation_entity": "太陽の高度角",
+          "moon_azimuth_entity": "月の方位角",
+          "moon_elevation_entity": "月の高度角",
+          "moon_tilt_entity": "月の傾き"
+        },
+        "data_description": {
+          "location": "パノラマを見る地点。",
+          "observer_height": "この位置における地面から目までの高さ。例えば 2 階のバルコニーなら 5 m です。",
+          "sun_azimuth_entity": "太陽の方位角を北から時計回りの度数で示すエンティティ。例えば太陽統合の「太陽の方位角」センサーですが、既定では無効になっているため、先に太陽デバイスのページで有効にしてください。",
+          "sun_elevation_entity": "地平線からの太陽の見かけの高度角を度数で示すエンティティ。例えば太陽統合の「太陽高度」センサーですが、既定では無効になっているため、先に太陽デバイスのページで有効にしてください。",
+          "moon_azimuth_entity": "月の方位角を北から時計回りの度数で示すエンティティ（任意）。月の高度角が必要です。月を削除するには両方を空にしてください。",
+          "moon_elevation_entity": "地平線からの月の見かけの高度角を度数で示すエンティティ（任意）。月の方位角が必要です。",
+          "moon_tilt_entity": "月相画像の傾きを度数で示すエンティティ（任意）。例えば Moon Astro の傾きセンサーです。指定しない場合、明るい縁の向きは太陽と月の位置から計算されます。月の方位角と高度角が必要です。"
+        }
+      },
+      "download": {
+        "title": "標高データ"
+      }
+    },
+    "progress": {
+      "download_tiles": "観測者の周囲の SRTM 標高タイルをダウンロードしています。接続環境によって、各タイルに数秒から 1 分ほどかかります。キャッシュ済みのタイルは再利用されます。"
+    },
+    "error": {
+      "download_failed": "標高タイルをダウンロードできませんでした（{error}）。Home Assistant が s3.amazonaws.com に到達できることを確認してから、もう一度お試しください。",
+      "invalid_site": "観測者の位置または高さが範囲外です。",
+      "moon_incomplete": "月には方位角と高度角の両方が必要です。",
+      "tilt_without_moon": "月の傾きには月の方位角と高度角が必要です。",
+      "too_many_tiles": "この位置には {max_tiles} を超える標高タイルが必要です。極付近の地域はサポートされていません。"
+    },
+    "abort": {
+      "already_configured": "この位置のパノラマはすでに設定されています。",
+      "reconfigure_successful": "設定が更新されました。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "パノラマのオプション",
+        "description": "画像の表示範囲とスタイル。表示範囲を変更すると地形が再計算されます。",
+        "data": {
+          "azimuth_min": "左端の方位角",
+          "azimuth_max": "右端の方位角",
+          "elevation_min": "下端の高度角",
+          "elevation_max": "上端の高度角",
+          "custom_line_color": "線の色をカスタマイズ",
+          "line_color": "線の色",
+          "color_scheme": "配色",
+          "time_format": "時間形式",
+          "visibility_margin": "可視マージン"
+        },
+        "data_description": {
+          "azimuth_min": "画像の左端の方位角（北から時計回りの度数）。",
+          "azimuth_max": "右端の方位角。左端より小さい値にすると北向きの表示範囲になり、左端と同じ値にすると全周表示になります。",
+          "elevation_min": "下端の高度角（度）。0 より数度低くすると、谷へ下る斜面も表示されます。",
+          "elevation_max": "上端の高度角（度）。下端より大きい値にします。",
+          "custom_line_color": "地形の線、太陽の軌跡、ラベルを任意の色で描画します。オフの場合は配色に従います。",
+          "line_color": "地形の線、太陽の軌跡、ラベルの色。",
+          "color_scheme": "画像のカラーパレット。「自動」は、画像を表示しているデバイスのライトモードまたはダークモードに従います。",
+          "time_format": "稜線の日の出・日の入りのラベルに使用する時刻表示。",
+          "visibility_margin": "可視判定のバイナリセンサーで、太陽または月の上縁が地形からどれだけ上に出る必要があるかを指定します。標高データに含まれない木や屋根を考慮するためのものです。画像と稜線の日の出・日の入りは幾何学的な計算のままです。"
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "この表示範囲は描画できません。方位角は整数の度数で入力し、上端の高度角は下端の高度角より大きくしてください。"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "月が見える"
+      },
+      "sun_visible": {
+        "name": "太陽が見える"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "パノラマ"
+      },
+      "relief": {
+        "name": "地形"
+      },
+      "sky": {
+        "name": "空のオーバーレイ"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "月方向の稜線の高度角"
+      },
+      "ridge_rise": {
+        "name": "稜線の日の出"
+      },
+      "ridge_set": {
+        "name": "稜線の日の入り"
+      },
+      "sun_ridge_elevation": {
+        "name": "太陽方向の稜線の高度角"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "自動",
+        "light": "ライト",
+        "dark": "ダーク"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24時間制",
+        "12h": "12時間制（AM/PM）"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "標高タイルのダウンロードに失敗しました: {error}"
+    },
+    "tiles_downloading": {
+      "message": "観測者の周囲の標高タイルはまだダウンロード中です"
+    },
+    "tiles_unavailable": {
+      "message": "観測者の周囲の標高タイルを利用できません: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "{title} の地形を計算できませんでした",
+      "description": "Ridgeline は観測者の周囲の地形を計算できませんでした: {error}\n\n地形が得られるまで、{title} のエンティティは利用できないままです。\n\n1. **設定** → **デバイスとサービス** → **Ridgeline** に移動します。\n2. エントリを再読込して、地形を再計算します。\n\nエラーが解消しない場合は、エントリの診断結果をダウンロードし、それを添付して不具合を報告してください。"
+    },
+    "source_missing": {
+      "title": "{title} のソースエンティティが見つからないか無効です",
+      "description": "{title} は、存在しなくなったか無効になっているエンティティから太陽と月の位置を読み取っています: {entities}。\n\nソースが欠けている間は太陽と月を描画できず、それらのセンサーは不明のままです。\n\n1. これらのエンティティを復元または有効化するか、**設定** → **デバイスとサービス** → **Ridgeline** に移動します。\n2. **再設定** を選び、存在するソースエンティティを選択します。\n\nすべてのソースエンティティが存在し、再び有効になると、この問題は解消されます。"
+    }
+  }
+}

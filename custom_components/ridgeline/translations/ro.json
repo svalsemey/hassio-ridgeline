@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Observator și surse",
+        "description": "Ridgeline desenează relieful văzut din această locație, cu soarele și luna furnizate de entitățile sursă. Plăcile de altitudine pe o rază de {radius_km} km (până la {max_tiles} fișiere de circa 26 MB fiecare după dezarhivare) se descarcă o singură dată după acest pas și se păstrează în folderul cache al Home Assistant.",
+        "data": {
+          "location": "Locația observatorului",
+          "observer_height": "Înălțimea observatorului",
+          "sun_azimuth_entity": "Azimutul soarelui",
+          "sun_elevation_entity": "Elevația soarelui",
+          "moon_azimuth_entity": "Azimutul lunii",
+          "moon_elevation_entity": "Elevația lunii",
+          "moon_tilt_entity": "Înclinarea lunii"
+        },
+        "data_description": {
+          "location": "Punctul din care este văzută panorama; implicit, locația Home Assistant.",
+          "observer_height": "Înălțimea ochilor deasupra solului în această locație, de exemplu 5 m pe un balcon de la etajul întâi.",
+          "sun_azimuth_entity": "Entitate care indică azimutul soarelui în grade, în sensul acelor de ceasornic, de la nord, cum ar fi senzorul de azimut solar al integrării Soare, dezactivat implicit: activează-l mai întâi pe pagina dispozitivului Soare.",
+          "sun_elevation_entity": "Entitate care indică elevația aparentă a soarelui în grade deasupra orizontului, cum ar fi senzorul de elevație solară al integrării Soare, dezactivat implicit: activează-l mai întâi pe pagina dispozitivului Soare.",
+          "moon_azimuth_entity": "Entitate opțională care indică azimutul lunii în grade, în sensul acelor de ceasornic, de la nord. Necesită elevația lunii.",
+          "moon_elevation_entity": "Entitate opțională care indică elevația aparentă a lunii în grade deasupra orizontului. Necesită azimutul lunii.",
+          "moon_tilt_entity": "Entitate opțională care indică înclinarea imaginii fazei lunare în grade, cum ar fi senzorul de înclinare din Moon Astro. Fără ea, orientarea limbului luminat se calculează din pozițiile soarelui și ale lunii. Necesită azimutul și elevația lunii."
+        }
+      },
+      "reconfigure": {
+        "title": "Modifică observatorul sau sursele",
+        "description": "Schimbarea locației descarcă plăcile de altitudine ale acesteia (până la {max_tiles} fișiere), iar schimbarea locației sau a înălțimii observatorului recalculează relieful. Entitățile sunt păstrate.",
+        "data": {
+          "location": "Locația observatorului",
+          "observer_height": "Înălțimea observatorului",
+          "sun_azimuth_entity": "Azimutul soarelui",
+          "sun_elevation_entity": "Elevația soarelui",
+          "moon_azimuth_entity": "Azimutul lunii",
+          "moon_elevation_entity": "Elevația lunii",
+          "moon_tilt_entity": "Înclinarea lunii"
+        },
+        "data_description": {
+          "location": "Punctul din care este văzută panorama.",
+          "observer_height": "Înălțimea ochilor deasupra solului în această locație, de exemplu 5 m pe un balcon de la etajul întâi.",
+          "sun_azimuth_entity": "Entitate care indică azimutul soarelui în grade, în sensul acelor de ceasornic, de la nord, cum ar fi senzorul de azimut solar al integrării Soare, dezactivat implicit: activează-l mai întâi pe pagina dispozitivului Soare.",
+          "sun_elevation_entity": "Entitate care indică elevația aparentă a soarelui în grade deasupra orizontului, cum ar fi senzorul de elevație solară al integrării Soare, dezactivat implicit: activează-l mai întâi pe pagina dispozitivului Soare.",
+          "moon_azimuth_entity": "Entitate opțională care indică azimutul lunii în grade, în sensul acelor de ceasornic, de la nord. Necesită elevația lunii; golește ambele câmpuri pentru a elimina luna.",
+          "moon_elevation_entity": "Entitate opțională care indică elevația aparentă a lunii în grade deasupra orizontului. Necesită azimutul lunii.",
+          "moon_tilt_entity": "Entitate opțională care indică înclinarea imaginii fazei lunare în grade, cum ar fi senzorul de înclinare din Moon Astro. Fără ea, orientarea limbului luminat se calculează din pozițiile soarelui și ale lunii. Necesită azimutul și elevația lunii."
+        }
+      },
+      "download": {
+        "title": "Date de altitudine"
+      }
+    },
+    "progress": {
+      "download_tiles": "Se descarcă plăcile de altitudine SRTM din jurul observatorului. Descărcarea fiecărei plăci durează de la câteva secunde la un minut, în funcție de conexiune; plăcile aflate deja în cache sunt refolosite."
+    },
+    "error": {
+      "download_failed": "Plăcile de altitudine nu au putut fi descărcate ({error}). Verifică dacă Home Assistant poate accesa s3.amazonaws.com, apoi încearcă din nou.",
+      "invalid_site": "Locația sau înălțimea observatorului este în afara intervalului permis.",
+      "moon_incomplete": "Luna are nevoie atât de azimut, cât și de elevație.",
+      "tilt_without_moon": "Înclinarea lunii necesită azimutul și elevația lunii.",
+      "too_many_tiles": "Această locație necesită mai mult de {max_tiles} plăci de altitudine: regiunile apropiate de poli nu sunt acceptate."
+    },
+    "abort": {
+      "already_configured": "O panoramă este deja configurată în această locație.",
+      "reconfigure_successful": "Configurația a fost actualizată."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opțiunile panoramei",
+        "description": "Încadrarea și stilul imaginilor. O încadrare nouă recalculează relieful.",
+        "data": {
+          "azimuth_min": "Azimutul marginii din stânga",
+          "azimuth_max": "Azimutul marginii din dreapta",
+          "elevation_min": "Elevația marginii de jos",
+          "elevation_max": "Elevația marginii de sus",
+          "custom_line_color": "Culoare personalizată a liniilor",
+          "line_color": "Culoarea liniilor",
+          "color_scheme": "Schemă de culori",
+          "time_format": "Formatul orei",
+          "visibility_margin": "Marjă de vizibilitate"
+        },
+        "data_description": {
+          "azimuth_min": "Azimutul la marginea din stânga a imaginilor, în grade în sensul acelor de ceasornic, de la nord.",
+          "azimuth_max": "Azimutul la marginea din dreapta. O valoare mai mică decât cea a marginii din stânga dă o încadrare orientată spre nord; aceeași valoare ca a marginii din stânga dă un tur complet.",
+          "elevation_min": "Elevația la marginea de jos, în grade. Câteva grade sub 0 păstrează vizibile pantele care coboară spre vale.",
+          "elevation_max": "Elevația la marginea de sus, în grade, mai mare decât cea a marginii de jos.",
+          "custom_line_color": "Desenează liniile reliefului, traiectoria soarelui și etichetele într-o culoare aleasă de tine. Când opțiunea este dezactivată, acestea urmează schema de culori.",
+          "line_color": "Culoarea liniilor reliefului, a traiectoriei soarelui și a etichetelor.",
+          "color_scheme": "Paleta imaginilor. Automat urmează modul luminos sau întunecat al dispozitivului care le afișează.",
+          "time_format": "Formatul orei pentru etichetele de răsărit și apus pe creastă.",
+          "visibility_margin": "Înălțimea cu care limbul superior al soarelui sau al lunii trebuie să depășească relieful pentru senzorii binari de vizibilitate, pentru a ține cont de copaci și acoperișuri, absente din datele de altitudine. Imaginile, precum și răsăritul și apusul pe creastă rămân geometrice."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Această încadrare nu poate fi desenată: introdu azimuturile în grade întregi și o elevație a marginii de sus mai mare decât cea a marginii de jos."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Lună vizibilă"
+      },
+      "sun_visible": {
+        "name": "Soare vizibil"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panoramă"
+      },
+      "relief": {
+        "name": "Relief"
+      },
+      "sky": {
+        "name": "Stratul cerului"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Elevația crestei spre lună"
+      },
+      "ridge_rise": {
+        "name": "Răsărit pe creastă"
+      },
+      "ridge_set": {
+        "name": "Apus pe creastă"
+      },
+      "sun_ridge_elevation": {
+        "name": "Elevația crestei spre soare"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automat",
+        "light": "Luminos",
+        "dark": "Întunecat"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24 de ore",
+        "12h": "12 ore (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Descărcarea plăcilor de altitudine a eșuat: {error}"
+    },
+    "tiles_downloading": {
+      "message": "Plăcile de altitudine din jurul observatorului încă se descarcă"
+    },
+    "tiles_unavailable": {
+      "message": "Plăcile de altitudine din jurul observatorului nu sunt disponibile: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "Relieful pentru {title} nu a putut fi calculat",
+      "description": "Ridgeline nu a putut calcula relieful din jurul observatorului: {error}\n\nEntitățile din {title} rămân indisponibile până când există un relief.\n\n1. Mergi la **Configurare** → **Dispozitive și servicii** → **Ridgeline**.\n2. Reîncarcă intrarea pentru a recalcula relieful.\n\nDacă eroarea persistă, descarcă diagnosticele intrării și raportează problema atașându-le."
+    },
+    "source_missing": {
+      "title": "Unele entități sursă pentru {title} lipsesc sau sunt dezactivate",
+      "description": "{title} citește pozițiile soarelui și ale lunii din entități care nu mai există sau sunt dezactivate: {entities}.\n\nCât timp sursele lipsesc, soarele și luna nu pot fi desenate, iar valorile senzorilor lor rămân necunoscute.\n\n1. Restabilește sau activează aceste entități ori mergi la **Configurare** → **Dispozitive și servicii** → **Ridgeline**.\n2. Alege **Reconfigurare** și selectează entități sursă existente.\n\nAceastă problemă dispare după ce toate entitățile sursă există din nou și sunt activate."
+    }
+  }
+}

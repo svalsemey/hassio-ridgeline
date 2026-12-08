@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Observador e fontes",
+        "description": "O Ridgeline desenha o relevo visto a partir deste local, com o sol e a lua fornecidos pelas entidades de origem. As quadrículas de altitude num raio de {radius_km} km (até {max_tiles} ficheiros de cerca de 26 MB cada, depois de descompactados) são descarregadas uma única vez após este passo e guardadas na pasta de cache do Home Assistant.",
+        "data": {
+          "location": "Localização do observador",
+          "observer_height": "Altura do observador",
+          "sun_azimuth_entity": "Azimute do sol",
+          "sun_elevation_entity": "Elevação do sol",
+          "moon_azimuth_entity": "Azimute da lua",
+          "moon_elevation_entity": "Elevação da lua",
+          "moon_tilt_entity": "Inclinação da lua"
+        },
+        "data_description": {
+          "location": "Ponto a partir do qual o panorama é visto; por predefinição, a localização do Home Assistant.",
+          "observer_height": "Altura dos olhos acima do solo neste local, por exemplo 5 m numa varanda do primeiro andar.",
+          "sun_azimuth_entity": "Entidade que indica o azimute do sol em graus, no sentido horário a partir do norte, como o sensor de azimute solar da integração Sol, desativado por predefinição: ative-o primeiro na página do dispositivo Sol.",
+          "sun_elevation_entity": "Entidade que indica a elevação aparente do sol em graus acima do horizonte, como o sensor de elevação solar da integração Sol, desativado por predefinição: ative-o primeiro na página do dispositivo Sol.",
+          "moon_azimuth_entity": "Entidade opcional que indica o azimute da lua em graus, no sentido horário a partir do norte. Requer a elevação da lua.",
+          "moon_elevation_entity": "Entidade opcional que indica a elevação aparente da lua em graus acima do horizonte. Requer o azimute da lua.",
+          "moon_tilt_entity": "Entidade opcional que indica a inclinação da imagem da fase lunar em graus, como o sensor de inclinação do Moon Astro. Sem ela, a orientação do limbo iluminado é calculada a partir das posições do sol e da lua. Requer o azimute e a elevação da lua."
+        }
+      },
+      "reconfigure": {
+        "title": "Alterar o observador ou as fontes",
+        "description": "Uma nova localização implica descarregar as respetivas quadrículas de altitude (até {max_tiles} ficheiros), e uma nova localização ou altura do observador implica recalcular o relevo. As entidades são mantidas.",
+        "data": {
+          "location": "Localização do observador",
+          "observer_height": "Altura do observador",
+          "sun_azimuth_entity": "Azimute do sol",
+          "sun_elevation_entity": "Elevação do sol",
+          "moon_azimuth_entity": "Azimute da lua",
+          "moon_elevation_entity": "Elevação da lua",
+          "moon_tilt_entity": "Inclinação da lua"
+        },
+        "data_description": {
+          "location": "Ponto a partir do qual o panorama é visto.",
+          "observer_height": "Altura dos olhos acima do solo neste local, por exemplo 5 m numa varanda do primeiro andar.",
+          "sun_azimuth_entity": "Entidade que indica o azimute do sol em graus, no sentido horário a partir do norte, como o sensor de azimute solar da integração Sol, desativado por predefinição: ative-o primeiro na página do dispositivo Sol.",
+          "sun_elevation_entity": "Entidade que indica a elevação aparente do sol em graus acima do horizonte, como o sensor de elevação solar da integração Sol, desativado por predefinição: ative-o primeiro na página do dispositivo Sol.",
+          "moon_azimuth_entity": "Entidade opcional que indica o azimute da lua em graus, no sentido horário a partir do norte. Requer a elevação da lua; limpe ambos os campos para remover a lua.",
+          "moon_elevation_entity": "Entidade opcional que indica a elevação aparente da lua em graus acima do horizonte. Requer o azimute da lua.",
+          "moon_tilt_entity": "Entidade opcional que indica a inclinação da imagem da fase lunar em graus, como o sensor de inclinação do Moon Astro. Sem ela, a orientação do limbo iluminado é calculada a partir das posições do sol e da lua. Requer o azimute e a elevação da lua."
+        }
+      },
+      "download": {
+        "title": "Dados de altitude"
+      }
+    },
+    "progress": {
+      "download_tiles": "A descarregar as quadrículas de altitude SRTM em redor do observador. Cada quadrícula demora entre alguns segundos e um minuto, consoante a sua ligação; as quadrículas já presentes na cache são reutilizadas."
+    },
+    "error": {
+      "download_failed": "Não foi possível descarregar as quadrículas de altitude ({error}). Verifique se o Home Assistant consegue aceder a s3.amazonaws.com e tente novamente.",
+      "invalid_site": "A localização ou a altura do observador está fora do intervalo permitido.",
+      "moon_incomplete": "A lua precisa tanto do azimute como da elevação.",
+      "tilt_without_moon": "A inclinação da lua requer o azimute e a elevação da lua.",
+      "too_many_tiles": "Este local precisa de mais de {max_tiles} quadrículas de altitude: as regiões próximas dos polos não são suportadas."
+    },
+    "abort": {
+      "already_configured": "Já existe um panorama configurado neste local.",
+      "reconfigure_successful": "A configuração foi atualizada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções do panorama",
+        "description": "Enquadramento e estilo das imagens. Um novo enquadramento implica recalcular o relevo.",
+        "data": {
+          "azimuth_min": "Azimute da margem esquerda",
+          "azimuth_max": "Azimute da margem direita",
+          "elevation_min": "Elevação da margem inferior",
+          "elevation_max": "Elevação da margem superior",
+          "custom_line_color": "Cor personalizada das linhas",
+          "line_color": "Cor das linhas",
+          "color_scheme": "Esquema de cores",
+          "time_format": "Formato de hora",
+          "visibility_margin": "Margem de visibilidade"
+        },
+        "data_description": {
+          "azimuth_min": "Azimute na margem esquerda das imagens, em graus no sentido horário a partir do norte.",
+          "azimuth_max": "Azimute na margem direita. Um valor inferior ao da margem esquerda dá um enquadramento virado a norte; o mesmo valor da margem esquerda dá uma volta completa.",
+          "elevation_min": "Elevação na margem inferior, em graus. Alguns graus abaixo de 0 mantêm visíveis as encostas que descem para o vale.",
+          "elevation_max": "Elevação na margem superior, em graus, acima da elevação da margem inferior.",
+          "custom_line_color": "Desenha as linhas do relevo, a trajetória do sol e as etiquetas na cor à sua escolha. Quando desativado, seguem o esquema de cores.",
+          "line_color": "Cor das linhas do relevo, da trajetória do sol e das etiquetas.",
+          "color_scheme": "Paleta das imagens. Automático segue o modo claro ou escuro do dispositivo que as apresenta.",
+          "time_format": "Formato de hora das etiquetas do nascer e do pôr sobre a crista.",
+          "visibility_margin": "Altura em que o limbo superior do sol ou da lua tem de ultrapassar o relevo para os sensores binários de visibilidade, de forma a ter em conta árvores e telhados, ausentes dos dados de altitude. As imagens e o nascer e o pôr sobre a crista mantêm-se geométricos."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Não é possível desenhar este enquadramento: introduza os azimutes em graus inteiros e uma elevação da margem superior acima da elevação da margem inferior."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Lua visível"
+      },
+      "sun_visible": {
+        "name": "Sol visível"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Relevo"
+      },
+      "sky": {
+        "name": "Camada do céu"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Elevação da crista na direção da lua"
+      },
+      "ridge_rise": {
+        "name": "Nascer sobre a crista"
+      },
+      "ridge_set": {
+        "name": "Pôr sobre a crista"
+      },
+      "sun_ridge_elevation": {
+        "name": "Elevação da crista na direção do sol"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automático",
+        "light": "Claro",
+        "dark": "Escuro"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24 horas",
+        "12h": "12 horas (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Falha ao descarregar as quadrículas de altitude: {error}"
+    },
+    "tiles_downloading": {
+      "message": "As quadrículas de altitude em redor do observador ainda estão a ser descarregadas"
+    },
+    "tiles_unavailable": {
+      "message": "As quadrículas de altitude em redor do observador não estão disponíveis: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "Não foi possível calcular o relevo de {title}",
+      "description": "O Ridgeline não conseguiu calcular o relevo em redor do observador: {error}\n\nAs entidades de {title} permanecem indisponíveis enquanto não existir um relevo.\n\n1. Aceda a **Configuração** → **Dispositivos & serviços** → **Ridgeline**.\n2. Recarregue a entrada para calcular novamente o relevo.\n\nSe o erro persistir, descarregue os dados de diagnóstico da entrada e reporte o problema anexando-os."
+    },
+    "source_missing": {
+      "title": "Entidades de origem de {title} em falta ou desativadas",
+      "description": "{title} lê as posições do sol e da lua a partir de entidades que já não existem ou estão desativadas: {entities}.\n\nEnquanto as fontes estiverem em falta, o sol e a lua não podem ser desenhados e os respetivos sensores permanecem no estado desconhecido.\n\n1. Restaure ou ative estas entidades, ou aceda a **Configuração** → **Dispositivos & serviços** → **Ridgeline**.\n2. Escolha **Reconfigurar** e selecione entidades de origem existentes.\n\nEste problema desaparece assim que todas as entidades de origem existirem e estiverem novamente ativadas."
+    }
+  }
+}

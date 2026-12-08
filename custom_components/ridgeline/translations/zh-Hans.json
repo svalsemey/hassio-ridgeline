@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "观测者与数据源",
+        "description": "Ridgeline 绘制从此位置看到的地形，并根据源实体显示太阳和月亮。半径 {radius_km} km 范围内的高程瓦片（最多 {max_tiles} 个文件，解压后每个约 26 MB）会在此步骤之后下载一次，并保存在 Home Assistant 的缓存文件夹中。",
+        "data": {
+          "location": "观测者位置",
+          "observer_height": "观测者高度",
+          "sun_azimuth_entity": "太阳方位角",
+          "sun_elevation_entity": "太阳高度角",
+          "moon_azimuth_entity": "月亮方位角",
+          "moon_elevation_entity": "月亮高度角",
+          "moon_tilt_entity": "月亮倾斜角"
+        },
+        "data_description": {
+          "location": "观看全景的地点；默认为 Home Assistant 的位置。",
+          "observer_height": "在此位置时眼睛离地面的高度，例如在二楼阳台上为 5 m。",
+          "sun_azimuth_entity": "提供太阳方位角的实体，单位为度，从正北顺时针计算，例如“日出日落”集成的太阳方位角传感器。该传感器默认禁用：请先在“日出日落”设备页面上启用它。",
+          "sun_elevation_entity": "提供太阳在地平线以上视高度角的实体，单位为度，例如“日出日落”集成的太阳高度角传感器。该传感器默认禁用：请先在“日出日落”设备页面上启用它。",
+          "moon_azimuth_entity": "提供月亮方位角的可选实体，单位为度，从正北顺时针计算。需要同时设置月亮高度角。",
+          "moon_elevation_entity": "提供月亮在地平线以上视高度角的可选实体，单位为度。需要同时设置月亮方位角。",
+          "moon_tilt_entity": "提供月相图像倾斜角的可选实体，单位为度，例如 Moon Astro 的倾斜角传感器。如未设置，亮边的朝向将根据太阳和月亮的位置计算。需要同时设置月亮方位角和高度角。"
+        }
+      },
+      "reconfigure": {
+        "title": "更改观测者或数据源",
+        "description": "新位置会下载其高程瓦片（最多 {max_tiles} 个文件），更改位置或观测者高度会重新计算地形。实体将被保留。",
+        "data": {
+          "location": "观测者位置",
+          "observer_height": "观测者高度",
+          "sun_azimuth_entity": "太阳方位角",
+          "sun_elevation_entity": "太阳高度角",
+          "moon_azimuth_entity": "月亮方位角",
+          "moon_elevation_entity": "月亮高度角",
+          "moon_tilt_entity": "月亮倾斜角"
+        },
+        "data_description": {
+          "location": "观看全景的地点。",
+          "observer_height": "在此位置时眼睛离地面的高度，例如在二楼阳台上为 5 m。",
+          "sun_azimuth_entity": "提供太阳方位角的实体，单位为度，从正北顺时针计算，例如“日出日落”集成的太阳方位角传感器。该传感器默认禁用：请先在“日出日落”设备页面上启用它。",
+          "sun_elevation_entity": "提供太阳在地平线以上视高度角的实体，单位为度，例如“日出日落”集成的太阳高度角传感器。该传感器默认禁用：请先在“日出日落”设备页面上启用它。",
+          "moon_azimuth_entity": "提供月亮方位角的可选实体，单位为度，从正北顺时针计算。需要同时设置月亮高度角；清空两者即可移除月亮。",
+          "moon_elevation_entity": "提供月亮在地平线以上视高度角的可选实体，单位为度。需要同时设置月亮方位角。",
+          "moon_tilt_entity": "提供月相图像倾斜角的可选实体，单位为度，例如 Moon Astro 的倾斜角传感器。如未设置，亮边的朝向将根据太阳和月亮的位置计算。需要同时设置月亮方位角和高度角。"
+        }
+      },
+      "download": {
+        "title": "高程数据"
+      }
+    },
+    "progress": {
+      "download_tiles": "正在下载观测者周围的 SRTM 高程瓦片。根据您的网络情况，每个瓦片需要几秒到一分钟；缓存中已有的瓦片将被重复使用。"
+    },
+    "error": {
+      "download_failed": "无法下载高程瓦片（{error}）。请检查 Home Assistant 是否可以访问 s3.amazonaws.com，然后重试。",
+      "invalid_site": "观测者位置或高度超出范围。",
+      "moon_incomplete": "月亮需要同时设置方位角和高度角。",
+      "tilt_without_moon": "月亮倾斜角需要同时设置月亮方位角和高度角。",
+      "too_many_tiles": "此位置需要超过 {max_tiles} 个高程瓦片：不支持靠近两极的地区。"
+    },
+    "abort": {
+      "already_configured": "此位置已配置全景。",
+      "reconfigure_successful": "配置已更新。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "全景选项",
+        "description": "图像的取景范围和样式。更改取景范围会重新计算地形。",
+        "data": {
+          "azimuth_min": "左边缘方位角",
+          "azimuth_max": "右边缘方位角",
+          "elevation_min": "下边缘高度角",
+          "elevation_max": "上边缘高度角",
+          "custom_line_color": "自定义线条颜色",
+          "line_color": "线条颜色",
+          "color_scheme": "配色方案",
+          "time_format": "时间格式",
+          "visibility_margin": "可见余量"
+        },
+        "data_description": {
+          "azimuth_min": "图像左边缘的方位角，单位为度，从正北顺时针计算。",
+          "azimuth_max": "右边缘的方位角。小于左边缘的值会得到朝北的取景范围；等于左边缘的值会得到完整一圈。",
+          "elevation_min": "下边缘的高度角，单位为度。设为低于 0 几度，可让通向山谷的下坡保持在视野内。",
+          "elevation_max": "上边缘的高度角，单位为度，须高于下边缘。",
+          "custom_line_color": "用您选择的颜色绘制地形线条、太阳轨迹和标签。关闭时，它们跟随配色方案。",
+          "line_color": "地形线条、太阳轨迹和标签的颜色。",
+          "color_scheme": "图像的调色板。“自动”会跟随显示图像的设备的浅色或深色模式。",
+          "time_format": "山脊日出和日落标签所用的时钟制式。",
+          "visibility_margin": "可见性二元传感器要求太阳或月亮上边缘高出地形的高度，用于补偿高程数据未包含的树木和屋顶。图像以及山脊日出和日落仍按纯几何方式计算。"
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "无法绘制此取景范围：请以整数度输入方位角，并使上边缘高度角高于下边缘高度角。"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "月亮可见"
+      },
+      "sun_visible": {
+        "name": "太阳可见"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "全景"
+      },
+      "relief": {
+        "name": "地形"
+      },
+      "sky": {
+        "name": "天空叠加层"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "月亮方向的山脊高度角"
+      },
+      "ridge_rise": {
+        "name": "山脊日出"
+      },
+      "ridge_set": {
+        "name": "山脊日落"
+      },
+      "sun_ridge_elevation": {
+        "name": "太阳方向的山脊高度角"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "自动",
+        "light": "浅色",
+        "dark": "深色"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24 小时制",
+        "12h": "12 小时制（AM/PM）"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "下载高程瓦片失败：{error}"
+    },
+    "tiles_downloading": {
+      "message": "观测者周围的高程瓦片仍在下载中"
+    },
+    "tiles_unavailable": {
+      "message": "观测者周围的高程瓦片不可用：{error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "无法计算 {title} 的地形",
+      "description": "Ridgeline 无法计算观测者周围的地形：{error}\n\n在地形可用之前，{title} 的实体将保持不可用。\n\n1. 前往 **设置** → **设备与服务** → **Ridgeline**。\n2. 重新加载该条目以重新计算地形。\n\n如果错误仍然存在，请下载该条目的诊断信息，并附上它们提交问题报告。"
+    },
+    "source_missing": {
+      "title": "{title} 的源实体缺失或已禁用",
+      "description": "{title} 从已不存在或已禁用的实体读取太阳和月亮的位置：{entities}。\n\n在数据源缺失期间，无法绘制太阳和月亮，其传感器也将保持未知状态。\n\n1. 恢复或启用这些实体，或前往 **设置** → **设备与服务** → **Ridgeline**。\n2. 选择 **重新配置**，然后选择现有的源实体。\n\n一旦所有源实体重新存在并已启用，此问题就会消失。"
+    }
+  }
+}

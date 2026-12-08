@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Megfigyelő és források",
+        "description": "A Ridgeline az erről a helyről látható domborzatot rajzolja meg, a forrásentitások által megadott Nappal és Holddal együtt. A {radius_km} km sugarú körzetbe eső magassági csempéket (legfeljebb {max_tiles} fájl, kicsomagolva egyenként körülbelül 26 MB) a rendszer e lépés után egyszer tölti le, és a Home Assistant gyorsítótár-mappájában tárolja.",
+        "data": {
+          "location": "Megfigyelő helye",
+          "observer_height": "Megfigyelő magassága",
+          "sun_azimuth_entity": "Nap azimutja",
+          "sun_elevation_entity": "Nap magassága",
+          "moon_azimuth_entity": "Hold azimutja",
+          "moon_elevation_entity": "Hold magassága",
+          "moon_tilt_entity": "Hold dőlésszöge"
+        },
+        "data_description": {
+          "location": "A pont, ahonnan a panoráma látszik; alapértelmezés szerint a Home Assistant helye.",
+          "observer_height": "A szem magassága a talaj felett ezen a helyen, például 5 m egy első emeleti erkélyen.",
+          "sun_azimuth_entity": "Entitás, amely a Nap azimutját adja meg fokban, északtól az óramutató járásával megegyező irányban mérve, például a Nap integráció napazimut-érzékelője, amely alapértelmezés szerint le van tiltva: előbb engedélyezze a Nap eszköz oldalán.",
+          "sun_elevation_entity": "Entitás, amely a Nap látszólagos magasságát adja meg fokban a horizont felett, például a Nap integráció napeleváció-érzékelője, amely alapértelmezés szerint le van tiltva: előbb engedélyezze a Nap eszköz oldalán.",
+          "moon_azimuth_entity": "Opcionális entitás, amely a Hold azimutját adja meg fokban, északtól az óramutató járásával megegyező irányban mérve. A Hold magassága is szükséges hozzá.",
+          "moon_elevation_entity": "Opcionális entitás, amely a Hold látszólagos magasságát adja meg fokban a horizont felett. A Hold azimutja is szükséges hozzá.",
+          "moon_tilt_entity": "Opcionális entitás, amely a holdfázis-kép dőlésszögét adja meg fokban, például a Moon Astro integráció dőlésszög-érzékelője. Nélküle a rendszer a megvilágított perem irányát a Nap és a Hold helyzetéből számítja ki. A Hold azimutja és magassága is szükséges hozzá."
+        }
+      },
+      "reconfigure": {
+        "title": "A megfigyelő vagy a források módosítása",
+        "description": "Új hely megadásakor a rendszer letölti annak magassági csempéit (legfeljebb {max_tiles} fájl), új hely vagy megfigyelői magasság esetén pedig újraszámítja a domborzatot. Az entitások megmaradnak.",
+        "data": {
+          "location": "Megfigyelő helye",
+          "observer_height": "Megfigyelő magassága",
+          "sun_azimuth_entity": "Nap azimutja",
+          "sun_elevation_entity": "Nap magassága",
+          "moon_azimuth_entity": "Hold azimutja",
+          "moon_elevation_entity": "Hold magassága",
+          "moon_tilt_entity": "Hold dőlésszöge"
+        },
+        "data_description": {
+          "location": "A pont, ahonnan a panoráma látszik.",
+          "observer_height": "A szem magassága a talaj felett ezen a helyen, például 5 m egy első emeleti erkélyen.",
+          "sun_azimuth_entity": "Entitás, amely a Nap azimutját adja meg fokban, északtól az óramutató járásával megegyező irányban mérve, például a Nap integráció napazimut-érzékelője, amely alapértelmezés szerint le van tiltva: előbb engedélyezze a Nap eszköz oldalán.",
+          "sun_elevation_entity": "Entitás, amely a Nap látszólagos magasságát adja meg fokban a horizont felett, például a Nap integráció napeleváció-érzékelője, amely alapértelmezés szerint le van tiltva: előbb engedélyezze a Nap eszköz oldalán.",
+          "moon_azimuth_entity": "Opcionális entitás, amely a Hold azimutját adja meg fokban, északtól az óramutató járásával megegyező irányban mérve. A Hold magassága is szükséges hozzá; a Hold eltávolításához ürítse ki mindkét mezőt.",
+          "moon_elevation_entity": "Opcionális entitás, amely a Hold látszólagos magasságát adja meg fokban a horizont felett. A Hold azimutja is szükséges hozzá.",
+          "moon_tilt_entity": "Opcionális entitás, amely a holdfázis-kép dőlésszögét adja meg fokban, például a Moon Astro integráció dőlésszög-érzékelője. Nélküle a rendszer a megvilágított perem irányát a Nap és a Hold helyzetéből számítja ki. A Hold azimutja és magassága is szükséges hozzá."
+        }
+      },
+      "download": {
+        "title": "Magassági adatok"
+      }
+    },
+    "progress": {
+      "download_tiles": "A megfigyelő körüli SRTM magassági csempék letöltése. Egy csempe letöltése a kapcsolattól függően néhány másodperctől egy percig tart; a gyorsítótárban már meglévő csempéket a rendszer újra felhasználja."
+    },
+    "error": {
+      "download_failed": "A magassági csempéket nem sikerült letölteni ({error}). Ellenőrizze, hogy a Home Assistant eléri-e az s3.amazonaws.com címet, majd próbálja újra.",
+      "invalid_site": "A megfigyelő helye vagy magassága kívül esik a megengedett tartományon.",
+      "moon_incomplete": "A Holdhoz az azimut és a magasság is szükséges.",
+      "tilt_without_moon": "A Hold dőlésszögéhez a Hold azimutja és magassága is szükséges.",
+      "too_many_tiles": "Ehhez a helyhez több mint {max_tiles} magassági csempe kellene: a pólusokhoz közeli régiók nem támogatottak."
+    },
+    "abort": {
+      "already_configured": "Ehhez a helyhez már be van állítva egy panoráma.",
+      "reconfigure_successful": "A konfiguráció frissült."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Panoráma beállításai",
+        "description": "A képek kivágása és stílusa. Új kivágás megadásakor a rendszer újraszámítja a domborzatot.",
+        "data": {
+          "azimuth_min": "Bal szél azimutja",
+          "azimuth_max": "Jobb szél azimutja",
+          "elevation_min": "Alsó szél magassága",
+          "elevation_max": "Felső szél magassága",
+          "custom_line_color": "Egyéni vonalszín",
+          "line_color": "Vonalszín",
+          "color_scheme": "Színséma",
+          "time_format": "Időformátum",
+          "visibility_margin": "Láthatósági ráhagyás"
+        },
+        "data_description": {
+          "azimuth_min": "Azimut a képek bal szélén, fokban, északtól az óramutató járásával megegyező irányban mérve.",
+          "azimuth_max": "Azimut a jobb szélen. A bal szélnél kisebb érték észak felé néző kivágást ad; a bal szél értéke teljes kört ad.",
+          "elevation_min": "Magasság az alsó szélen, fokban. Néhány fokkal 0 alatt a völgy felé lejtő hegyoldalak is a képen maradnak.",
+          "elevation_max": "Magasság a felső szélen, fokban; nagyobbnak kell lennie az alsó szélénél.",
+          "custom_line_color": "A domborzat vonalait, a Nap pályáját és a feliratokat az Ön által választott színnel rajzolja meg. Kikapcsolt állapotban ezek a színsémát követik.",
+          "line_color": "A domborzat vonalainak, a Nap pályájának és a feliratoknak a színe.",
+          "color_scheme": "A képek palettája. Az Automatikus beállítás a képeket megjelenítő eszköz világos vagy sötét módját követi.",
+          "time_format": "Az óra formátuma a gerinc feletti felkelés és a gerinc mögötti nyugvás feliratain.",
+          "visibility_margin": "Az a magasság, amennyivel a Nap vagy a Hold felső peremének a domborzat fölé kell emelkednie a láthatósági bináris érzékelők szempontjából, hogy a magassági adatokból hiányzó fák és tetők is figyelembe legyenek véve. A képek, valamint a gerinc feletti felkelés és a gerinc mögötti nyugvás tisztán geometriai számításon alapulnak."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Ez a kivágás nem rajzolható meg: az azimutokat egész fokban adja meg, a felső szél magasságát pedig nagyobbra, mint az alsó szélét."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Hold látható"
+      },
+      "sun_visible": {
+        "name": "Nap látható"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panoráma"
+      },
+      "relief": {
+        "name": "Domborzat"
+      },
+      "sky": {
+        "name": "Égboltréteg"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Gerinc magassága a Hold irányában"
+      },
+      "ridge_rise": {
+        "name": "Gerinc feletti felkelés"
+      },
+      "ridge_set": {
+        "name": "Gerinc mögötti nyugvás"
+      },
+      "sun_ridge_elevation": {
+        "name": "Gerinc magassága a Nap irányában"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automatikus",
+        "light": "Világos",
+        "dark": "Sötét"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24 órás",
+        "12h": "12 órás (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "A magassági csempék letöltése sikertelen: {error}"
+    },
+    "tiles_downloading": {
+      "message": "A megfigyelő körüli magassági csempék letöltése még folyamatban van"
+    },
+    "tiles_unavailable": {
+      "message": "A megfigyelő körüli magassági csempék nem érhetők el: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "{title}: nem sikerült kiszámítani a domborzatot",
+      "description": "A Ridgeline nem tudta kiszámítani a megfigyelő körüli domborzatot: {error}\n\nA(z) {title} entitásai mindaddig nem érhetők el, amíg a domborzat el nem készül.\n\n1. Lépjen a **Beállítások** → **Eszközök és szolgáltatások** → **Ridgeline** menüpontra.\n2. Töltse újra a bejegyzést a domborzat újraszámításához.\n\nHa a hiba továbbra is fennáll, töltse le a bejegyzés diagnosztikai adatait, majd nyisson hibajegyet, és csatolja hozzá őket."
+    },
+    "source_missing": {
+      "title": "{title}: hiányzó vagy letiltott forrásentitások",
+      "description": "A(z) {title} a Nap és a Hold helyzetét olyan entitásokból olvassa, amelyek már nem léteznek vagy le vannak tiltva: {entities}.\n\nAmíg a források hiányoznak, a Nap és a Hold nem rajzolható meg, érzékelőik állapota pedig ismeretlen marad.\n\n1. Állítsa vissza vagy engedélyezze ezeket az entitásokat, vagy lépjen a **Beállítások** → **Eszközök és szolgáltatások** → **Ridgeline** menüpontra.\n2. Válassza az **Újrakonfigurálás** lehetőséget, és jelöljön ki létező forrásentitásokat.\n\nEz a probléma megszűnik, amint minden forrásentitás ismét létezik és engedélyezve van."
+    }
+  }
+}

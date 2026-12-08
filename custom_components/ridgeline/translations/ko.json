@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "관측자 및 소스",
+        "description": "Ridgeline은 이 위치에서 보이는 지형을 그리고, 소스 엔티티가 제공하는 태양과 달을 함께 표시합니다. 반경 {radius_km} km 이내의 표고 타일(최대 {max_tiles}개 파일, 압축 해제 후 각각 약 26 MB)은 이 단계 후에 한 번만 다운로드되어 Home Assistant의 캐시 폴더에 보관됩니다.",
+        "data": {
+          "location": "관측자 위치",
+          "observer_height": "관측자 높이",
+          "sun_azimuth_entity": "태양 방위각",
+          "sun_elevation_entity": "태양 고도각",
+          "moon_azimuth_entity": "달 방위각",
+          "moon_elevation_entity": "달 고도각",
+          "moon_tilt_entity": "달 기울기"
+        },
+        "data_description": {
+          "location": "파노라마를 바라보는 지점입니다. 기본값은 Home Assistant 위치입니다.",
+          "observer_height": "이 위치에서 지면으로부터 눈까지의 높이입니다. 예를 들어 2층 발코니라면 5 m입니다.",
+          "sun_azimuth_entity": "태양 방위각을 북쪽에서 시계 방향으로 잰 도 단위로 제공하는 엔티티입니다. 예를 들어 태양 통합 구성 요소의 태양 방위각 센서가 있으며, 기본적으로 비활성화되어 있으므로 먼저 태양 기기 페이지에서 활성화하세요.",
+          "sun_elevation_entity": "지평선 위 태양의 겉보기 고도각을 도 단위로 제공하는 엔티티입니다. 예를 들어 태양 통합 구성 요소의 태양 고도 센서가 있으며, 기본적으로 비활성화되어 있으므로 먼저 태양 기기 페이지에서 활성화하세요.",
+          "moon_azimuth_entity": "달 방위각을 북쪽에서 시계 방향으로 잰 도 단위로 제공하는 선택적 엔티티입니다. 달 고도각이 필요합니다.",
+          "moon_elevation_entity": "지평선 위 달의 겉보기 고도각을 도 단위로 제공하는 선택적 엔티티입니다. 달 방위각이 필요합니다.",
+          "moon_tilt_entity": "달 위상 이미지의 기울기를 도 단위로 제공하는 선택적 엔티티입니다(예: Moon Astro의 기울기 센서). 없으면 밝은 가장자리의 방향을 태양과 달의 위치로부터 계산합니다. 달 방위각과 고도각이 필요합니다."
+        }
+      },
+      "reconfigure": {
+        "title": "관측자 또는 소스 변경",
+        "description": "위치를 바꾸면 새 위치의 표고 타일(최대 {max_tiles}개 파일)을 다운로드하고, 위치나 관측자 높이를 바꾸면 지형을 다시 계산합니다. 엔티티는 유지됩니다.",
+        "data": {
+          "location": "관측자 위치",
+          "observer_height": "관측자 높이",
+          "sun_azimuth_entity": "태양 방위각",
+          "sun_elevation_entity": "태양 고도각",
+          "moon_azimuth_entity": "달 방위각",
+          "moon_elevation_entity": "달 고도각",
+          "moon_tilt_entity": "달 기울기"
+        },
+        "data_description": {
+          "location": "파노라마를 바라보는 지점입니다.",
+          "observer_height": "이 위치에서 지면으로부터 눈까지의 높이입니다. 예를 들어 2층 발코니라면 5 m입니다.",
+          "sun_azimuth_entity": "태양 방위각을 북쪽에서 시계 방향으로 잰 도 단위로 제공하는 엔티티입니다. 예를 들어 태양 통합 구성 요소의 태양 방위각 센서가 있으며, 기본적으로 비활성화되어 있으므로 먼저 태양 기기 페이지에서 활성화하세요.",
+          "sun_elevation_entity": "지평선 위 태양의 겉보기 고도각을 도 단위로 제공하는 엔티티입니다. 예를 들어 태양 통합 구성 요소의 태양 고도 센서가 있으며, 기본적으로 비활성화되어 있으므로 먼저 태양 기기 페이지에서 활성화하세요.",
+          "moon_azimuth_entity": "달 방위각을 북쪽에서 시계 방향으로 잰 도 단위로 제공하는 선택적 엔티티입니다. 달 고도각이 필요하며, 달을 제거하려면 둘 다 비우세요.",
+          "moon_elevation_entity": "지평선 위 달의 겉보기 고도각을 도 단위로 제공하는 선택적 엔티티입니다. 달 방위각이 필요합니다.",
+          "moon_tilt_entity": "달 위상 이미지의 기울기를 도 단위로 제공하는 선택적 엔티티입니다(예: Moon Astro의 기울기 센서). 없으면 밝은 가장자리의 방향을 태양과 달의 위치로부터 계산합니다. 달 방위각과 고도각이 필요합니다."
+        }
+      },
+      "download": {
+        "title": "표고 데이터"
+      }
+    },
+    "progress": {
+      "download_tiles": "관측자 주변의 SRTM 표고 타일을 다운로드하는 중입니다. 연결 상태에 따라 타일마다 몇 초에서 1분 정도 걸리며, 캐시에 이미 있는 타일은 재사용됩니다."
+    },
+    "error": {
+      "download_failed": "표고 타일을 다운로드할 수 없습니다({error}). Home Assistant가 s3.amazonaws.com에 접근할 수 있는지 확인한 후 다시 시도하세요.",
+      "invalid_site": "관측자 위치 또는 높이가 허용 범위를 벗어났습니다.",
+      "moon_incomplete": "달에는 방위각과 고도각이 모두 필요합니다.",
+      "tilt_without_moon": "달 기울기에는 달 방위각과 고도각이 필요합니다.",
+      "too_many_tiles": "이 위치에는 {max_tiles}개가 넘는 표고 타일이 필요합니다. 극지방에 가까운 지역은 지원되지 않습니다."
+    },
+    "abort": {
+      "already_configured": "이 위치에 이미 파노라마가 구성되어 있습니다.",
+      "reconfigure_successful": "구성이 업데이트되었습니다."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "파노라마 옵션",
+        "description": "이미지의 표시 범위와 스타일입니다. 표시 범위를 바꾸면 지형을 다시 계산합니다.",
+        "data": {
+          "azimuth_min": "왼쪽 가장자리 방위각",
+          "azimuth_max": "오른쪽 가장자리 방위각",
+          "elevation_min": "아래쪽 가장자리 고도각",
+          "elevation_max": "위쪽 가장자리 고도각",
+          "custom_line_color": "사용자 지정 선 색상",
+          "line_color": "선 색상",
+          "color_scheme": "색 구성표",
+          "time_format": "시간 형식",
+          "visibility_margin": "가시성 여유"
+        },
+        "data_description": {
+          "azimuth_min": "이미지 왼쪽 가장자리의 방위각으로, 북쪽에서 시계 방향으로 잰 도 단위입니다.",
+          "azimuth_max": "오른쪽 가장자리의 방위각입니다. 왼쪽 가장자리보다 작은 값이면 북쪽을 향하는 표시 범위가 되고, 왼쪽 가장자리와 같은 값이면 한 바퀴 전체가 됩니다.",
+          "elevation_min": "아래쪽 가장자리의 고도각(도)입니다. 0보다 몇 도 낮게 하면 골짜기로 내려가는 경사면까지 보입니다.",
+          "elevation_max": "위쪽 가장자리의 고도각(도)으로, 아래쪽 가장자리보다 커야 합니다.",
+          "custom_line_color": "지형 선, 태양 궤적, 레이블을 원하는 색으로 그립니다. 꺼져 있으면 색 구성표를 따릅니다.",
+          "line_color": "지형 선, 태양 궤적, 레이블의 색상입니다.",
+          "color_scheme": "이미지의 색상 팔레트입니다. '자동'은 이미지를 표시하는 기기의 밝은 모드 또는 어두운 모드를 따릅니다.",
+          "time_format": "능선 일출 및 일몰 레이블에 사용하는 시계 형식입니다.",
+          "visibility_margin": "가시성 이진 센서에서 태양이나 달의 윗가장자리가 지형 위로 올라와야 하는 높이로, 표고 데이터에 포함되지 않은 나무와 지붕을 고려하기 위한 것입니다. 이미지와 능선 일출 및 일몰은 기하학적 계산 그대로 유지됩니다."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "이 표시 범위는 그릴 수 없습니다. 방위각은 정수 도 단위로 입력하고, 위쪽 가장자리 고도각은 아래쪽 가장자리 고도각보다 크게 입력하세요."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "달 보임"
+      },
+      "sun_visible": {
+        "name": "태양 보임"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "파노라마"
+      },
+      "relief": {
+        "name": "지형"
+      },
+      "sky": {
+        "name": "하늘 오버레이"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "달 방향 능선 고도각"
+      },
+      "ridge_rise": {
+        "name": "능선 일출"
+      },
+      "ridge_set": {
+        "name": "능선 일몰"
+      },
+      "sun_ridge_elevation": {
+        "name": "태양 방향 능선 고도각"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "자동",
+        "light": "밝게",
+        "dark": "어둡게"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24시간제",
+        "12h": "12시간제(AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "표고 타일 다운로드에 실패했습니다: {error}"
+    },
+    "tiles_downloading": {
+      "message": "관측자 주변의 표고 타일을 아직 다운로드하는 중입니다"
+    },
+    "tiles_unavailable": {
+      "message": "관측자 주변의 표고 타일을 사용할 수 없습니다: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "{title}의 지형을 계산할 수 없습니다",
+      "description": "Ridgeline이 관측자 주변의 지형을 계산하지 못했습니다: {error}\n\n지형이 생성될 때까지 {title}의 엔티티는 사용할 수 없는 상태로 유지됩니다.\n\n1. **설정** → **기기 및 서비스** → **Ridgeline**으로 이동하세요.\n2. 항목을 다시 로드하여 지형을 다시 계산하세요.\n\n오류가 계속되면 항목의 진단 정보를 다운로드하고 이를 첨부하여 이슈를 등록하세요."
+    },
+    "source_missing": {
+      "title": "{title}의 소스 엔티티가 없거나 비활성화되었습니다",
+      "description": "{title}에서 태양과 달의 위치를 읽어 오는 엔티티가 더 이상 존재하지 않거나 비활성화되었습니다: {entities}.\n\n소스가 없는 동안에는 태양과 달을 그릴 수 없으며, 해당 센서는 알 수 없음 상태로 유지됩니다.\n\n1. 이 엔티티를 복원하거나 활성화하세요. 또는 **설정** → **기기 및 서비스** → **Ridgeline**으로 이동하세요.\n2. **재구성**을 선택하고 존재하는 소스 엔티티를 선택하세요.\n\n모든 소스 엔티티가 다시 존재하고 활성화되면 이 문제는 사라집니다."
+    }
+  }
+}

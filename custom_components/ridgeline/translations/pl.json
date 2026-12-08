@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Obserwator i źródła",
+        "description": "Ridgeline rysuje rzeźbę terenu widzianą z tego miejsca wraz ze Słońcem i Księżycem, których położenie podają encje źródłowe. Kafle danych wysokościowych w promieniu {radius_km} km (do {max_tiles} plików, po rozpakowaniu około 26 MB każdy) zostaną pobrane jednorazowo po tym kroku i zapisane w folderze pamięci podręcznej Home Assistant.",
+        "data": {
+          "location": "Lokalizacja obserwatora",
+          "observer_height": "Wysokość obserwatora",
+          "sun_azimuth_entity": "Azymut Słońca",
+          "sun_elevation_entity": "Wysokość Słońca",
+          "moon_azimuth_entity": "Azymut Księżyca",
+          "moon_elevation_entity": "Wysokość Księżyca",
+          "moon_tilt_entity": "Nachylenie Księżyca"
+        },
+        "data_description": {
+          "location": "Punkt, z którego widać panoramę; domyślnie lokalizacja Home Assistant.",
+          "observer_height": "Wysokość oczu nad ziemią w tym miejscu, np. 5 m na balkonie na pierwszym piętrze.",
+          "sun_azimuth_entity": "Encja podająca azymut Słońca w stopniach, liczony od północy zgodnie z ruchem wskazówek zegara, np. sensor azymutu słonecznego z integracji Słońce, domyślnie wyłączony: najpierw włącz go na stronie urządzenia Słońce.",
+          "sun_elevation_entity": "Encja podająca pozorną wysokość Słońca nad horyzontem w stopniach, np. sensor wysokości Słońca z integracji Słońce, domyślnie wyłączony: najpierw włącz go na stronie urządzenia Słońce.",
+          "moon_azimuth_entity": "Opcjonalna encja podająca azymut Księżyca w stopniach, liczony od północy zgodnie z ruchem wskazówek zegara. Wymaga wysokości Księżyca.",
+          "moon_elevation_entity": "Opcjonalna encja podająca pozorną wysokość Księżyca nad horyzontem w stopniach. Wymaga azymutu Księżyca.",
+          "moon_tilt_entity": "Opcjonalna encja podająca nachylenie obrazu fazy Księżyca w stopniach, np. sensor nachylenia z integracji Moon Astro. Bez niej orientacja oświetlonego brzegu tarczy jest obliczana na podstawie położenia Słońca i Księżyca. Wymaga azymutu i wysokości Księżyca."
+        }
+      },
+      "reconfigure": {
+        "title": "Zmiana obserwatora lub źródeł",
+        "description": "Nowa lokalizacja wymaga pobrania jej kafli danych wysokościowych (do {max_tiles} plików), a nowa lokalizacja lub wysokość obserwatora – ponownego obliczenia rzeźby terenu. Encje zostaną zachowane.",
+        "data": {
+          "location": "Lokalizacja obserwatora",
+          "observer_height": "Wysokość obserwatora",
+          "sun_azimuth_entity": "Azymut Słońca",
+          "sun_elevation_entity": "Wysokość Słońca",
+          "moon_azimuth_entity": "Azymut Księżyca",
+          "moon_elevation_entity": "Wysokość Księżyca",
+          "moon_tilt_entity": "Nachylenie Księżyca"
+        },
+        "data_description": {
+          "location": "Punkt, z którego widać panoramę.",
+          "observer_height": "Wysokość oczu nad ziemią w tym miejscu, np. 5 m na balkonie na pierwszym piętrze.",
+          "sun_azimuth_entity": "Encja podająca azymut Słońca w stopniach, liczony od północy zgodnie z ruchem wskazówek zegara, np. sensor azymutu słonecznego z integracji Słońce, domyślnie wyłączony: najpierw włącz go na stronie urządzenia Słońce.",
+          "sun_elevation_entity": "Encja podająca pozorną wysokość Słońca nad horyzontem w stopniach, np. sensor wysokości Słońca z integracji Słońce, domyślnie wyłączony: najpierw włącz go na stronie urządzenia Słońce.",
+          "moon_azimuth_entity": "Opcjonalna encja podająca azymut Księżyca w stopniach, liczony od północy zgodnie z ruchem wskazówek zegara. Wymaga wysokości Księżyca; wyczyść oba pola, aby usunąć Księżyc.",
+          "moon_elevation_entity": "Opcjonalna encja podająca pozorną wysokość Księżyca nad horyzontem w stopniach. Wymaga azymutu Księżyca.",
+          "moon_tilt_entity": "Opcjonalna encja podająca nachylenie obrazu fazy Księżyca w stopniach, np. sensor nachylenia z integracji Moon Astro. Bez niej orientacja oświetlonego brzegu tarczy jest obliczana na podstawie położenia Słońca i Księżyca. Wymaga azymutu i wysokości Księżyca."
+        }
+      },
+      "download": {
+        "title": "Dane wysokościowe"
+      }
+    },
+    "progress": {
+      "download_tiles": "Pobieranie kafli danych wysokościowych SRTM wokół obserwatora. Pobranie każdego kafla trwa od kilku sekund do minuty, zależnie od połączenia; kafle zapisane już w pamięci podręcznej są używane ponownie."
+    },
+    "error": {
+      "download_failed": "Nie udało się pobrać kafli danych wysokościowych ({error}). Sprawdź, czy Home Assistant ma dostęp do s3.amazonaws.com, i spróbuj ponownie.",
+      "invalid_site": "Lokalizacja lub wysokość obserwatora wykracza poza dozwolony zakres.",
+      "moon_incomplete": "Księżyc wymaga podania zarówno azymutu, jak i wysokości.",
+      "tilt_without_moon": "Nachylenie Księżyca wymaga azymutu i wysokości Księżyca.",
+      "too_many_tiles": "Ta lokalizacja wymaga więcej niż {max_tiles} kafli danych wysokościowych: regiony w pobliżu biegunów nie są obsługiwane."
+    },
+    "abort": {
+      "already_configured": "Panorama dla tej lokalizacji jest już skonfigurowana.",
+      "reconfigure_successful": "Konfiguracja została zaktualizowana."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje panoramy",
+        "description": "Kadr i styl obrazów. Zmiana kadru powoduje ponowne obliczenie rzeźby terenu.",
+        "data": {
+          "azimuth_min": "Azymut lewej krawędzi",
+          "azimuth_max": "Azymut prawej krawędzi",
+          "elevation_min": "Wysokość dolnej krawędzi",
+          "elevation_max": "Wysokość górnej krawędzi",
+          "custom_line_color": "Własny kolor linii",
+          "line_color": "Kolor linii",
+          "color_scheme": "Schemat kolorów",
+          "time_format": "Format czasu",
+          "visibility_margin": "Margines widoczności"
+        },
+        "data_description": {
+          "azimuth_min": "Azymut przy lewej krawędzi obrazów, w stopniach liczonych od północy zgodnie z ruchem wskazówek zegara.",
+          "azimuth_max": "Azymut przy prawej krawędzi. Wartość mniejsza niż przy lewej krawędzi daje kadr skierowany na północ; wartość równa lewej krawędzi daje pełny obrót.",
+          "elevation_min": "Wysokość przy dolnej krawędzi, w stopniach. Kilka stopni poniżej 0 pozwala zachować w kadrze stoki opadające ku dolinie.",
+          "elevation_max": "Wysokość przy górnej krawędzi, w stopniach, większa niż przy dolnej krawędzi.",
+          "custom_line_color": "Rysuje linie rzeźby terenu, tor Słońca i etykiety w wybranym przez ciebie kolorze. Gdy opcja jest wyłączona, ich kolor zależy od schematu kolorów.",
+          "line_color": "Kolor linii rzeźby terenu, toru Słońca i etykiet.",
+          "color_scheme": "Paleta obrazów. Automatyczny dopasowuje się do jasnego lub ciemnego trybu urządzenia, na którym są wyświetlane.",
+          "time_format": "Format zegara w etykietach wschodu zza grzbietu i zachodu za grzbiet.",
+          "visibility_margin": "Wysokość, o jaką górny brzeg tarczy Słońca lub Księżyca musi wystawać ponad rzeźbę terenu dla sensorów binarnych widoczności, aby uwzględnić drzewa i dachy, których brakuje w danych wysokościowych. Obrazy oraz wschód zza grzbietu i zachód za grzbiet pozostają czysto geometryczne."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Nie można narysować tego kadru: podaj azymuty w pełnych stopniach, a wysokość górnej krawędzi większą niż dolnej."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Księżyc widoczny"
+      },
+      "sun_visible": {
+        "name": "Słońce widoczne"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Rzeźba terenu"
+      },
+      "sky": {
+        "name": "Nakładka nieba"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Wysokość grzbietu w kierunku Księżyca"
+      },
+      "ridge_rise": {
+        "name": "Wschód zza grzbietu"
+      },
+      "ridge_set": {
+        "name": "Zachód za grzbiet"
+      },
+      "sun_ridge_elevation": {
+        "name": "Wysokość grzbietu w kierunku Słońca"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automatyczny",
+        "light": "Jasny",
+        "dark": "Ciemny"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24-godzinny",
+        "12h": "12-godzinny (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Pobieranie kafli danych wysokościowych nie powiodło się: {error}"
+    },
+    "tiles_downloading": {
+      "message": "Kafle danych wysokościowych wokół obserwatora są nadal pobierane"
+    },
+    "tiles_unavailable": {
+      "message": "Kafle danych wysokościowych wokół obserwatora są niedostępne: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "Nie udało się obliczyć rzeźby terenu dla {title}",
+      "description": "Integracja Ridgeline nie mogła obliczyć rzeźby terenu wokół obserwatora: {error}\n\nEncje {title} pozostaną niedostępne, dopóki rzeźba terenu nie zostanie obliczona.\n\n1. Przejdź do **Ustawienia** → **Urządzenia oraz usługi** → **Ridgeline**.\n2. Wczytaj ponownie wpis, aby jeszcze raz obliczyć rzeźbę terenu.\n\nJeśli błąd się powtarza, pobierz diagnostykę wpisu i zgłoś problem, dołączając ją."
+    },
+    "source_missing": {
+      "title": "Encje źródłowe {title} nie istnieją lub są wyłączone",
+      "description": "{title} odczytuje położenie Słońca i Księżyca z encji, które już nie istnieją lub są wyłączone: {entities}.\n\nDopóki brakuje źródeł, Słońca i Księżyca nie można narysować, a ich sensory mają stan nieznany.\n\n1. Przywróć lub włącz te encje albo przejdź do **Ustawienia** → **Urządzenia oraz usługi** → **Ridgeline**.\n2. Wybierz **Rekonfiguracja** i wskaż istniejące encje źródłowe.\n\nTen problem zniknie, gdy wszystkie encje źródłowe znów będą istnieć i będą włączone."
+    }
+  }
+}

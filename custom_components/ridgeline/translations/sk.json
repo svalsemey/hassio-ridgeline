@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pozorovateľ a zdroje",
+        "description": "Ridgeline vykresľuje reliéf viditeľný z tohto miesta spolu so Slnkom a Mesiacom, ktorých polohu udávajú zdrojové entity. Dlaždice výškových údajov v okruhu {radius_km} km (až {max_tiles} súborov, každý po rozbalení približne 26 MB) sa po tomto kroku jednorazovo stiahnu a uložia do priečinka vyrovnávacej pamäte Home Assistant.",
+        "data": {
+          "location": "Poloha pozorovateľa",
+          "observer_height": "Výška pozorovateľa",
+          "sun_azimuth_entity": "Azimut Slnka",
+          "sun_elevation_entity": "Výška Slnka",
+          "moon_azimuth_entity": "Azimut Mesiaca",
+          "moon_elevation_entity": "Výška Mesiaca",
+          "moon_tilt_entity": "Náklon Mesiaca"
+        },
+        "data_description": {
+          "location": "Bod, z ktorého sa panoráma pozoruje; predvolene poloha Home Assistant.",
+          "observer_height": "Výška očí nad zemou na tomto mieste, napríklad 5 m na balkóne na prvom poschodí.",
+          "sun_azimuth_entity": "Entita udávajúca azimut Slnka v stupňoch, meraný od severu v smere hodinových ručičiek, napríklad snímač slnečného azimutu integrácie Slnko, ktorý je predvolene zakázaný: najprv ho povoľte na stránke zariadenia Slnko.",
+          "sun_elevation_entity": "Entita udávajúca zdanlivú výšku Slnka nad obzorom v stupňoch, napríklad snímač solárnej výšky integrácie Slnko, ktorý je predvolene zakázaný: najprv ho povoľte na stránke zariadenia Slnko.",
+          "moon_azimuth_entity": "Voliteľná entita udávajúca azimut Mesiaca v stupňoch, meraný od severu v smere hodinových ručičiek. Vyžaduje výšku Mesiaca.",
+          "moon_elevation_entity": "Voliteľná entita udávajúca zdanlivú výšku Mesiaca nad obzorom v stupňoch. Vyžaduje azimut Mesiaca.",
+          "moon_tilt_entity": "Voliteľná entita udávajúca náklon obrázka fázy Mesiaca v stupňoch, napríklad snímač náklonu z integrácie Moon Astro. Bez nej sa orientácia osvetleného okraja kotúča vypočíta z polôh Slnka a Mesiaca. Vyžaduje azimut a výšku Mesiaca."
+        }
+      },
+      "reconfigure": {
+        "title": "Zmena pozorovateľa alebo zdrojov",
+        "description": "Pri zmene miesta sa stiahnu jeho dlaždice výškových údajov (až {max_tiles} súborov) a pri zmene miesta alebo výšky pozorovateľa sa reliéf vypočíta znova. Entity zostanú zachované.",
+        "data": {
+          "location": "Poloha pozorovateľa",
+          "observer_height": "Výška pozorovateľa",
+          "sun_azimuth_entity": "Azimut Slnka",
+          "sun_elevation_entity": "Výška Slnka",
+          "moon_azimuth_entity": "Azimut Mesiaca",
+          "moon_elevation_entity": "Výška Mesiaca",
+          "moon_tilt_entity": "Náklon Mesiaca"
+        },
+        "data_description": {
+          "location": "Bod, z ktorého sa panoráma pozoruje.",
+          "observer_height": "Výška očí nad zemou na tomto mieste, napríklad 5 m na balkóne na prvom poschodí.",
+          "sun_azimuth_entity": "Entita udávajúca azimut Slnka v stupňoch, meraný od severu v smere hodinových ručičiek, napríklad snímač slnečného azimutu integrácie Slnko, ktorý je predvolene zakázaný: najprv ho povoľte na stránke zariadenia Slnko.",
+          "sun_elevation_entity": "Entita udávajúca zdanlivú výšku Slnka nad obzorom v stupňoch, napríklad snímač solárnej výšky integrácie Slnko, ktorý je predvolene zakázaný: najprv ho povoľte na stránke zariadenia Slnko.",
+          "moon_azimuth_entity": "Voliteľná entita udávajúca azimut Mesiaca v stupňoch, meraný od severu v smere hodinových ručičiek. Vyžaduje výšku Mesiaca; vymazaním oboch polí Mesiac odstránite.",
+          "moon_elevation_entity": "Voliteľná entita udávajúca zdanlivú výšku Mesiaca nad obzorom v stupňoch. Vyžaduje azimut Mesiaca.",
+          "moon_tilt_entity": "Voliteľná entita udávajúca náklon obrázka fázy Mesiaca v stupňoch, napríklad snímač náklonu z integrácie Moon Astro. Bez nej sa orientácia osvetleného okraja kotúča vypočíta z polôh Slnka a Mesiaca. Vyžaduje azimut a výšku Mesiaca."
+        }
+      },
+      "download": {
+        "title": "Výškové údaje"
+      }
+    },
+    "progress": {
+      "download_tiles": "Sťahujú sa dlaždice výškových údajov SRTM v okolí pozorovateľa. Stiahnutie každej dlaždice trvá v závislosti od vášho pripojenia niekoľko sekúnd až minútu; dlaždice, ktoré už sú vo vyrovnávacej pamäti, sa použijú znova."
+    },
+    "error": {
+      "download_failed": "Dlaždice výškových údajov sa nepodarilo stiahnuť ({error}). Skontrolujte, či Home Assistant dosiahne na s3.amazonaws.com, a skúste to znova.",
+      "invalid_site": "Poloha alebo výška pozorovateľa je mimo povoleného rozsahu.",
+      "moon_incomplete": "Mesiac vyžaduje azimut aj výšku.",
+      "tilt_without_moon": "Náklon Mesiaca vyžaduje azimut a výšku Mesiaca.",
+      "too_many_tiles": "Toto miesto vyžaduje viac ako {max_tiles} dlaždíc výškových údajov: oblasti blízko pólov nie sú podporované."
+    },
+    "abort": {
+      "already_configured": "Pre toto miesto je panoráma už nakonfigurovaná.",
+      "reconfigure_successful": "Konfigurácia bola aktualizovaná."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti panorámy",
+        "description": "Výrez a štýl obrázkov. Pri zmene výrezu sa reliéf vypočíta znova.",
+        "data": {
+          "azimuth_min": "Azimut ľavého okraja",
+          "azimuth_max": "Azimut pravého okraja",
+          "elevation_min": "Výška dolného okraja",
+          "elevation_max": "Výška horného okraja",
+          "custom_line_color": "Vlastná farba čiar",
+          "line_color": "Farba čiar",
+          "color_scheme": "Farebná schéma",
+          "time_format": "Formát času",
+          "visibility_margin": "Rezerva viditeľnosti"
+        },
+        "data_description": {
+          "azimuth_min": "Azimut na ľavom okraji obrázkov v stupňoch, meraný od severu v smere hodinových ručičiek.",
+          "azimuth_max": "Azimut na pravom okraji. Hodnota menšia ako pri ľavom okraji dáva výrez smerujúci na sever; hodnota ľavého okraja dáva celý kruh.",
+          "elevation_min": "Výška na dolnom okraji v stupňoch. Niekoľko stupňov pod 0 ponechá v zábere svahy klesajúce do údolia.",
+          "elevation_max": "Výška na hornom okraji v stupňoch, vyššia ako pri dolnom okraji.",
+          "custom_line_color": "Vykreslí čiary reliéfu, dráhu Slnka a popisy vo farbe podľa vášho výberu. Keď je táto možnosť vypnutá, riadia sa farebnou schémou.",
+          "line_color": "Farba čiar reliéfu, dráhy Slnka a popisov.",
+          "color_scheme": "Paleta obrázkov. Možnosť Automatická sa riadi svetlým alebo tmavým režimom zariadenia, ktoré ich zobrazuje.",
+          "time_format": "Formát hodín v popisoch východu nad hrebeňom a západu za hrebeň.",
+          "visibility_margin": "Výška, o ktorú musí horný okraj Slnka alebo Mesiaca prevyšovať reliéf pre binárne snímače viditeľnosti, aby sa zohľadnili stromy a strechy, ktoré výškové údaje nezahŕňajú. Obrázky aj východ nad hrebeňom a západ za hrebeň zostávajú čisto geometrické."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Tento výrez nie je možné vykresliť: zadajte azimuty v celých stupňoch a výšku horného okraja vyššiu ako výšku dolného okraja."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Mesiac viditeľný"
+      },
+      "sun_visible": {
+        "name": "Slnko viditeľné"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panoráma"
+      },
+      "relief": {
+        "name": "Reliéf"
+      },
+      "sky": {
+        "name": "Vrstva oblohy"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Výška hrebeňa v smere Mesiaca"
+      },
+      "ridge_rise": {
+        "name": "Východ nad hrebeňom"
+      },
+      "ridge_set": {
+        "name": "Západ za hrebeň"
+      },
+      "sun_ridge_elevation": {
+        "name": "Výška hrebeňa v smere Slnka"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automatická",
+        "light": "Svetlá",
+        "dark": "Tmavá"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24-hodinový",
+        "12h": "12-hodinový (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Sťahovanie dlaždíc výškových údajov zlyhalo: {error}"
+    },
+    "tiles_downloading": {
+      "message": "Dlaždice výškových údajov v okolí pozorovateľa sa stále sťahujú"
+    },
+    "tiles_unavailable": {
+      "message": "Dlaždice výškových údajov v okolí pozorovateľa nie sú k dispozícii: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "Reliéf pre {title} sa nepodarilo vypočítať",
+      "description": "Integrácia Ridgeline nemohla vypočítať reliéf v okolí pozorovateľa: {error}\n\nEntity {title} zostanú nedostupné, kým nebude reliéf vypočítaný.\n\n1. Prejdite do **Nastavenia** → **Zariadenia a služby** → **Ridgeline**.\n2. Znova načítajte položku, aby sa reliéf prepočítal.\n\nAk chyba pretrváva, stiahnite diagnostické údaje položky a nahláste problém s týmito údajmi v prílohe."
+    },
+    "source_missing": {
+      "title": "Zdrojové entity {title} chýbajú alebo sú zakázané",
+      "description": "{title} číta polohy Slnka a Mesiaca z entít, ktoré už neexistujú alebo sú zakázané: {entities}.\n\nKým zdroje chýbajú, Slnko a Mesiac nie je možné vykresliť a ich snímače majú neznámy stav.\n\n1. Obnovte alebo povoľte tieto entity, prípadne prejdite do **Nastavenia** → **Zariadenia a služby** → **Ridgeline**.\n2. Zvoľte **Rekonfigurácia** a vyberte existujúce zdrojové entity.\n\nTento problém zmizne, keď budú všetky zdrojové entity opäť existovať a budú povolené."
+    }
+  }
+}

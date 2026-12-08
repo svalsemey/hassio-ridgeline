@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Observador y fuentes",
+        "description": "Ridgeline dibuja el relieve visto desde esta ubicación, con el sol y la luna que proporcionan las entidades de origen. Las teselas de altitud situadas a menos de {radius_km} km (hasta {max_tiles} archivos de unos 26 MB cada uno una vez descomprimidos) se descargan una sola vez tras este paso y se guardan en la carpeta de caché de Home Assistant.",
+        "data": {
+          "location": "Ubicación del observador",
+          "observer_height": "Altura del observador",
+          "sun_azimuth_entity": "Acimut del sol",
+          "sun_elevation_entity": "Elevación del sol",
+          "moon_azimuth_entity": "Acimut de la luna",
+          "moon_elevation_entity": "Elevación de la luna",
+          "moon_tilt_entity": "Inclinación de la luna"
+        },
+        "data_description": {
+          "location": "Punto desde el que se ve el panorama; de forma predeterminada, la ubicación de Home Assistant.",
+          "observer_height": "Altura de los ojos sobre el suelo en esta ubicación, por ejemplo 5 m en un balcón de un primer piso.",
+          "sun_azimuth_entity": "Entidad que indica el acimut del sol en grados, en sentido horario desde el norte, como el sensor de acimut solar de la integración Sol, deshabilitado de forma predeterminada: habilítalo primero en la página del dispositivo Sol.",
+          "sun_elevation_entity": "Entidad que indica la elevación aparente del sol en grados sobre el horizonte, como el sensor de elevación solar de la integración Sol, deshabilitado de forma predeterminada: habilítalo primero en la página del dispositivo Sol.",
+          "moon_azimuth_entity": "Entidad opcional que indica el acimut de la luna en grados, en sentido horario desde el norte. Requiere la elevación de la luna.",
+          "moon_elevation_entity": "Entidad opcional que indica la elevación aparente de la luna en grados sobre el horizonte. Requiere el acimut de la luna.",
+          "moon_tilt_entity": "Entidad opcional que indica la inclinación de la imagen de la fase lunar en grados, como el sensor de inclinación de Moon Astro. Sin ella, la orientación del limbo iluminado se calcula a partir de las posiciones del sol y de la luna. Requiere el acimut y la elevación de la luna."
+        }
+      },
+      "reconfigure": {
+        "title": "Cambiar el observador o las fuentes",
+        "description": "Al cambiar la ubicación se descargan sus teselas de altitud (hasta {max_tiles} archivos), y al cambiar la ubicación o la altura del observador se vuelve a calcular el relieve. Las entidades se conservan.",
+        "data": {
+          "location": "Ubicación del observador",
+          "observer_height": "Altura del observador",
+          "sun_azimuth_entity": "Acimut del sol",
+          "sun_elevation_entity": "Elevación del sol",
+          "moon_azimuth_entity": "Acimut de la luna",
+          "moon_elevation_entity": "Elevación de la luna",
+          "moon_tilt_entity": "Inclinación de la luna"
+        },
+        "data_description": {
+          "location": "Punto desde el que se ve el panorama.",
+          "observer_height": "Altura de los ojos sobre el suelo en esta ubicación, por ejemplo 5 m en un balcón de un primer piso.",
+          "sun_azimuth_entity": "Entidad que indica el acimut del sol en grados, en sentido horario desde el norte, como el sensor de acimut solar de la integración Sol, deshabilitado de forma predeterminada: habilítalo primero en la página del dispositivo Sol.",
+          "sun_elevation_entity": "Entidad que indica la elevación aparente del sol en grados sobre el horizonte, como el sensor de elevación solar de la integración Sol, deshabilitado de forma predeterminada: habilítalo primero en la página del dispositivo Sol.",
+          "moon_azimuth_entity": "Entidad opcional que indica el acimut de la luna en grados, en sentido horario desde el norte. Requiere la elevación de la luna; vacía ambos campos para quitar la luna.",
+          "moon_elevation_entity": "Entidad opcional que indica la elevación aparente de la luna en grados sobre el horizonte. Requiere el acimut de la luna.",
+          "moon_tilt_entity": "Entidad opcional que indica la inclinación de la imagen de la fase lunar en grados, como el sensor de inclinación de Moon Astro. Sin ella, la orientación del limbo iluminado se calcula a partir de las posiciones del sol y de la luna. Requiere el acimut y la elevación de la luna."
+        }
+      },
+      "download": {
+        "title": "Datos de altitud"
+      }
+    },
+    "progress": {
+      "download_tiles": "Descargando las teselas de altitud SRTM alrededor del observador. Cada tesela tarda entre unos segundos y un minuto según tu conexión; las teselas que ya están en la caché se reutilizan."
+    },
+    "error": {
+      "download_failed": "No se pudieron descargar las teselas de altitud ({error}). Comprueba que Home Assistant puede acceder a s3.amazonaws.com y vuelve a intentarlo.",
+      "invalid_site": "La ubicación o la altura del observador está fuera del rango permitido.",
+      "moon_incomplete": "La luna necesita tanto su acimut como su elevación.",
+      "tilt_without_moon": "La inclinación de la luna requiere el acimut y la elevación de la luna.",
+      "too_many_tiles": "Esta ubicación necesita más de {max_tiles} teselas de altitud: las regiones cercanas a los polos no son compatibles."
+    },
+    "abort": {
+      "already_configured": "Ya hay un panorama configurado en esta ubicación.",
+      "reconfigure_successful": "La configuración se ha actualizado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones del panorama",
+        "description": "Encuadre y estilo de las imágenes. Cambiar el encuadre vuelve a calcular el relieve.",
+        "data": {
+          "azimuth_min": "Acimut del borde izquierdo",
+          "azimuth_max": "Acimut del borde derecho",
+          "elevation_min": "Elevación del borde inferior",
+          "elevation_max": "Elevación del borde superior",
+          "custom_line_color": "Color personalizado de las líneas",
+          "line_color": "Color de las líneas",
+          "color_scheme": "Esquema de colores",
+          "time_format": "Formato de hora",
+          "visibility_margin": "Margen de visibilidad"
+        },
+        "data_description": {
+          "azimuth_min": "Acimut en el borde izquierdo de las imágenes, en grados en sentido horario desde el norte.",
+          "azimuth_max": "Acimut en el borde derecho. Un valor inferior al del borde izquierdo da un encuadre orientado al norte; el mismo valor que el del borde izquierdo da una vuelta completa.",
+          "elevation_min": "Elevación en el borde inferior, en grados. Unos grados por debajo de 0 mantienen a la vista las laderas que descienden hacia el valle.",
+          "elevation_max": "Elevación en el borde superior, en grados, por encima de la del borde inferior.",
+          "custom_line_color": "Dibuja las líneas del relieve, la trayectoria del sol y las etiquetas en el color que elijas. Si se desactiva, siguen el esquema de colores.",
+          "line_color": "Color de las líneas del relieve, de la trayectoria del sol y de las etiquetas.",
+          "color_scheme": "Paleta de las imágenes. Automático sigue el modo claro u oscuro del dispositivo que las muestra.",
+          "time_format": "Formato de hora de las etiquetas de salida y puesta sobre la cresta.",
+          "visibility_margin": "Altura en la que el limbo superior del sol o de la luna debe superar el relieve para los sensores binarios de visibilidad, a fin de tener en cuenta los árboles y los tejados, ausentes de los datos de altitud. Las imágenes y la salida y la puesta sobre la cresta siguen siendo geométricas."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Este encuadre no se puede dibujar: introduce los acimuts en grados enteros y una elevación del borde superior mayor que la del borde inferior."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Luna visible"
+      },
+      "sun_visible": {
+        "name": "Sol visible"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Relieve"
+      },
+      "sky": {
+        "name": "Capa del cielo"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Elevación de la cresta hacia la luna"
+      },
+      "ridge_rise": {
+        "name": "Salida sobre la cresta"
+      },
+      "ridge_set": {
+        "name": "Puesta sobre la cresta"
+      },
+      "sun_ridge_elevation": {
+        "name": "Elevación de la cresta hacia el sol"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automático",
+        "light": "Claro",
+        "dark": "Oscuro"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24 horas",
+        "12h": "12 horas (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Error al descargar las teselas de altitud: {error}"
+    },
+    "tiles_downloading": {
+      "message": "Las teselas de altitud alrededor del observador aún se están descargando"
+    },
+    "tiles_unavailable": {
+      "message": "Las teselas de altitud alrededor del observador no están disponibles: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "No se pudo calcular el relieve de {title}",
+      "description": "Ridgeline no pudo calcular el relieve alrededor del observador: {error}\n\nLas entidades de {title} seguirán sin estar disponibles hasta que exista un relieve.\n\n1. Ve a **Configuración** → **Dispositivos y servicios** → **Ridgeline**.\n2. Recarga la entrada para volver a calcular el relieve.\n\nSi el error persiste, descarga los diagnósticos de la entrada y abre una incidencia adjuntándolos."
+    },
+    "source_missing": {
+      "title": "Faltan entidades de origen de {title} o están deshabilitadas",
+      "description": "{title} lee las posiciones del sol y de la luna de entidades que ya no existen o están deshabilitadas: {entities}.\n\nMientras falten sus fuentes, el sol y la luna no se pueden dibujar y sus sensores permanecen en estado desconocido.\n\n1. Restaura o habilita estas entidades, o ve a **Configuración** → **Dispositivos y servicios** → **Ridgeline**.\n2. Elige **Reconfigurar** y selecciona entidades de origen existentes.\n\nEste problema desaparece en cuanto todas las entidades de origen existan y vuelvan a estar habilitadas."
+    }
+  }
+}

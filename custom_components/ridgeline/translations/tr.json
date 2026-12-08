@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Gözlemci ve kaynaklar",
+        "description": "Ridgeline, bu konumdan görülen rölyefi kaynak varlıkların verdiği Güneş ve Ay ile birlikte çizer. {radius_km} km yarıçap içindeki yükselti paftaları (açıldıktan sonra her biri yaklaşık 26 MB olan en fazla {max_tiles} dosya) bu adımdan sonra bir kez indirilir ve Home Assistant'ın önbellek klasöründe saklanır.",
+        "data": {
+          "location": "Gözlemci konumu",
+          "observer_height": "Gözlemci yüksekliği",
+          "sun_azimuth_entity": "Güneş azimutu",
+          "sun_elevation_entity": "Güneş yüksekliği",
+          "moon_azimuth_entity": "Ay azimutu",
+          "moon_elevation_entity": "Ay yüksekliği",
+          "moon_tilt_entity": "Ay eğimi"
+        },
+        "data_description": {
+          "location": "Panoramanın görüldüğü nokta; varsayılan olarak Home Assistant konumu.",
+          "observer_height": "Bu konumda gözlerin yerden yüksekliği; örneğin birinci kattaki bir balkonda 5 m.",
+          "sun_azimuth_entity": "Güneş'in azimutunu kuzeyden saat yönünde derece cinsinden veren varlık; örneğin Güneş entegrasyonunun azimut sensörü. Bu sensör varsayılan olarak devre dışıdır: önce Güneş cihaz sayfasında etkinleştirin.",
+          "sun_elevation_entity": "Güneş'in ufkun üzerindeki görünür yüksekliğini derece cinsinden veren varlık; örneğin Güneş entegrasyonunun yükseklik sensörü. Bu sensör varsayılan olarak devre dışıdır: önce Güneş cihaz sayfasında etkinleştirin.",
+          "moon_azimuth_entity": "Ay'ın azimutunu kuzeyden saat yönünde derece cinsinden veren isteğe bağlı varlık. Ay yüksekliğini de gerektirir.",
+          "moon_elevation_entity": "Ay'ın ufkun üzerindeki görünür yüksekliğini derece cinsinden veren isteğe bağlı varlık. Ay azimutunu da gerektirir.",
+          "moon_tilt_entity": "Ay evresi görüntüsünün eğimini derece cinsinden veren isteğe bağlı varlık; örneğin Moon Astro'nun eğim sensörü. Bu varlık olmadan aydınlık kenarın yönü, Güneş ile Ay'ın konumlarından hesaplanır. Ay azimutunu ve yüksekliğini gerektirir."
+        }
+      },
+      "reconfigure": {
+        "title": "Gözlemciyi veya kaynakları değiştir",
+        "description": "Yeni bir konum, yükselti paftalarının indirilmesini (en fazla {max_tiles} dosya), yeni bir konum veya gözlemci yüksekliği ise rölyefin yeniden hesaplanmasını gerektirir. Varlıklar korunur.",
+        "data": {
+          "location": "Gözlemci konumu",
+          "observer_height": "Gözlemci yüksekliği",
+          "sun_azimuth_entity": "Güneş azimutu",
+          "sun_elevation_entity": "Güneş yüksekliği",
+          "moon_azimuth_entity": "Ay azimutu",
+          "moon_elevation_entity": "Ay yüksekliği",
+          "moon_tilt_entity": "Ay eğimi"
+        },
+        "data_description": {
+          "location": "Panoramanın görüldüğü nokta.",
+          "observer_height": "Bu konumda gözlerin yerden yüksekliği; örneğin birinci kattaki bir balkonda 5 m.",
+          "sun_azimuth_entity": "Güneş'in azimutunu kuzeyden saat yönünde derece cinsinden veren varlık; örneğin Güneş entegrasyonunun azimut sensörü. Bu sensör varsayılan olarak devre dışıdır: önce Güneş cihaz sayfasında etkinleştirin.",
+          "sun_elevation_entity": "Güneş'in ufkun üzerindeki görünür yüksekliğini derece cinsinden veren varlık; örneğin Güneş entegrasyonunun yükseklik sensörü. Bu sensör varsayılan olarak devre dışıdır: önce Güneş cihaz sayfasında etkinleştirin.",
+          "moon_azimuth_entity": "Ay'ın azimutunu kuzeyden saat yönünde derece cinsinden veren isteğe bağlı varlık. Ay yüksekliğini de gerektirir; Ay'ı kaldırmak için her iki alanı da temizleyin.",
+          "moon_elevation_entity": "Ay'ın ufkun üzerindeki görünür yüksekliğini derece cinsinden veren isteğe bağlı varlık. Ay azimutunu da gerektirir.",
+          "moon_tilt_entity": "Ay evresi görüntüsünün eğimini derece cinsinden veren isteğe bağlı varlık; örneğin Moon Astro'nun eğim sensörü. Bu varlık olmadan aydınlık kenarın yönü, Güneş ile Ay'ın konumlarından hesaplanır. Ay azimutunu ve yüksekliğini gerektirir."
+        }
+      },
+      "download": {
+        "title": "Yükselti verileri"
+      }
+    },
+    "progress": {
+      "download_tiles": "Gözlemcinin çevresindeki SRTM yükselti paftaları indiriliyor. Her pafta, bağlantınıza bağlı olarak birkaç saniye ile bir dakika arasında sürer; önbellekte zaten bulunan paftalar yeniden kullanılır."
+    },
+    "error": {
+      "download_failed": "Yükselti paftaları indirilemedi ({error}). Home Assistant'ın s3.amazonaws.com adresine erişebildiğini kontrol edin ve tekrar deneyin.",
+      "invalid_site": "Gözlemci konumu veya yüksekliği izin verilen aralığın dışında.",
+      "moon_incomplete": "Ay için hem azimut hem de yükseklik gerekir.",
+      "tilt_without_moon": "Ay eğimi, Ay azimutunu ve yüksekliğini gerektirir.",
+      "too_many_tiles": "Bu konum için {max_tiles} adetten fazla yükselti paftası gerekiyor: kutuplara yakın bölgeler desteklenmiyor."
+    },
+    "abort": {
+      "already_configured": "Bu konumda zaten bir panorama yapılandırılmış.",
+      "reconfigure_successful": "Yapılandırma güncellendi."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Panorama seçenekleri",
+        "description": "Görüntülerin çerçevesi ve stili. Yeni bir çerçeve, rölyefin yeniden hesaplanmasını gerektirir.",
+        "data": {
+          "azimuth_min": "Sol kenar azimutu",
+          "azimuth_max": "Sağ kenar azimutu",
+          "elevation_min": "Alt kenar yüksekliği",
+          "elevation_max": "Üst kenar yüksekliği",
+          "custom_line_color": "Özel çizgi rengi",
+          "line_color": "Çizgi rengi",
+          "color_scheme": "Renk şeması",
+          "time_format": "Saat biçimi",
+          "visibility_margin": "Görünürlük payı"
+        },
+        "data_description": {
+          "azimuth_min": "Görüntülerin sol kenarındaki azimut; kuzeyden saat yönünde derece cinsinden.",
+          "azimuth_max": "Sağ kenardaki azimut. Sol kenarınkinden küçük bir değer kuzeye bakan bir çerçeve verir; sol kenarın değeri tam bir tur verir.",
+          "elevation_min": "Alt kenardaki yükseklik, derece cinsinden. 0'ın birkaç derece altı, vadiye doğru inen yamaçları görünür tutar.",
+          "elevation_max": "Üst kenardaki yükseklik, derece cinsinden; alt kenarınkinden büyük olmalıdır.",
+          "custom_line_color": "Rölyef çizgilerini, Güneş yolunu ve etiketleri seçtiğiniz bir renkte çizer. Kapalıyken bunlar renk şemasını izler.",
+          "line_color": "Rölyef çizgilerinin, Güneş yolunun ve etiketlerin rengi.",
+          "color_scheme": "Görüntülerin paleti. Otomatik seçeneği, görüntüleri gösteren cihazın açık veya koyu moduna uyar.",
+          "time_format": "Sırttan doğuş ve sırta batış etiketlerinde kullanılan saat biçimi.",
+          "visibility_margin": "Görünürlük ikili sensörleri için Güneş'in veya Ay'ın üst kenarının rölyefin üzerine ne kadar çıkması gerektiği. Yükselti verilerinde yer almayan ağaçları ve çatıları hesaba katmak içindir. Görüntüler ile sırttan doğuş ve sırta batış geometrik kalır."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Bu çerçeve çizilemiyor: azimutları tam derece olarak girin ve üst kenar yüksekliğini alt kenar yüksekliğinden büyük tutun."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Ay görünür"
+      },
+      "sun_visible": {
+        "name": "Güneş görünür"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Rölyef"
+      },
+      "sky": {
+        "name": "Gökyüzü katmanı"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Ay yönünde sırt yüksekliği"
+      },
+      "ridge_rise": {
+        "name": "Sırttan doğuş"
+      },
+      "ridge_set": {
+        "name": "Sırta batış"
+      },
+      "sun_ridge_elevation": {
+        "name": "Güneş yönünde sırt yüksekliği"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Otomatik",
+        "light": "Açık",
+        "dark": "Koyu"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24 saat",
+        "12h": "12 saat (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Yükselti paftaları indirilemedi: {error}"
+    },
+    "tiles_downloading": {
+      "message": "Gözlemcinin çevresindeki yükselti paftaları hâlâ indiriliyor"
+    },
+    "tiles_unavailable": {
+      "message": "Gözlemcinin çevresindeki yükselti paftaları kullanılamıyor: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "{title} için rölyef hesaplanamadı",
+      "description": "Ridgeline, gözlemcinin çevresindeki rölyefi hesaplayamadı: {error}\n\nBir rölyef oluşana kadar {title} varlıkları kullanılamaz durumda kalır.\n\n1. **Ayarlar** → **Cihazlar ve hizmetler** → **Ridgeline** bölümüne gidin.\n2. Rölyefi yeniden hesaplamak için girişi yeniden yükleyin.\n\nHata devam ederse girişin tanılama verilerini indirin ve bunları ekleyerek bir sorun kaydı açın."
+    },
+    "source_missing": {
+      "title": "{title} için kaynak varlıklar eksik veya devre dışı",
+      "description": "{title}, Güneş ve Ay konumlarını artık mevcut olmayan veya devre dışı bırakılmış varlıklardan okuyor: {entities}.\n\nKaynaklar eksik olduğu sürece Güneş ve Ay çizilemez ve sensörleri bilinmeyen durumda kalır.\n\n1. Bu varlıkları geri yükleyin veya etkinleştirin ya da **Ayarlar** → **Cihazlar ve hizmetler** → **Ridgeline** bölümüne gidin.\n2. **Yeniden Yapılandır** seçeneğini seçin ve mevcut kaynak varlıkları belirleyin.\n\nTüm kaynak varlıklar yeniden mevcut ve etkin olduğunda bu sorun ortadan kalkar."
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Opazovalec in viri",
+        "description": "Ridgeline izriše relief, viden s te lokacije, skupaj s Soncem in Luno, katerih položaj podajajo izvorne entitete. Ploščice višinskih podatkov v polmeru {radius_km} km (do {max_tiles} datotek, vsaka po razpakiranju približno 26 MB) se po tem koraku enkrat prenesejo in shranijo v mapo predpomnilnika Home Assistant.",
+        "data": {
+          "location": "Lokacija opazovalca",
+          "observer_height": "Višina opazovalca",
+          "sun_azimuth_entity": "Azimut Sonca",
+          "sun_elevation_entity": "Višina Sonca",
+          "moon_azimuth_entity": "Azimut Lune",
+          "moon_elevation_entity": "Višina Lune",
+          "moon_tilt_entity": "Nagib Lune"
+        },
+        "data_description": {
+          "location": "Točka, s katere je vidna panorama; privzeto lokacija Home Assistant.",
+          "observer_height": "Višina oči nad tlemi na tej lokaciji, na primer 5 m na balkonu v prvem nadstropju.",
+          "sun_azimuth_entity": "Entiteta, ki podaja azimut Sonca v stopinjah, merjen od severa v smeri urinega kazalca, na primer senzor solarnega azimuta integracije Sonce, ki je privzeto onemogočen: najprej ga omogočite na strani naprave Sonce.",
+          "sun_elevation_entity": "Entiteta, ki podaja navidezno višino Sonca nad obzorjem v stopinjah, na primer senzor solarne višine integracije Sonce, ki je privzeto onemogočen: najprej ga omogočite na strani naprave Sonce.",
+          "moon_azimuth_entity": "Neobvezna entiteta, ki podaja azimut Lune v stopinjah, merjen od severa v smeri urinega kazalca. Zahteva višino Lune.",
+          "moon_elevation_entity": "Neobvezna entiteta, ki podaja navidezno višino Lune nad obzorjem v stopinjah. Zahteva azimut Lune.",
+          "moon_tilt_entity": "Neobvezna entiteta, ki podaja nagib slike faze Lune v stopinjah, na primer senzor nagiba iz integracije Moon Astro. Brez nje se usmerjenost osvetljenega roba izračuna iz položajev Sonca in Lune. Zahteva azimut in višino Lune."
+        }
+      },
+      "reconfigure": {
+        "title": "Sprememba opazovalca ali virov",
+        "description": "Ob spremembi lokacije se prenesejo njene ploščice višinskih podatkov (do {max_tiles} datotek), ob spremembi lokacije ali višine opazovalca pa se relief izračuna znova. Entitete se ohranijo.",
+        "data": {
+          "location": "Lokacija opazovalca",
+          "observer_height": "Višina opazovalca",
+          "sun_azimuth_entity": "Azimut Sonca",
+          "sun_elevation_entity": "Višina Sonca",
+          "moon_azimuth_entity": "Azimut Lune",
+          "moon_elevation_entity": "Višina Lune",
+          "moon_tilt_entity": "Nagib Lune"
+        },
+        "data_description": {
+          "location": "Točka, s katere je vidna panorama.",
+          "observer_height": "Višina oči nad tlemi na tej lokaciji, na primer 5 m na balkonu v prvem nadstropju.",
+          "sun_azimuth_entity": "Entiteta, ki podaja azimut Sonca v stopinjah, merjen od severa v smeri urinega kazalca, na primer senzor solarnega azimuta integracije Sonce, ki je privzeto onemogočen: najprej ga omogočite na strani naprave Sonce.",
+          "sun_elevation_entity": "Entiteta, ki podaja navidezno višino Sonca nad obzorjem v stopinjah, na primer senzor solarne višine integracije Sonce, ki je privzeto onemogočen: najprej ga omogočite na strani naprave Sonce.",
+          "moon_azimuth_entity": "Neobvezna entiteta, ki podaja azimut Lune v stopinjah, merjen od severa v smeri urinega kazalca. Zahteva višino Lune; izpraznite obe polji, da odstranite Luno.",
+          "moon_elevation_entity": "Neobvezna entiteta, ki podaja navidezno višino Lune nad obzorjem v stopinjah. Zahteva azimut Lune.",
+          "moon_tilt_entity": "Neobvezna entiteta, ki podaja nagib slike faze Lune v stopinjah, na primer senzor nagiba iz integracije Moon Astro. Brez nje se usmerjenost osvetljenega roba izračuna iz položajev Sonca in Lune. Zahteva azimut in višino Lune."
+        }
+      },
+      "download": {
+        "title": "Višinski podatki"
+      }
+    },
+    "progress": {
+      "download_tiles": "Prenašanje ploščic višinskih podatkov SRTM okoli opazovalca. Prenos posamezne ploščice traja od nekaj sekund do minute, odvisno od vaše povezave; ploščice, ki so že v predpomnilniku, se znova uporabijo."
+    },
+    "error": {
+      "download_failed": "Ploščic višinskih podatkov ni bilo mogoče prenesti ({error}). Preverite, ali lahko Home Assistant doseže s3.amazonaws.com, in poskusite znova.",
+      "invalid_site": "Lokacija ali višina opazovalca je zunaj dovoljenega obsega.",
+      "moon_incomplete": "Luna potrebuje tako azimut kot višino.",
+      "tilt_without_moon": "Nagib Lune zahteva azimut in višino Lune.",
+      "too_many_tiles": "Ta lokacija zahteva več kot {max_tiles} ploščic višinskih podatkov: območja blizu polov niso podprta."
+    },
+    "abort": {
+      "already_configured": "Panorama na tej lokaciji je že konfigurirana.",
+      "reconfigure_successful": "Konfiguracija je bila posodobljena."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti panorame",
+        "description": "Izrez in slog slik. Ob spremembi izreza se relief izračuna znova.",
+        "data": {
+          "azimuth_min": "Azimut levega roba",
+          "azimuth_max": "Azimut desnega roba",
+          "elevation_min": "Višina spodnjega roba",
+          "elevation_max": "Višina zgornjega roba",
+          "custom_line_color": "Barva črt po meri",
+          "line_color": "Barva črt",
+          "color_scheme": "Barvna shema",
+          "time_format": "Časovni format",
+          "visibility_margin": "Rezerva vidnosti"
+        },
+        "data_description": {
+          "azimuth_min": "Azimut na levem robu slik v stopinjah, merjen od severa v smeri urinega kazalca.",
+          "azimuth_max": "Azimut na desnem robu. Vrednost, manjša od vrednosti levega roba, pomeni izrez, obrnjen proti severu; vrednost levega roba pomeni poln krog.",
+          "elevation_min": "Višina na spodnjem robu v stopinjah. Nekaj stopinj pod 0 ohrani v kadru pobočja, ki se spuščajo proti dolini.",
+          "elevation_max": "Višina na zgornjem robu v stopinjah, večja od višine spodnjega roba.",
+          "custom_line_color": "Črte reliefa, pot Sonca in oznake izriše v barvi po vaši izbiri. Ko je možnost izklopljena, sledijo barvni shemi.",
+          "line_color": "Barva črt reliefa, poti Sonca in oznak.",
+          "color_scheme": "Paleta slik. Možnost Samodejna sledi svetlemu ali temnemu načinu naprave, ki jih prikazuje.",
+          "time_format": "Oblika ure v oznakah vzhoda nad grebenom in zahoda za greben.",
+          "visibility_margin": "Višina, za katero mora zgornji rob Sonca ali Lune presegati relief pri binarnih senzorjih vidnosti, da se upoštevajo drevesa in strehe, ki jih višinski podatki ne vsebujejo. Slike ter vzhod nad grebenom in zahod za greben se še naprej računajo zgolj geometrijsko."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Tega izreza ni mogoče izrisati: azimute vnesite v celih stopinjah, višino zgornjega roba pa večjo od višine spodnjega roba."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Luna vidna"
+      },
+      "sun_visible": {
+        "name": "Sonce vidno"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Relief"
+      },
+      "sky": {
+        "name": "Plast neba"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Višina grebena v smeri Lune"
+      },
+      "ridge_rise": {
+        "name": "Vzhod nad grebenom"
+      },
+      "ridge_set": {
+        "name": "Zahod za greben"
+      },
+      "sun_ridge_elevation": {
+        "name": "Višina grebena v smeri Sonca"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Samodejna",
+        "light": "Svetla",
+        "dark": "Temna"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24-urni",
+        "12h": "12-urni (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Prenos ploščic višinskih podatkov ni uspel: {error}"
+    },
+    "tiles_downloading": {
+      "message": "Ploščice višinskih podatkov okoli opazovalca se še prenašajo"
+    },
+    "tiles_unavailable": {
+      "message": "Ploščice višinskih podatkov okoli opazovalca niso na voljo: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "Reliefa za {title} ni bilo mogoče izračunati",
+      "description": "Integracija Ridgeline ni mogla izračunati reliefa okoli opazovalca: {error}\n\nEntitete {title} ne bodo na voljo, dokler relief ne bo izračunan.\n\n1. Pojdite v **Nastavitve** → **Naprave in servisi** → **Ridgeline**.\n2. Znova naložite vnos, da se relief ponovno izračuna.\n\nČe se napaka ponavlja, prenesite diagnostiko vnosa in jo priložite novi prijavi težave."
+    },
+    "source_missing": {
+      "title": "Izvorne entitete {title} manjkajo ali so onemogočene",
+      "description": "{title} bere položaja Sonca in Lune iz entitet, ki ne obstajajo več ali so onemogočene: {entities}.\n\nDokler viri manjkajo, Sonca in Lune ni mogoče izrisati, njuni senzorji pa ostanejo v neznanem stanju.\n\n1. Obnovite ali omogočite te entitete ali pa pojdite v **Nastavitve** → **Naprave in servisi** → **Ridgeline**.\n2. Izberite **Rekonfiguriraj** in določite obstoječe izvorne entitete.\n\nTa težava izgine, ko vse izvorne entitete znova obstajajo in so omogočene."
+    }
+  }
+}

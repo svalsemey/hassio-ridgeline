@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Observatör och källor",
+        "description": "Ridgeline ritar reliefen sedd från den här platsen, med solen och månen från källentiteterna. Höjddatarutorna inom {radius_km} km (upp till {max_tiles} filer på cirka 26 MB vardera när de packats upp) laddas ner en gång efter det här steget och sparas i Home Assistants cachemapp.",
+        "data": {
+          "location": "Observatörens plats",
+          "observer_height": "Observatörens höjd",
+          "sun_azimuth_entity": "Solens azimut",
+          "sun_elevation_entity": "Solens höjd",
+          "moon_azimuth_entity": "Månens azimut",
+          "moon_elevation_entity": "Månens höjd",
+          "moon_tilt_entity": "Månens lutning"
+        },
+        "data_description": {
+          "location": "Punkten som panoramat ses från; som standard Home Assistants plats.",
+          "observer_height": "Ögonhöjd över marken på den här platsen, till exempel 5 m på en balkong en trappa upp.",
+          "sun_azimuth_entity": "Entitet som anger solens azimut i grader medurs från norr, till exempel sensorn ”Solens azimut” i integrationen Sol, som är inaktiverad som standard: aktivera den först på enhetssidan för Sol.",
+          "sun_elevation_entity": "Entitet som anger solens skenbara höjd i grader över horisonten, till exempel sensorn ”Solhöjd” i integrationen Sol, som är inaktiverad som standard: aktivera den först på enhetssidan för Sol.",
+          "moon_azimuth_entity": "Valfri entitet som anger månens azimut i grader medurs från norr. Kräver månens höjd.",
+          "moon_elevation_entity": "Valfri entitet som anger månens skenbara höjd i grader över horisonten. Kräver månens azimut.",
+          "moon_tilt_entity": "Valfri entitet som anger lutningen på bilden av månfasen i grader, till exempel sensorn ”Lutning” i Moon Astro. Utan den beräknas riktningen på den belysta randen utifrån solens och månens positioner. Kräver månens azimut och höjd."
+        }
+      },
+      "reconfigure": {
+        "title": "Ändra observatör eller källor",
+        "description": "Vid en ny plats laddas dess höjddatarutor ner (upp till {max_tiles} filer), och vid en ny plats eller observatörshöjd beräknas reliefen på nytt. Entiteterna behålls.",
+        "data": {
+          "location": "Observatörens plats",
+          "observer_height": "Observatörens höjd",
+          "sun_azimuth_entity": "Solens azimut",
+          "sun_elevation_entity": "Solens höjd",
+          "moon_azimuth_entity": "Månens azimut",
+          "moon_elevation_entity": "Månens höjd",
+          "moon_tilt_entity": "Månens lutning"
+        },
+        "data_description": {
+          "location": "Punkten som panoramat ses från.",
+          "observer_height": "Ögonhöjd över marken på den här platsen, till exempel 5 m på en balkong en trappa upp.",
+          "sun_azimuth_entity": "Entitet som anger solens azimut i grader medurs från norr, till exempel sensorn ”Solens azimut” i integrationen Sol, som är inaktiverad som standard: aktivera den först på enhetssidan för Sol.",
+          "sun_elevation_entity": "Entitet som anger solens skenbara höjd i grader över horisonten, till exempel sensorn ”Solhöjd” i integrationen Sol, som är inaktiverad som standard: aktivera den först på enhetssidan för Sol.",
+          "moon_azimuth_entity": "Valfri entitet som anger månens azimut i grader medurs från norr. Kräver månens höjd; töm båda fälten för att ta bort månen.",
+          "moon_elevation_entity": "Valfri entitet som anger månens skenbara höjd i grader över horisonten. Kräver månens azimut.",
+          "moon_tilt_entity": "Valfri entitet som anger lutningen på bilden av månfasen i grader, till exempel sensorn ”Lutning” i Moon Astro. Utan den beräknas riktningen på den belysta randen utifrån solens och månens positioner. Kräver månens azimut och höjd."
+        }
+      },
+      "download": {
+        "title": "Höjddata"
+      }
+    },
+    "progress": {
+      "download_tiles": "Laddar ner SRTM-höjddatarutorna runt observatören. Varje ruta tar från några sekunder till en minut beroende på din anslutning; rutor som redan finns i cachen återanvänds."
+    },
+    "error": {
+      "download_failed": "Höjddatarutorna kunde inte laddas ner ({error}). Kontrollera att Home Assistant kan nå s3.amazonaws.com och försök igen.",
+      "invalid_site": "Observatörens plats eller höjd ligger utanför det tillåtna intervallet.",
+      "moon_incomplete": "Månen behöver både sin azimut och sin höjd.",
+      "tilt_without_moon": "Månens lutning kräver månens azimut och höjd.",
+      "too_many_tiles": "Den här platsen kräver fler än {max_tiles} höjddatarutor: områden nära polerna stöds inte."
+    },
+    "abort": {
+      "already_configured": "Ett panorama är redan konfigurerat på den här platsen.",
+      "reconfigure_successful": "Konfigurationen har uppdaterats."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alternativ för panoramat",
+        "description": "Utsnitt och stil för bilderna. Vid ett nytt utsnitt beräknas reliefen på nytt.",
+        "data": {
+          "azimuth_min": "Azimut vid vänsterkanten",
+          "azimuth_max": "Azimut vid högerkanten",
+          "elevation_min": "Höjd vid underkanten",
+          "elevation_max": "Höjd vid överkanten",
+          "custom_line_color": "Anpassad linjefärg",
+          "line_color": "Linjefärg",
+          "color_scheme": "Färgschema",
+          "time_format": "Tidsformat",
+          "visibility_margin": "Synlighetsmarginal"
+        },
+        "data_description": {
+          "azimuth_min": "Azimut vid bildernas vänsterkant, i grader medurs från norr.",
+          "azimuth_max": "Azimut vid högerkanten. Ett värde under vänsterkantens ger ett utsnitt mot norr; vänsterkantens värde ger ett helt varv.",
+          "elevation_min": "Höjd vid underkanten, i grader. Några grader under 0 håller sluttningarna ner mot dalen i bild.",
+          "elevation_max": "Höjd vid överkanten, i grader, över underkantens höjd.",
+          "custom_line_color": "Ritar relieflinjerna, solbanan och etiketterna i valfri färg. När det är avstängt följer de färgschemat.",
+          "line_color": "Färg på relieflinjerna, solbanan och etiketterna.",
+          "color_scheme": "Bildernas färgpalett. Automatiskt följer ljust eller mörkt läge på enheten som visar dem.",
+          "time_format": "Klockformat för etiketterna för upp- och nedgång vid kammen.",
+          "visibility_margin": "Höjd med vilken solens eller månens övre rand måste överstiga reliefen för de binära synlighetssensorerna, för att ta hänsyn till träd och tak, som saknas i höjddata. Bilderna samt upp- och nedgång vid kammen förblir geometriska."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Det här utsnittet kan inte ritas: ange azimuterna i hela grader och se till att höjden vid överkanten är större än vid underkanten."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Månen synlig"
+      },
+      "sun_visible": {
+        "name": "Solen synlig"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Relief"
+      },
+      "sky": {
+        "name": "Himmelslager"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Kamhöjd mot månen"
+      },
+      "ridge_rise": {
+        "name": "Uppgång över kammen"
+      },
+      "ridge_set": {
+        "name": "Nedgång bakom kammen"
+      },
+      "sun_ridge_elevation": {
+        "name": "Kamhöjd mot solen"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automatiskt",
+        "light": "Ljust",
+        "dark": "Mörkt"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24-timmarsklocka",
+        "12h": "12-timmarsklocka (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Nedladdningen av höjddatarutorna misslyckades: {error}"
+    },
+    "tiles_downloading": {
+      "message": "Höjddatarutorna runt observatören laddas fortfarande ner"
+    },
+    "tiles_unavailable": {
+      "message": "Höjddatarutorna runt observatören är inte tillgängliga: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "Reliefen för {title} kunde inte beräknas",
+      "description": "Ridgeline kunde inte beräkna reliefen runt observatören: {error}\n\nEntiteterna för {title} förblir otillgängliga tills det finns en relief.\n\n1. Gå till **Inställningar** → **Enheter och tjänster** → **Ridgeline**.\n2. Ladda om posten för att beräkna reliefen på nytt.\n\nOm felet kvarstår laddar du ner diagnostikdata för posten och öppnar ett ärende med dem bifogade."
+    },
+    "source_missing": {
+      "title": "Källentiteter för {title} saknas eller är inaktiverade",
+      "description": "{title} läser solens och månens positioner från entiteter som inte längre finns eller är inaktiverade: {entities}.\n\nSolen och månen kan inte ritas, och deras sensorer förblir okända, så länge deras källor saknas.\n\n1. Återställ eller aktivera dessa entiteter, eller gå till **Inställningar** → **Enheter och tjänster** → **Ridgeline**.\n2. Välj **Konfigurera om** och ange befintliga källentiteter.\n\nDet här problemet försvinner så snart alla källentiteter finns och är aktiverade igen."
+    }
+  }
+}

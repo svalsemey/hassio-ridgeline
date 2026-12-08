@@ -363,7 +363,7 @@ The device, the entities and the stored relief of the entry are removed; the til
 
 ## Translations
 
-Includes English and French. Key UI strings cover:
+Includes 27 languages: Arabic, Chinese (Simplified), Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Italian, Japanese, Korean, Norwegian Bokmål, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Turkish and Ukrainian. Key UI strings cover:
 - Setup, download progress and reconfiguration
 - Options (frame, colors, time format)
 - Errors, repair issues and exceptions

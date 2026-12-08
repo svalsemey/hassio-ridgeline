@@ -2,7 +2,9 @@
 
 from http import HTTPStatus
 import json
+from operator import attrgetter
 from pathlib import Path
+import re
 from typing import Any, Final
 from unittest.mock import AsyncMock
 
@@ -88,6 +90,8 @@ PLACEHOLDERS: Final = {
 # Options form input storing OPTIONS: the line colour shows with its switch.
 OPTIONS_INPUT: Final = {**OPTIONS, CONF_CUSTOM_LINE_COLOR: True}
 INTEGRATION_DIR: Final = Path(__file__).parents[1] / "custom_components" / DOMAIN
+# Placeholder of a translated string, such as {radius_km}.
+PLACEHOLDER: Final = re.compile(r"\{\w+\}")
 
 
 def _without(data: dict[str, Any], *keys: str) -> dict[str, Any]:
@@ -500,26 +504,34 @@ async def test_options_flow_suggests_stored_options(
     _assert_form(result, "init", {**options, CONF_CUSTOM_LINE_COLOR: custom}, {})
 
 
-def test_translations_match_strings() -> None:
-    """Test that every translation holds exactly the keys of strings.json."""
+def _placeholders(node: dict[str, Any], prefix: str = "") -> dict[str, list[str]]:
+    """Return the sorted placeholders of every string of a translation tree.
 
-    def keys(node: dict[str, Any], prefix: str = "") -> set[str]:
-        """Return the dotted paths of the leaves of a translation tree."""
-        return set().union(
-            *(
-                keys(value, f"{prefix}{key}.")
-                if isinstance(value, dict)
-                else {f"{prefix}{key}"}
-                for key, value in node.items()
-            )
+    Strings are keyed by their dotted path.
+    """
+    return {
+        path: placeholders
+        for key, value in node.items()
+        for path, placeholders in (
+            _placeholders(value, f"{prefix}{key}.").items()
+            if isinstance(value, dict)
+            else ((f"{prefix}{key}", sorted(PLACEHOLDER.findall(value))),)
         )
+    }
 
+
+@pytest.mark.parametrize(
+    "path",
+    sorted((INTEGRATION_DIR / "translations").glob("*.json")),
+    ids=attrgetter("stem"),
+)
+def test_translation_matches_strings(path: Path) -> None:
+    """Test that a translation holds the strings and placeholders of strings.json.
+
+    The English translation is a copy of strings.json.
+    """
     strings = (INTEGRATION_DIR / "strings.json").read_text(encoding="utf-8")
-    assert (INTEGRATION_DIR / "translations" / "en.json").read_text(
-        encoding="utf-8"
-    ) == strings
-    assert keys(
-        json.loads(
-            (INTEGRATION_DIR / "translations" / "fr.json").read_text(encoding="utf-8")
-        )
-    ) == keys(json.loads(strings))
+    assert path.stem != "en" or path.read_text(encoding="utf-8") == strings
+    assert _placeholders(json.loads(path.read_text(encoding="utf-8"))) == (
+        _placeholders(json.loads(strings))
+    )

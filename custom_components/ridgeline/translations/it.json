@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Osservatore e sorgenti",
+        "description": "Ridgeline disegna il rilievo visto da questa posizione, con il sole e la luna forniti dalle entità sorgente. I tasselli altimetrici entro {radius_km} km (fino a {max_tiles} file di circa 26 MB ciascuno una volta decompressi) vengono scaricati una sola volta dopo questo passaggio e conservati nella cartella cache di Home Assistant.",
+        "data": {
+          "location": "Posizione dell’osservatore",
+          "observer_height": "Altezza dell’osservatore",
+          "sun_azimuth_entity": "Azimut del sole",
+          "sun_elevation_entity": "Elevazione del sole",
+          "moon_azimuth_entity": "Azimut della luna",
+          "moon_elevation_entity": "Elevazione della luna",
+          "moon_tilt_entity": "Inclinazione della luna"
+        },
+        "data_description": {
+          "location": "Punto da cui si osserva il panorama; per impostazione predefinita, la posizione di Home Assistant.",
+          "observer_height": "Altezza degli occhi dal suolo in questa posizione, ad esempio 5 m su un balcone al primo piano.",
+          "sun_azimuth_entity": "Entità che fornisce l’azimut del sole in gradi, in senso orario a partire da nord, come il sensore di azimut solare dell’integrazione Sole, disabilitato per impostazione predefinita: abilitalo prima nella pagina del dispositivo Sole.",
+          "sun_elevation_entity": "Entità che fornisce l’elevazione apparente del sole in gradi sopra l’orizzonte, come il sensore di elevazione solare dell’integrazione Sole, disabilitato per impostazione predefinita: abilitalo prima nella pagina del dispositivo Sole.",
+          "moon_azimuth_entity": "Entità facoltativa che fornisce l’azimut della luna in gradi, in senso orario a partire da nord. Richiede l’elevazione della luna.",
+          "moon_elevation_entity": "Entità facoltativa che fornisce l’elevazione apparente della luna in gradi sopra l’orizzonte. Richiede l’azimut della luna.",
+          "moon_tilt_entity": "Entità facoltativa che fornisce l’inclinazione dell’immagine della fase lunare in gradi, come il sensore di inclinazione di Moon Astro. Senza di essa, l’orientamento del lembo illuminato viene calcolato dalle posizioni del sole e della luna. Richiede l’azimut e l’elevazione della luna."
+        }
+      },
+      "reconfigure": {
+        "title": "Modifica l’osservatore o le sorgenti",
+        "description": "Cambiando la posizione vengono scaricati i relativi tasselli altimetrici (fino a {max_tiles} file), e cambiando la posizione o l’altezza dell’osservatore il rilievo viene ricalcolato. Le entità vengono mantenute.",
+        "data": {
+          "location": "Posizione dell’osservatore",
+          "observer_height": "Altezza dell’osservatore",
+          "sun_azimuth_entity": "Azimut del sole",
+          "sun_elevation_entity": "Elevazione del sole",
+          "moon_azimuth_entity": "Azimut della luna",
+          "moon_elevation_entity": "Elevazione della luna",
+          "moon_tilt_entity": "Inclinazione della luna"
+        },
+        "data_description": {
+          "location": "Punto da cui si osserva il panorama.",
+          "observer_height": "Altezza degli occhi dal suolo in questa posizione, ad esempio 5 m su un balcone al primo piano.",
+          "sun_azimuth_entity": "Entità che fornisce l’azimut del sole in gradi, in senso orario a partire da nord, come il sensore di azimut solare dell’integrazione Sole, disabilitato per impostazione predefinita: abilitalo prima nella pagina del dispositivo Sole.",
+          "sun_elevation_entity": "Entità che fornisce l’elevazione apparente del sole in gradi sopra l’orizzonte, come il sensore di elevazione solare dell’integrazione Sole, disabilitato per impostazione predefinita: abilitalo prima nella pagina del dispositivo Sole.",
+          "moon_azimuth_entity": "Entità facoltativa che fornisce l’azimut della luna in gradi, in senso orario a partire da nord. Richiede l’elevazione della luna; svuota entrambi i campi per rimuovere la luna.",
+          "moon_elevation_entity": "Entità facoltativa che fornisce l’elevazione apparente della luna in gradi sopra l’orizzonte. Richiede l’azimut della luna.",
+          "moon_tilt_entity": "Entità facoltativa che fornisce l’inclinazione dell’immagine della fase lunare in gradi, come il sensore di inclinazione di Moon Astro. Senza di essa, l’orientamento del lembo illuminato viene calcolato dalle posizioni del sole e della luna. Richiede l’azimut e l’elevazione della luna."
+        }
+      },
+      "download": {
+        "title": "Dati altimetrici"
+      }
+    },
+    "progress": {
+      "download_tiles": "Download dei tasselli altimetrici SRTM intorno all’osservatore. Ogni tassello richiede da pochi secondi a un minuto a seconda della connessione; i tasselli già presenti nella cache vengono riutilizzati."
+    },
+    "error": {
+      "download_failed": "Impossibile scaricare i tasselli altimetrici ({error}). Verifica che Home Assistant possa raggiungere s3.amazonaws.com, quindi riprova.",
+      "invalid_site": "La posizione o l’altezza dell’osservatore è fuori dall’intervallo consentito.",
+      "moon_incomplete": "La luna richiede sia l’azimut sia l’elevazione.",
+      "tilt_without_moon": "L’inclinazione della luna richiede l’azimut e l’elevazione della luna.",
+      "too_many_tiles": "Questa posizione richiede più di {max_tiles} tasselli altimetrici: le regioni vicine ai poli non sono supportate."
+    },
+    "abort": {
+      "already_configured": "Un panorama è già configurato in questa posizione.",
+      "reconfigure_successful": "La configurazione è stata aggiornata."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni del panorama",
+        "description": "Inquadratura e stile delle immagini. Cambiando l’inquadratura il rilievo viene ricalcolato.",
+        "data": {
+          "azimuth_min": "Azimut del bordo sinistro",
+          "azimuth_max": "Azimut del bordo destro",
+          "elevation_min": "Elevazione del bordo inferiore",
+          "elevation_max": "Elevazione del bordo superiore",
+          "custom_line_color": "Colore personalizzato delle linee",
+          "line_color": "Colore delle linee",
+          "color_scheme": "Schema di colori",
+          "time_format": "Formato orario",
+          "visibility_margin": "Margine di visibilità"
+        },
+        "data_description": {
+          "azimuth_min": "Azimut al bordo sinistro delle immagini, in gradi in senso orario a partire da nord.",
+          "azimuth_max": "Azimut al bordo destro. Un valore inferiore a quello del bordo sinistro dà un’inquadratura rivolta a nord; lo stesso valore del bordo sinistro dà un giro completo.",
+          "elevation_min": "Elevazione al bordo inferiore, in gradi. Qualche grado sotto 0 mantiene visibili i pendii che scendono verso la valle.",
+          "elevation_max": "Elevazione al bordo superiore, in gradi, maggiore di quella del bordo inferiore.",
+          "custom_line_color": "Disegna le linee del rilievo, il percorso del sole e le etichette nel colore che preferisci. Se disattivato, seguono lo schema di colori.",
+          "line_color": "Colore delle linee del rilievo, del percorso del sole e delle etichette.",
+          "color_scheme": "Tavolozza delle immagini. Automatico segue la modalità chiara o scura del dispositivo che le mostra.",
+          "time_format": "Formato orario delle etichette del sorgere e del tramonto sulla cresta.",
+          "visibility_margin": "Altezza di cui il lembo superiore del sole o della luna deve superare il rilievo per i sensori binari di visibilità, così da tenere conto di alberi e tetti, assenti dai dati altimetrici. Le immagini e il sorgere e il tramonto sulla cresta restano geometrici."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Impossibile disegnare questa inquadratura: inserisci gli azimut in gradi interi e un’elevazione del bordo superiore maggiore di quella del bordo inferiore."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Luna visibile"
+      },
+      "sun_visible": {
+        "name": "Sole visibile"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Rilievo"
+      },
+      "sky": {
+        "name": "Livello del cielo"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Elevazione della cresta verso la luna"
+      },
+      "ridge_rise": {
+        "name": "Sorgere sulla cresta"
+      },
+      "ridge_set": {
+        "name": "Tramonto sulla cresta"
+      },
+      "sun_ridge_elevation": {
+        "name": "Elevazione della cresta verso il sole"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automatico",
+        "light": "Chiaro",
+        "dark": "Scuro"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24 ore",
+        "12h": "12 ore (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Download dei tasselli altimetrici non riuscito: {error}"
+    },
+    "tiles_downloading": {
+      "message": "I tasselli altimetrici intorno all’osservatore sono ancora in fase di download"
+    },
+    "tiles_unavailable": {
+      "message": "I tasselli altimetrici intorno all’osservatore non sono disponibili: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "Impossibile calcolare il rilievo di {title}",
+      "description": "Ridgeline non è riuscito a calcolare il rilievo intorno all’osservatore: {error}\n\nLe entità di {title} restano non disponibili finché non esiste un rilievo.\n\n1. Vai su **Impostazioni** → **Dispositivi e servizi** → **Ridgeline**.\n2. Ricarica la voce per calcolare di nuovo il rilievo.\n\nSe l’errore persiste, scarica la diagnostica della voce e apri una segnalazione allegandola."
+    },
+    "source_missing": {
+      "title": "Entità sorgente di {title} mancanti o disabilitate",
+      "description": "{title} legge le posizioni del sole e della luna da entità che non esistono più o sono disabilitate: {entities}.\n\nFinché le sorgenti mancano, il sole e la luna non possono essere disegnati e i relativi sensori restano in stato sconosciuto.\n\n1. Ripristina o abilita queste entità, oppure vai su **Impostazioni** → **Dispositivi e servizi** → **Ridgeline**.\n2. Scegli **Riconfigura** e seleziona entità sorgente esistenti.\n\nQuesto problema scompare quando tutte le entità sorgente esistono e sono di nuovo abilitate."
+    }
+  }
+}

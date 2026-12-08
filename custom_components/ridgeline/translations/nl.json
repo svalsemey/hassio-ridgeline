@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Waarnemer en bronnen",
+        "description": "Ridgeline tekent het reliëf zoals het vanaf deze locatie te zien is, met de zon en de maan volgens de bronentiteiten. De hoogtetegels binnen {radius_km} km (tot {max_tiles} bestanden van elk ongeveer 26 MB na het uitpakken) worden na deze stap eenmalig gedownload en bewaard in de cachemap van Home Assistant.",
+        "data": {
+          "location": "Locatie van de waarnemer",
+          "observer_height": "Hoogte van de waarnemer",
+          "sun_azimuth_entity": "Azimut van de zon",
+          "sun_elevation_entity": "Hoogte van de zon",
+          "moon_azimuth_entity": "Azimut van de maan",
+          "moon_elevation_entity": "Hoogte van de maan",
+          "moon_tilt_entity": "Kanteling van de maan"
+        },
+        "data_description": {
+          "location": "Punt van waaruit het panorama wordt gezien; standaard de locatie van Home Assistant.",
+          "observer_height": "Ooghoogte boven de grond op deze locatie, bijvoorbeeld 5 m op een balkon op de eerste verdieping.",
+          "sun_azimuth_entity": "Entiteit die het azimut van de zon in graden geeft, met de klok mee vanaf het noorden, zoals de sensor 'Azimut zon' van de integratie Zon, die standaard is uitgeschakeld: schakel hem eerst in op de apparaatpagina van Zon.",
+          "sun_elevation_entity": "Entiteit die de schijnbare hoogte van de zon in graden boven de horizon geeft, zoals de sensor 'Elevatie zon' van de integratie Zon, die standaard is uitgeschakeld: schakel hem eerst in op de apparaatpagina van Zon.",
+          "moon_azimuth_entity": "Optionele entiteit die het azimut van de maan in graden geeft, met de klok mee vanaf het noorden. Vereist de hoogte van de maan.",
+          "moon_elevation_entity": "Optionele entiteit die de schijnbare hoogte van de maan in graden boven de horizon geeft. Vereist het azimut van de maan.",
+          "moon_tilt_entity": "Optionele entiteit die de kanteling van de afbeelding van de maanfase in graden geeft, zoals de sensor 'Kanteling' van Moon Astro. Zonder deze entiteit wordt de oriëntatie van de verlichte rand berekend uit de posities van de zon en de maan. Vereist het azimut en de hoogte van de maan."
+        }
+      },
+      "reconfigure": {
+        "title": "Waarnemer of bronnen wijzigen",
+        "description": "Bij een nieuwe locatie worden de bijbehorende hoogtetegels gedownload (tot {max_tiles} bestanden), en bij een nieuwe locatie of waarnemershoogte wordt het reliëf opnieuw berekend. De entiteiten blijven behouden.",
+        "data": {
+          "location": "Locatie van de waarnemer",
+          "observer_height": "Hoogte van de waarnemer",
+          "sun_azimuth_entity": "Azimut van de zon",
+          "sun_elevation_entity": "Hoogte van de zon",
+          "moon_azimuth_entity": "Azimut van de maan",
+          "moon_elevation_entity": "Hoogte van de maan",
+          "moon_tilt_entity": "Kanteling van de maan"
+        },
+        "data_description": {
+          "location": "Punt van waaruit het panorama wordt gezien.",
+          "observer_height": "Ooghoogte boven de grond op deze locatie, bijvoorbeeld 5 m op een balkon op de eerste verdieping.",
+          "sun_azimuth_entity": "Entiteit die het azimut van de zon in graden geeft, met de klok mee vanaf het noorden, zoals de sensor 'Azimut zon' van de integratie Zon, die standaard is uitgeschakeld: schakel hem eerst in op de apparaatpagina van Zon.",
+          "sun_elevation_entity": "Entiteit die de schijnbare hoogte van de zon in graden boven de horizon geeft, zoals de sensor 'Elevatie zon' van de integratie Zon, die standaard is uitgeschakeld: schakel hem eerst in op de apparaatpagina van Zon.",
+          "moon_azimuth_entity": "Optionele entiteit die het azimut van de maan in graden geeft, met de klok mee vanaf het noorden. Vereist de hoogte van de maan; maak beide velden leeg om de maan te verwijderen.",
+          "moon_elevation_entity": "Optionele entiteit die de schijnbare hoogte van de maan in graden boven de horizon geeft. Vereist het azimut van de maan.",
+          "moon_tilt_entity": "Optionele entiteit die de kanteling van de afbeelding van de maanfase in graden geeft, zoals de sensor 'Kanteling' van Moon Astro. Zonder deze entiteit wordt de oriëntatie van de verlichte rand berekend uit de posities van de zon en de maan. Vereist het azimut en de hoogte van de maan."
+        }
+      },
+      "download": {
+        "title": "Hoogtegegevens"
+      }
+    },
+    "progress": {
+      "download_tiles": "De SRTM-hoogtetegels rond de waarnemer worden gedownload. Elke tegel neemt enkele seconden tot een minuut in beslag, afhankelijk van je verbinding; tegels die al in de cache staan, worden hergebruikt."
+    },
+    "error": {
+      "download_failed": "De hoogtetegels konden niet worden gedownload ({error}). Controleer of Home Assistant s3.amazonaws.com kan bereiken en probeer het opnieuw.",
+      "invalid_site": "De locatie of hoogte van de waarnemer valt buiten het toegestane bereik.",
+      "moon_incomplete": "Voor de maan zijn zowel het azimut als de hoogte nodig.",
+      "tilt_without_moon": "De kanteling van de maan vereist het azimut en de hoogte van de maan.",
+      "too_many_tiles": "Deze locatie heeft meer dan {max_tiles} hoogtetegels nodig: gebieden dicht bij de polen worden niet ondersteund."
+    },
+    "abort": {
+      "already_configured": "Er is al een panorama geconfigureerd op deze locatie.",
+      "reconfigure_successful": "De configuratie is bijgewerkt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Panorama-opties",
+        "description": "Uitsnede en stijl van de afbeeldingen. Bij een nieuwe uitsnede wordt het reliëf opnieuw berekend.",
+        "data": {
+          "azimuth_min": "Azimut van de linkerrand",
+          "azimuth_max": "Azimut van de rechterrand",
+          "elevation_min": "Hoogte van de onderrand",
+          "elevation_max": "Hoogte van de bovenrand",
+          "custom_line_color": "Aangepaste lijnkleur",
+          "line_color": "Lijnkleur",
+          "color_scheme": "Kleurenschema",
+          "time_format": "Tijdnotatie",
+          "visibility_margin": "Zichtbaarheidsmarge"
+        },
+        "data_description": {
+          "azimuth_min": "Azimut aan de linkerrand van de afbeeldingen, in graden met de klok mee vanaf het noorden.",
+          "azimuth_max": "Azimut aan de rechterrand. Een waarde kleiner dan die van de linkerrand geeft een op het noorden gerichte uitsnede; de waarde van de linkerrand geeft een volledige cirkel.",
+          "elevation_min": "Hoogte aan de onderrand, in graden. Een paar graden onder 0 houden de hellingen die naar het dal aflopen in beeld.",
+          "elevation_max": "Hoogte aan de bovenrand, in graden, boven die van de onderrand.",
+          "custom_line_color": "Tekent de reliëflijnen, de zonnebaan en de labels in een kleur naar keuze. Als dit uit staat, volgen ze het kleurenschema.",
+          "line_color": "Kleur van de reliëflijnen, de zonnebaan en de labels.",
+          "color_scheme": "Kleurenpalet van de afbeeldingen. Automatisch volgt de lichte of donkere modus van het apparaat dat ze weergeeft.",
+          "time_format": "Klokweergave van de labels voor opkomst en ondergang bij de kam.",
+          "visibility_margin": "Hoogte waarmee de bovenrand van de zon of de maan boven het reliëf moet uitkomen voor de binaire zichtbaarheidssensoren, om rekening te houden met bomen en daken, die in de hoogtegegevens ontbreken. De afbeeldingen en de opkomst en ondergang bij de kam blijven geometrisch."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Deze uitsnede kan niet worden getekend: voer de azimuts in hele graden in en kies voor de bovenrand een grotere hoogte dan voor de onderrand."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Maan zichtbaar"
+      },
+      "sun_visible": {
+        "name": "Zon zichtbaar"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Reliëf"
+      },
+      "sky": {
+        "name": "Hemellaag"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Kamhoogte richting maan"
+      },
+      "ridge_rise": {
+        "name": "Opkomst boven de kam"
+      },
+      "ridge_set": {
+        "name": "Ondergang achter de kam"
+      },
+      "sun_ridge_elevation": {
+        "name": "Kamhoogte richting zon"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automatisch",
+        "light": "Licht",
+        "dark": "Donker"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24-uurs",
+        "12h": "12-uurs (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Het downloaden van de hoogtetegels is mislukt: {error}"
+    },
+    "tiles_downloading": {
+      "message": "De hoogtetegels rond de waarnemer worden nog gedownload"
+    },
+    "tiles_unavailable": {
+      "message": "De hoogtetegels rond de waarnemer zijn niet beschikbaar: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "Het reliëf van {title} kon niet worden berekend",
+      "description": "Ridgeline kon het reliëf rond de waarnemer niet berekenen: {error}\n\nDe entiteiten van {title} blijven niet beschikbaar zolang er geen reliëf is.\n\n1. Ga naar **Instellingen** → **Apparaten en diensten** → **Ridgeline**.\n2. Herlaad het item om het reliëf opnieuw te berekenen.\n\nAls de fout blijft optreden, download dan de diagnostiek van het item en open een issue met deze gegevens."
+    },
+    "source_missing": {
+      "title": "Bronentiteiten van {title} ontbreken of zijn uitgeschakeld",
+      "description": "{title} leest de posities van de zon en de maan uit entiteiten die niet meer bestaan of zijn uitgeschakeld: {entities}.\n\nDe zon en de maan kunnen niet worden getekend en hun sensoren blijven onbekend zolang hun bronnen ontbreken.\n\n1. Herstel deze entiteiten of schakel ze in, of ga naar **Instellingen** → **Apparaten en diensten** → **Ridgeline**.\n2. Kies **Opnieuw configureren** en selecteer bestaande bronentiteiten.\n\nDit probleem verdwijnt zodra alle bronentiteiten weer bestaan en ingeschakeld zijn."
+    }
+  }
+}

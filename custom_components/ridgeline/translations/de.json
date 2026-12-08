@@ -1,0 +1,172 @@
+{
+  "title": "Ridgeline",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Beobachter und Quellen",
+        "description": "Ridgeline zeichnet das von diesem Standort aus sichtbare Relief, mit Sonne und Mond aus den Quell-Entitäten. Die Höhenkacheln im Umkreis von {radius_km} km (bis zu {max_tiles} Dateien, entpackt je etwa 26 MB) werden nach diesem Schritt einmalig heruntergeladen und im Cache-Ordner von Home Assistant gespeichert.",
+        "data": {
+          "location": "Beobachterstandort",
+          "observer_height": "Beobachterhöhe",
+          "sun_azimuth_entity": "Sonnenazimut",
+          "sun_elevation_entity": "Sonnenhöhe",
+          "moon_azimuth_entity": "Mondazimut",
+          "moon_elevation_entity": "Mondhöhe",
+          "moon_tilt_entity": "Mondneigung"
+        },
+        "data_description": {
+          "location": "Punkt, von dem aus das Panorama gesehen wird; standardmäßig der Standort von Home Assistant.",
+          "observer_height": "Augenhöhe über dem Boden an diesem Standort, zum Beispiel 5 m auf einem Balkon im ersten Stock.",
+          "sun_azimuth_entity": "Entität, die den Sonnenazimut in Grad im Uhrzeigersinn ab Norden liefert, etwa der Sensor „Solarer Azimut“ der Integration Sonne, der standardmäßig deaktiviert ist: Aktiviere ihn zuerst auf der Seite des Geräts Sonne.",
+          "sun_elevation_entity": "Entität, die die scheinbare Sonnenhöhe in Grad über dem Horizont liefert, etwa der Sensor „Solare Elevation“ der Integration Sonne, der standardmäßig deaktiviert ist: Aktiviere ihn zuerst auf der Seite des Geräts Sonne.",
+          "moon_azimuth_entity": "Optionale Entität, die den Mondazimut in Grad im Uhrzeigersinn ab Norden liefert. Erfordert die Mondhöhe.",
+          "moon_elevation_entity": "Optionale Entität, die die scheinbare Mondhöhe in Grad über dem Horizont liefert. Erfordert den Mondazimut.",
+          "moon_tilt_entity": "Optionale Entität, die die Neigung des Mondphasenbilds in Grad liefert, etwa der Sensor „Neigung“ von Moon Astro. Ohne sie wird die Ausrichtung des beleuchteten Rands aus den Positionen von Sonne und Mond berechnet. Erfordert Mondazimut und Mondhöhe."
+        }
+      },
+      "reconfigure": {
+        "title": "Beobachter oder Quellen ändern",
+        "description": "Bei einem neuen Standort werden dessen Höhenkacheln heruntergeladen (bis zu {max_tiles} Dateien), bei einem neuen Standort oder einer neuen Beobachterhöhe wird das Relief neu berechnet. Die Entitäten bleiben erhalten.",
+        "data": {
+          "location": "Beobachterstandort",
+          "observer_height": "Beobachterhöhe",
+          "sun_azimuth_entity": "Sonnenazimut",
+          "sun_elevation_entity": "Sonnenhöhe",
+          "moon_azimuth_entity": "Mondazimut",
+          "moon_elevation_entity": "Mondhöhe",
+          "moon_tilt_entity": "Mondneigung"
+        },
+        "data_description": {
+          "location": "Punkt, von dem aus das Panorama gesehen wird.",
+          "observer_height": "Augenhöhe über dem Boden an diesem Standort, zum Beispiel 5 m auf einem Balkon im ersten Stock.",
+          "sun_azimuth_entity": "Entität, die den Sonnenazimut in Grad im Uhrzeigersinn ab Norden liefert, etwa der Sensor „Solarer Azimut“ der Integration Sonne, der standardmäßig deaktiviert ist: Aktiviere ihn zuerst auf der Seite des Geräts Sonne.",
+          "sun_elevation_entity": "Entität, die die scheinbare Sonnenhöhe in Grad über dem Horizont liefert, etwa der Sensor „Solare Elevation“ der Integration Sonne, der standardmäßig deaktiviert ist: Aktiviere ihn zuerst auf der Seite des Geräts Sonne.",
+          "moon_azimuth_entity": "Optionale Entität, die den Mondazimut in Grad im Uhrzeigersinn ab Norden liefert. Erfordert die Mondhöhe; leere beide Felder, um den Mond zu entfernen.",
+          "moon_elevation_entity": "Optionale Entität, die die scheinbare Mondhöhe in Grad über dem Horizont liefert. Erfordert den Mondazimut.",
+          "moon_tilt_entity": "Optionale Entität, die die Neigung des Mondphasenbilds in Grad liefert, etwa der Sensor „Neigung“ von Moon Astro. Ohne sie wird die Ausrichtung des beleuchteten Rands aus den Positionen von Sonne und Mond berechnet. Erfordert Mondazimut und Mondhöhe."
+        }
+      },
+      "download": {
+        "title": "Höhendaten"
+      }
+    },
+    "progress": {
+      "download_tiles": "Die SRTM-Höhenkacheln rund um den Beobachter werden heruntergeladen. Jede Kachel benötigt je nach Verbindung einige Sekunden bis zu einer Minute; bereits im Cache vorhandene Kacheln werden wiederverwendet."
+    },
+    "error": {
+      "download_failed": "Die Höhenkacheln konnten nicht heruntergeladen werden ({error}). Prüfe, ob Home Assistant s3.amazonaws.com erreichen kann, und versuche es erneut.",
+      "invalid_site": "Standort oder Höhe des Beobachters liegen außerhalb des zulässigen Bereichs.",
+      "moon_incomplete": "Für den Mond werden sowohl der Azimut als auch die Höhe benötigt.",
+      "tilt_without_moon": "Die Mondneigung erfordert Mondazimut und Mondhöhe.",
+      "too_many_tiles": "Dieser Standort benötigt mehr als {max_tiles} Höhenkacheln: Regionen nahe den Polen werden nicht unterstützt."
+    },
+    "abort": {
+      "already_configured": "An diesem Standort ist bereits ein Panorama konfiguriert.",
+      "reconfigure_successful": "Die Konfiguration wurde aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Panorama-Optionen",
+        "description": "Bildausschnitt und Stil der Bilder. Bei einem neuen Bildausschnitt wird das Relief neu berechnet.",
+        "data": {
+          "azimuth_min": "Azimut am linken Rand",
+          "azimuth_max": "Azimut am rechten Rand",
+          "elevation_min": "Höhe am unteren Rand",
+          "elevation_max": "Höhe am oberen Rand",
+          "custom_line_color": "Eigene Linienfarbe",
+          "line_color": "Linienfarbe",
+          "color_scheme": "Farbschema",
+          "time_format": "Uhrzeitformat",
+          "visibility_margin": "Sichtbarkeitsreserve"
+        },
+        "data_description": {
+          "azimuth_min": "Azimut am linken Bildrand, in Grad im Uhrzeigersinn ab Norden.",
+          "azimuth_max": "Azimut am rechten Rand. Ein Wert unter dem des linken Rands ergibt einen nach Norden ausgerichteten Ausschnitt; der Wert des linken Rands ergibt einen vollen Rundumblick.",
+          "elevation_min": "Höhe am unteren Rand, in Grad. Einige Grad unter 0 halten die ins Tal abfallenden Hänge im Bild.",
+          "elevation_max": "Höhe am oberen Rand, in Grad, über der des unteren Rands.",
+          "custom_line_color": "Zeichnet die Relieflinien, die Sonnenbahn und die Beschriftungen in einer Farbe deiner Wahl. Wenn deaktiviert, folgen sie dem Farbschema.",
+          "line_color": "Farbe der Relieflinien, der Sonnenbahn und der Beschriftungen.",
+          "color_scheme": "Farbpalette der Bilder. „Automatisch“ folgt dem hellen oder dunklen Modus des Geräts, das sie anzeigt.",
+          "time_format": "Uhrzeitanzeige der Beschriftungen für Auf- und Untergang am Kamm.",
+          "visibility_margin": "Höhe, um die der obere Rand von Sonne oder Mond das Relief für die Sichtbarkeits-Binärsensoren überragen muss, um Bäume und Dächer zu berücksichtigen, die in den Höhendaten fehlen. Die Bilder sowie Auf- und Untergang am Kamm bleiben geometrisch."
+        }
+      }
+    },
+    "error": {
+      "invalid_frame": "Dieser Bildausschnitt kann nicht gezeichnet werden: Gib die Azimute in ganzen Grad ein und wähle für den oberen Rand eine größere Höhe als für den unteren."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "moon_visible": {
+        "name": "Mond sichtbar"
+      },
+      "sun_visible": {
+        "name": "Sonne sichtbar"
+      }
+    },
+    "image": {
+      "panorama": {
+        "name": "Panorama"
+      },
+      "relief": {
+        "name": "Relief"
+      },
+      "sky": {
+        "name": "Himmelsebene"
+      }
+    },
+    "sensor": {
+      "moon_ridge_elevation": {
+        "name": "Kammhöhe Richtung Mond"
+      },
+      "ridge_rise": {
+        "name": "Aufgang am Kamm"
+      },
+      "ridge_set": {
+        "name": "Untergang am Kamm"
+      },
+      "sun_ridge_elevation": {
+        "name": "Kammhöhe Richtung Sonne"
+      }
+    }
+  },
+  "selector": {
+    "color_scheme": {
+      "options": {
+        "auto": "Automatisch",
+        "light": "Hell",
+        "dark": "Dunkel"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24 Stunden",
+        "12h": "12 Stunden (AM/PM)"
+      }
+    }
+  },
+  "exceptions": {
+    "tiles_download_failed": {
+      "message": "Das Herunterladen der Höhenkacheln ist fehlgeschlagen: {error}"
+    },
+    "tiles_downloading": {
+      "message": "Die Höhenkacheln rund um den Beobachter werden noch heruntergeladen"
+    },
+    "tiles_unavailable": {
+      "message": "Die Höhenkacheln rund um den Beobachter sind nicht verfügbar: {error}"
+    }
+  },
+  "issues": {
+    "relief_failed": {
+      "title": "Das Relief von {title} konnte nicht berechnet werden",
+      "description": "Ridgeline konnte das Relief rund um den Beobachter nicht berechnen: {error}\n\nDie Entitäten von {title} bleiben nicht verfügbar, bis ein Relief vorliegt.\n\n1. Gehe zu **Einstellungen** → **Geräte & Dienste** → **Ridgeline**.\n2. Lade den Eintrag neu, um das Relief erneut zu berechnen.\n\nWenn der Fehler weiterhin auftritt, lade die Diagnosedaten des Eintrags herunter und erstelle damit einen Fehlerbericht."
+    },
+    "source_missing": {
+      "title": "Quell-Entitäten von {title} fehlen oder sind deaktiviert",
+      "description": "{title} liest die Positionen von Sonne und Mond aus Entitäten, die nicht mehr existieren oder deaktiviert sind: {entities}.\n\nSonne und Mond können nicht gezeichnet werden und ihre Sensoren bleiben unbekannt, solange ihre Quellen fehlen.\n\n1. Stelle diese Entitäten wieder her oder aktiviere sie, oder gehe zu **Einstellungen** → **Geräte & Dienste** → **Ridgeline**.\n2. Wähle **Neu konfigurieren** und lege vorhandene Quell-Entitäten fest.\n\nDieses Problem verschwindet, sobald alle Quell-Entitäten wieder existieren und aktiviert sind."
+    }
+  }
+}
