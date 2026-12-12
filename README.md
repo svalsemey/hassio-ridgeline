@@ -26,6 +26,7 @@ In a valley or at the foot of a mountain, the sun reaches the home long after su
 - Drive awnings, blinds or heating from whether the sun is actually visible from the home, rather than merely above the astronomical horizon.
 - Show the moon rising above the ridge, with its phase and the tilt of its crescent as seen from home, and know when it clears the ridge and goes behind it.
 - Compare the seasons: the course of the sun over the relief shows how much of the day the mountains take away.
+- By the sea, see whether the sun sets into the water or behind a headland across the bay, the open sea drawn as a flat horizon.
 - Lay your own sun and moon icons over the relief, going down behind the ridge as the bodies set, or make the drawn sun and moon tappable.
 
 ![Winter solstice: a low course of the sun over the Mont Blanc massif, between 09:13 and 16:55](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/winter_solstice.svg)
@@ -33,6 +34,10 @@ In a valley or at the foot of a mountain, the sun reaches the home long after su
 ![Summer solstice: a high course of the sun over the Mont Blanc massif, between 05:59 and 21:29](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/summer_solstice.svg)
 
 *The same summit at 12:00 on the winter and summer solstices, in a frame from 45° to 315° and from −6° to 70°: the sun shines there from 09:13 to 16:55 in December, and from 05:59 to 21:29 in June.*
+
+![Seaside: the sun setting half hidden behind the Esterel across the Baie des Anges, seen from the Castle Hill of Nice, with the moon rising in the east](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/seaside.svg)
+
+*Nice, from the Castle Hill (43.695, 7.281), 75 m above the sea, at 16:51 on the winter solstice, in a frame facing south from 60° to 300° and from −3° to 30°: the open sea draws a flat horizon just below 0°, lowered by the height of the hill, and the sun goes down behind the Esterel, about 45 km away across the bay.*
 
 Ready-to-use cards and automations are given in [Examples](#examples).
 
@@ -133,28 +138,28 @@ Every option, its default, its range and its effect, the colors of the themes an
 
 The entities belong to a service device named after the entry (*Ridgeline* by default). The entity ids below are those created on a Home Assistant in English.
 
-| Entity | Entity id | Description |
-| --- | --- | --- |
-| Panorama | `image.ridgeline_panorama` | Relief and sky in one SVG image |
-| Relief | `image.ridgeline_relief` | Relief alone (disabled by default) |
-| Sky overlay | `image.ridgeline_sky_overlay` | Sun, course, labels and moon on a transparent background, to stack over the relief (disabled by default) |
-| Sun ridge rise | `sensor.ridgeline_sun_ridge_rise` | First moment of the day the upper limb of the sun clears the relief |
-| Sun ridge set | `sensor.ridgeline_sun_ridge_set` | Last moment of the day the upper limb of the sun goes behind the relief |
-| Moon ridge rise | `sensor.ridgeline_moon_ridge_rise` | First moment of the day the upper limb of the moon clears the relief (with the moon sources only) |
-| Moon ridge set | `sensor.ridgeline_moon_ridge_set` | Last moment of the day the upper limb of the moon goes behind the relief (with the moon sources only) |
-| Ridge elevation toward the sun | `sensor.ridgeline_ridge_elevation_toward_the_sun` | Apparent elevation of the relief at the azimuth of the sun, in degrees |
-| Ridge elevation toward the moon | `sensor.ridgeline_ridge_elevation_toward_the_moon` | Apparent elevation of the relief at the azimuth of the moon, in degrees (with the moon sources only) |
-| Ground altitude | `sensor.ridgeline_ground_altitude` | Altitude of the ground at the location in the elevation data, before the observer height, in meters (diagnostic) |
-| Observer altitude | `sensor.ridgeline_observer_altitude` | Altitude of the eyes the relief is seen from, the ground altitude plus the observer height, in meters (diagnostic) |
-| Sun X position | `sensor.ridgeline_sun_x_position` | Centre of the sun on the images, in percent of their width from the left edge (disabled by default) |
-| Sun Y position | `sensor.ridgeline_sun_y_position` | Centre of the sun on the images, in percent of their height from the top edge (disabled by default) |
-| Sun masking | `sensor.ridgeline_sun_masking` | Share of the height of the sun, at its size on the images, below the skyline toward it, in percent: 0 while it stands clear, 100 once hidden (disabled by default) |
-| Moon X position | `sensor.ridgeline_moon_x_position` | Centre of the moon on the images, in percent of their width from the left edge (with the moon sources only, disabled by default) |
-| Moon Y position | `sensor.ridgeline_moon_y_position` | Centre of the moon on the images, in percent of their height from the top edge (with the moon sources only, disabled by default) |
-| Moon masking | `sensor.ridgeline_moon_masking` | Share of the height of the moon, at its size on the images, below the skyline toward it, in percent (with the moon sources only, disabled by default) |
-| Moon tilt | `sensor.ridgeline_moon_tilt` | Clockwise rotation, in degrees from −180 to 180, turning a moon phase picture, lit on the right while the moon waxes and on the left while it wanes, into the moon as drawn on the images (with the moon sources only, disabled by default) |
-| Sun visible | `binary_sensor.ridgeline_sun_visible` | On while the upper limb of the sun is above the relief, by more than the visibility margin |
-| Moon visible | `binary_sensor.ridgeline_moon_visible` | On while the upper limb of the moon is above the relief, by more than the visibility margin (with the moon sources only) |
+| Entity | Entity id | Description | Disabled by default |
+| --- | --- | --- | --- |
+| Panorama | `image.ridgeline_panorama` | Relief and sky in one SVG image | No |
+| Relief | `image.ridgeline_relief` | Relief alone | Yes |
+| Sky overlay | `image.ridgeline_sky_overlay` | Sun, course, labels and moon on a transparent background, to stack over the relief | Yes |
+| Sun ridge rise | `sensor.ridgeline_sun_ridge_rise` | First moment of the day the upper limb of the sun clears the relief | No |
+| Sun ridge set | `sensor.ridgeline_sun_ridge_set` | Last moment of the day the upper limb of the sun goes behind the relief | No |
+| Moon ridge rise | `sensor.ridgeline_moon_ridge_rise` | First moment of the day the upper limb of the moon clears the relief (with the moon sources only) | No |
+| Moon ridge set | `sensor.ridgeline_moon_ridge_set` | Last moment of the day the upper limb of the moon goes behind the relief (with the moon sources only) | No |
+| Ridge elevation toward the sun | `sensor.ridgeline_ridge_elevation_toward_the_sun` | Apparent elevation of the relief at the azimuth of the sun, in degrees | No |
+| Ridge elevation toward the moon | `sensor.ridgeline_ridge_elevation_toward_the_moon` | Apparent elevation of the relief at the azimuth of the moon, in degrees (with the moon sources only) | No |
+| Ground altitude | `sensor.ridgeline_ground_altitude` | Altitude of the ground at the location in the elevation data, before the observer height, in meters (diagnostic) | No |
+| Observer altitude | `sensor.ridgeline_observer_altitude` | Altitude of the eyes the relief is seen from, the ground altitude plus the observer height, in meters (diagnostic) | No |
+| Sun X position | `sensor.ridgeline_sun_x_position` | Centre of the sun on the images, in percent of their width from the left edge | Yes |
+| Sun Y position | `sensor.ridgeline_sun_y_position` | Centre of the sun on the images, in percent of their height from the top edge | Yes |
+| Sun masking | `sensor.ridgeline_sun_masking` | Share of the height of the sun, at its size on the images, below the skyline toward it, in percent: 0 while it stands clear, 100 once hidden | Yes |
+| Moon X position | `sensor.ridgeline_moon_x_position` | Centre of the moon on the images, in percent of their width from the left edge (with the moon sources only) | Yes |
+| Moon Y position | `sensor.ridgeline_moon_y_position` | Centre of the moon on the images, in percent of their height from the top edge (with the moon sources only) | Yes |
+| Moon masking | `sensor.ridgeline_moon_masking` | Share of the height of the moon, at its size on the images, below the skyline toward it, in percent (with the moon sources only) | Yes |
+| Moon tilt | `sensor.ridgeline_moon_tilt` | Clockwise rotation, in degrees from −180 to 180, turning a moon phase picture, lit on the right while the moon waxes and on the left while it wanes, into the moon as drawn on the images (with the moon sources only) | Yes |
+| Sun visible | `binary_sensor.ridgeline_sun_visible` | On while the upper limb of the sun is above the relief, by more than the visibility margin | No |
+| Moon visible | `binary_sensor.ridgeline_moon_visible` | On while the upper limb of the moon is above the relief, by more than the visibility margin (with the moon sources only) | No |
 
 - The entity ids derive from the entity names in the language of Home Assistant when the entities were created: in French, `sensor.ridgeline_lever_du_soleil_sur_la_crete`, `binary_sensor.ridgeline_soleil_visible` or `image.ridgeline_calque_du_ciel`, for instance. Entities created by version 0.0.5 or earlier keep their ids, such as `sensor.ridgeline_ridge_rise` for the sun ridge rise. Check them in Settings → Devices & services → Entities.
 - The ridge rise and ridge set of the sun refer to the current day in the time zone of Home Assistant: they keep the times of the day until midnight rather than moving to the next day once passed. They are unknown on a day the sun never clears the relief (a deep valley in winter, the polar night) or never goes behind it (the polar day). When the sun crosses the ridge several times, behind a peak for instance, ridge rise is the first appearance and ridge set the last disappearance; the image labels these two crossings only.
