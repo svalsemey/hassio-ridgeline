@@ -11,6 +11,10 @@
 Integration drawing the relief around your home as seen from there, with the sun, its course of the day and the moon, in an image ready for a picture-elements card.
 The skyline, the nearer ridges and the foreground slopes are computed inside Home Assistant from public elevation data, and sensors tell when the sun really rises above the ridge and sets behind it.
 
+![Panorama drawn by Ridgeline: the Mont Blanc massif seen from Le Brévent, with the sun, its course of the day, the ridge rise and ridge set times, and the moon](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/panorama.svg)
+
+*The panorama drawn by the integration from the summit of Le Brévent, above Chamonix, facing the north face of Mont Blanc, on 16 December at 14:00. The sun cleared the massif at 09:11, passed over Mont Blanc around noon and goes down on the far horizon at 16:53; the moon, at its first quarter, stands on the left, toward the Grandes Jorasses. The image follows the light or dark mode of the page.*
+
 > Community project — not affiliated with or endorsed by the U.S. Geological Survey, Mapzen or Amazon Web Services.
 
 ## Use cases
@@ -22,6 +26,12 @@ In a valley or at the foot of a mountain, the sun reaches the home long after su
 - Drive awnings, blinds or heating from whether the sun is actually visible from the home, rather than merely above the astronomical horizon.
 - Show the moon rising above the ridge, with its phase and the tilt of its crescent as seen from home.
 - Compare the seasons: the course of the sun over the relief shows how much of the day the mountains take away.
+
+![Winter solstice: a low course of the sun over the Mont Blanc massif, between 09:13 and 16:55](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/winter_solstice.svg)
+
+![Summer solstice: a high course of the sun over the Mont Blanc massif, between 05:59 and 21:29](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/summer_solstice.svg)
+
+*The same summit at 12:00 on the winter and summer solstices, in a frame from 45° to 315° and from −6° to 70°: the sun shines there from 09:13 to 16:55 in December, and from 05:59 to 21:29 in June.*
 
 Ready-to-use cards and automations are given in [Examples](#examples).
 
@@ -81,7 +91,7 @@ No YAML configuration is required; everything is handled via the config flow.
 
 Step overview:
 1. Observer and sources
-   - **Observer location**: the point the panorama is seen from, the home location of Home Assistant by default.
+   - **Observer location**: the point the panorama is seen from, the home location of Home Assistant by default. The images of this page are drawn from 45.934, 6.838, the summit of Le Brévent above Chamonix, facing the north face of Mont Blanc.
    - **Observer height**: height of the eyes above the ground, from 0 to 500 m, 2 m by default. Raise it for an upper floor or a terrace: the higher the observer, the more relief shows above the nearby slopes. The ground at the location comes from the elevation data, or from the elevation of Home Assistant where the data has a gap.
    - **Sun azimuth** and **Sun elevation** (required): degrees from north clockwise, and apparent elevation in degrees, such as `sensor.sun_solar_azimuth` and `sensor.sun_solar_elevation`.
    - **Moon azimuth** and **Moon elevation** (optional, both or none): without them, the moon, its sensor and its binary sensor are left out, and a reconfiguration clearing them removes these entities.
@@ -128,7 +138,7 @@ A new frame recomputes the relief, which takes a few seconds; the appearance, th
 
 The theme colors are the text colors of the default Home Assistant theme: primary #141414 and secondary #5E5E5E in light mode, #E1E1E1 and #9B9B9B in dark mode. Blue gray, #44546A in light mode and #B0BEC5 in dark mode, is the color of the integration; choosing it for the course and the times too gives the look of the versions before 0.0.3. A field hidden by another choice is not stored: a custom color is forgotten once a theme color is chosen again, and so are the colors of the course or of the times while they are left out.
 
-The image is drawn at 10 px per degree: the default frame (240° by 76°) is 2400 × 760 px, and a full turn is 3600 px wide. Azimuth runs from left to right and elevation from bottom to top, both linearly, so a point at azimuth *a* and elevation *e* sits at `left: 100% × ((a − left edge azimuth) mod 360) / width` and `top: 100% × (top edge elevation − e) / height` of the card, with the width and the height of the frame in degrees.
+The image is drawn at 10 px per degree: the default frame (240° by 76°) is 2400 × 760 px, and a full turn is 3600 px wide; the panorama at the top of this page, framed from 80° to 245° and from −4° to 26°, is 1650 × 300 px. Azimuth runs from left to right and elevation from bottom to top, both linearly, so a point at azimuth *a* and elevation *e* sits at `left: 100% × ((a − left edge azimuth) mod 360) / width` and `top: 100% × (top edge elevation − e) / height` of the card, with the width and the height of the frame in degrees.
 
 ## Entities
 
@@ -388,6 +398,7 @@ Includes 27 languages: Arabic, Chinese (Simplified), Czech, Danish, Dutch, Engli
 - Sun glyph: *white-balance-sunny* of the [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, under the Apache License 2.0.
 - Course of the sun: [Astral](https://github.com/sffjunkie/astral), shipped with Home Assistant.
 - Relief model: the approach of the original `horizon_profile` script, marching rays from the observer and keeping the highest apparent elevation, corrected for the curvature of the Earth and the terrestrial refraction, then drawing the skyline, the nearer crests and the foreground spurs and gullies with strokes fading with the distance.
+- Images of this page: drawn by the integration itself, from the same elevation data.
 - Home Assistant community and reviewers
 
 ## License
