@@ -316,7 +316,7 @@ actions:
 - The relief is searched up to 100 km away: farther summits, rarely visible above the nearer ridges, are not drawn.
 - The moon elevation published by Moon Astro does not include the atmospheric refraction, unlike the sun elevation of the Sun integration: near the horizon, the moon is drawn about half a degree lower than it appears.
 - The ridge rise, the ridge set and the course of the sun are computed by the integration for the configured location; the source entities only place the sun and the moon on the image and feed the elevation sensors and the binary sensors.
-- The color scheme *Automatic* follows the dark mode of the dashboard in browsers that pass it to images, and otherwise the dark mode of the device; choose *Light* or *Dark* in the options to force a palette.
+- The color scheme *Automatic* follows the dark mode of the dashboard in Chrome, Edge and Firefox. Safari and the companion app on Apple devices follow the dark mode of the device instead, and before Safari 27 (iOS 27 on iPhone and iPad) they always or sometimes keep the light mode colors while the device is in dark mode, so the lines can change from one load of the image to the next. Choose *Light* or *Dark* in the options to force a palette.
 - An image cannot read the colors of the dashboard theme: the theme colors are those of the default Home Assistant theme, so a custom theme is not followed. Choose custom colors to match it.
 
 ## Security and privacy
@@ -351,6 +351,7 @@ actions:
 - Repair issue about a missing source entity: a configured source entity no longer exists, after the removal of its integration for instance, or it is disabled. Enable it, or select another entity with *Reconfigure*.
 - Sun missing from the image, sun sensors unknown: the sun source entities are unavailable or not numeric. The *Solar azimuth* and *Solar elevation* sensors of the Sun integration are disabled by default; enable them.
 - Ridge rise or ridge set unknown: the sun does not cross the relief on that day (see [Entities](#entities)).
+- Lines and times switching between dark and light from one refresh to the next, in Safari or the companion app on Apple devices: a bug of their rendering engine, fixed in Safari 27 and iOS 27 (see [Known limitations](#known-limitations)); update the system, or choose *Light* or *Dark* as color scheme in the options.
 - Lines or times too dark or too light for the dashboard, or not matching a custom theme: choose the color scheme, the other theme color or a custom color in the options.
 - Logs:
   - Enable debug logging for the integration to assist diagnosis.
