@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Elevația crestei spre lună"
       },
+      "moon_ridge_rise": {
+        "name": "Răsăritul lunii pe creastă"
+      },
+      "moon_ridge_set": {
+        "name": "Apusul lunii pe creastă"
+      },
       "observer_altitude": {
         "name": "Altitudinea observatorului"
       },
       "ridge_rise": {
-        "name": "Răsărit pe creastă"
+        "name": "Răsăritul soarelui pe creastă"
       },
       "ridge_set": {
-        "name": "Apus pe creastă"
+        "name": "Apusul soarelui pe creastă"
       },
       "sun_ridge_elevation": {
         "name": "Elevația crestei spre soare"

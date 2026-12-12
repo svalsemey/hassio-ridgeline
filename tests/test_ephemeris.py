@@ -1,7 +1,7 @@
-"""Tests for the sun course and the ridge crossings."""
+"""Tests for the sun course and the ridge crossings of the sun and the moon."""
 
 from collections.abc import Callable
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from itertools import pairwise
 import math
 from typing import Final
@@ -9,17 +9,23 @@ from zoneinfo import ZoneInfo
 
 from custom_components.ridgeline.ephemeris import (
     COURSE_STEP,
+    MOON_SEMI_DIAMETER_DEG,
     PRECISION,
     SUN_SEMI_DIAMETER_DEG,
     Crossing,
     DayCourse,
+    RidgeCrossings,
     civil_day,
     clears,
     day_course,
+    moon_crossings,
+    moon_position,
     pressure,
     refraction,
     sun_position,
 )
+from custom_components.ridgeline.lunar import moon_topocentric
+from custom_components.ridgeline.models import Position
 import pytest
 
 PARIS = ZoneInfo("Europe/Paris")
@@ -31,10 +37,15 @@ SUMMER, WINTER = date(2026, 6, 21), date(2026, 12, 21)
 STANDARD_HORIZON_DEG: Final = -0.833
 
 
-def _margin(moment: datetime, horizon: Callable[[float], float]) -> float:
-    """Return the angle of the upper limb above the relief at the test site."""
-    azimuth, elevation = sun_position(LATITUDE, LONGITUDE, moment, pressure(ALTITUDE))
-    return elevation + SUN_SEMI_DIAMETER_DEG - horizon(azimuth)
+def _margin(
+    moment: datetime,
+    horizon: Callable[[float], float],
+    position: Callable[[float, float, datetime, float], Position] = sun_position,
+    semi_diameter: float = SUN_SEMI_DIAMETER_DEG,
+) -> float:
+    """Return the angle of the upper limb of a body above the relief at the test site."""
+    azimuth, elevation = position(LATITUDE, LONGITUDE, moment, pressure(ALTITUDE))
+    return elevation + semi_diameter - horizon(azimuth)
 
 
 def _course(day: date, horizon: Callable[[float], float]) -> DayCourse:
@@ -330,6 +341,79 @@ def test_ridge_rise_and_set() -> None:
         _crossing(False, 11),
         _crossing(True, 13),
     )
-    course = DayCourse(day=SUMMER, track=(), hours=(), crossings=crossings)
+    course = RidgeCrossings(day=SUMMER, crossings=crossings)
     assert course.ridge_rise is crossings[1]
     assert course.ridge_set is crossings[2]
+
+
+def test_moon_position_refraction() -> None:
+    """Test that the apparent moon is the topocentric one raised by the refraction."""
+    moment = datetime(2026, 6, 21, 22, tzinfo=UTC)
+    azimuth, geometric = moon_topocentric(LATITUDE, LONGITUDE, moment)
+    assert moon_position(LATITUDE, LONGITUDE, moment, 0.0) == (azimuth, geometric)
+    assert moon_position(LATITUDE, LONGITUDE, moment, 1010.0) == (
+        azimuth,
+        geometric + refraction(geometric, 1010.0),
+    )
+
+
+# Moonrises and moonsets at the test site from PyEphem, at the pressure of
+# 500 m and 10 °C, the upper limb on the flat horizon; the mean radius of the
+# moon taken here moves them by a few seconds. The moon rises later every day:
+# its set comes first on some days, and a day can miss its rise or its set.
+@pytest.mark.parametrize(
+    ("day", "events"),
+    [
+        (date(2026, 6, 1), [(False, "05:57:23"), (True, "22:54:03")]),
+        (date(2026, 6, 3), [(False, "07:47:58")]),
+        (date(2026, 6, 18), [(True, "09:25:32")]),
+        (SUMMER, [(False, "01:04:45"), (True, "13:12:34")]),
+    ],
+)
+def test_moon_crossings_flat_horizon(day: date, events: list[tuple[bool, str]]) -> None:
+    """Test the moonrise and the moonset of a flat horizon against the reference.
+
+    Each crossing is the first second of the new visibility of the upper
+    limb, at the apparent position of the moon centre.
+    """
+    course = moon_crossings(LATITUDE, LONGITUDE, ALTITUDE, day, PARIS, _flat)
+    assert course.day == day
+    assert [crossing.rising for crossing in course.crossings] == [
+        rising for rising, _ in events
+    ]
+    for crossing, (_, reference) in zip(course.crossings, events, strict=True):
+        assert abs(
+            crossing.moment
+            - datetime.combine(day, time.fromisoformat(reference), PARIS)
+        ) < timedelta(seconds=30)
+        assert (
+            _margin(crossing.moment, _flat, moon_position, MOON_SEMI_DIAMETER_DEG) > 0
+        ) is crossing.rising
+        assert (
+            _margin(
+                crossing.moment - PRECISION,
+                _flat,
+                moon_position,
+                MOON_SEMI_DIAMETER_DEG,
+            )
+            > 0
+        ) is not crossing.rising
+        assert (crossing.azimuth, crossing.elevation) == moon_position(
+            LATITUDE, LONGITUDE, crossing.moment, pressure(ALTITUDE)
+        )
+    assert course.ridge_rise is next(
+        (crossing for crossing in course.crossings if crossing.rising), None
+    )
+    assert course.ridge_set is next(
+        (crossing for crossing in course.crossings if not crossing.rising), None
+    )
+
+
+def test_moon_crossings_behind_ridge() -> None:
+    """Test that a relief higher than the moon of the day hides it all day."""
+    course = moon_crossings(
+        LATITUDE, LONGITUDE, ALTITUDE, SUMMER, PARIS, lambda _azimuth: 60.0
+    )
+    assert course.crossings == ()
+    assert course.ridge_rise is None
+    assert course.ridge_set is None

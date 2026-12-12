@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Gerinc magassága a Hold irányában"
       },
+      "moon_ridge_rise": {
+        "name": "Gerinc feletti holdkelte"
+      },
+      "moon_ridge_set": {
+        "name": "Gerinc mögötti holdnyugta"
+      },
       "observer_altitude": {
         "name": "Megfigyelő tengerszint feletti magassága"
       },
       "ridge_rise": {
-        "name": "Gerinc feletti felkelés"
+        "name": "Gerinc feletti napkelte"
       },
       "ridge_set": {
-        "name": "Gerinc mögötti nyugvás"
+        "name": "Gerinc mögötti napnyugta"
       },
       "sun_ridge_elevation": {
         "name": "Gerinc magassága a Nap irányában"

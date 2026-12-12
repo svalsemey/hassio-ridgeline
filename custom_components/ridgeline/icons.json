@@ -32,6 +32,12 @@
       "moon_ridge_elevation": {
         "default": "mdi:angle-acute"
       },
+      "moon_ridge_rise": {
+        "default": "mdi:weather-moonset-up"
+      },
+      "moon_ridge_set": {
+        "default": "mdi:weather-moonset-down"
+      },
       "observer_altitude": {
         "default": "mdi:human-male-height"
       },

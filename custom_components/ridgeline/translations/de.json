@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Kammhöhe Richtung Mond"
       },
+      "moon_ridge_rise": {
+        "name": "Mondaufgang am Kamm"
+      },
+      "moon_ridge_set": {
+        "name": "Monduntergang am Kamm"
+      },
       "observer_altitude": {
         "name": "Meereshöhe des Beobachters"
       },
       "ridge_rise": {
-        "name": "Aufgang am Kamm"
+        "name": "Sonnenaufgang am Kamm"
       },
       "ridge_set": {
-        "name": "Untergang am Kamm"
+        "name": "Sonnenuntergang am Kamm"
       },
       "sun_ridge_elevation": {
         "name": "Kammhöhe Richtung Sonne"

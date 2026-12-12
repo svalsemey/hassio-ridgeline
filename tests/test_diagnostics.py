@@ -83,7 +83,8 @@ async def test_diagnostics_without_relief(
         "moon_ridge_elevation": None,
         "sun_visible": None,
         "moon_visible": None,
-        "crossings": None,
+        "sun_crossings": None,
+        "moon_crossings": None,
     }
 
 

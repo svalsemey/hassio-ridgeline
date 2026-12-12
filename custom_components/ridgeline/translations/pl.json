@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Wysokość grzbietu w kierunku Księżyca"
       },
+      "moon_ridge_rise": {
+        "name": "Wschód Księżyca zza grzbietu"
+      },
+      "moon_ridge_set": {
+        "name": "Zachód Księżyca za grzbiet"
+      },
       "observer_altitude": {
         "name": "Wysokość obserwatora nad poziomem morza"
       },
       "ridge_rise": {
-        "name": "Wschód zza grzbietu"
+        "name": "Wschód Słońca zza grzbietu"
       },
       "ridge_set": {
-        "name": "Zachód za grzbiet"
+        "name": "Zachód Słońca za grzbiet"
       },
       "sun_ridge_elevation": {
         "name": "Wysokość grzbietu w kierunku Słońca"

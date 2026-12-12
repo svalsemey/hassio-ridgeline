@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Ridge elevation toward the moon"
       },
+      "moon_ridge_rise": {
+        "name": "Moon ridge rise"
+      },
+      "moon_ridge_set": {
+        "name": "Moon ridge set"
+      },
       "observer_altitude": {
         "name": "Observer altitude"
       },
       "ridge_rise": {
-        "name": "Ridge rise"
+        "name": "Sun ridge rise"
       },
       "ridge_set": {
-        "name": "Ridge set"
+        "name": "Sun ridge set"
       },
       "sun_ridge_elevation": {
         "name": "Ridge elevation toward the sun"

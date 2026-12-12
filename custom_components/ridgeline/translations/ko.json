@@ -185,6 +185,12 @@
       "moon_ridge_elevation": {
         "name": "달 방향 능선 고도각"
       },
+      "moon_ridge_rise": {
+        "name": "능선 월출"
+      },
+      "moon_ridge_set": {
+        "name": "능선 월몰"
+      },
       "observer_altitude": {
         "name": "관측자 고도"
       },

@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Višina grebena v smeri Lune"
       },
+      "moon_ridge_rise": {
+        "name": "Vzhod Lune nad grebenom"
+      },
+      "moon_ridge_set": {
+        "name": "Zahod Lune za greben"
+      },
       "observer_altitude": {
         "name": "Nadmorska višina opazovalca"
       },
       "ridge_rise": {
-        "name": "Vzhod nad grebenom"
+        "name": "Vzhod Sonca nad grebenom"
       },
       "ridge_set": {
-        "name": "Zahod za greben"
+        "name": "Zahod Sonca za greben"
       },
       "sun_ridge_elevation": {
         "name": "Višina grebena v smeri Sonca"

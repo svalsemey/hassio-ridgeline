@@ -9,7 +9,7 @@
 # Ridgeline for Home Assistant
 
 Integration drawing the relief around your home as seen from there, with the sun, its course of the day and the moon, in an image ready for a picture-elements card.
-The skyline, the nearer ridges and the foreground slopes are computed inside Home Assistant from public elevation data, and sensors tell when the sun really rises above the ridge and sets behind it.
+The skyline, the nearer ridges and the foreground slopes are computed inside Home Assistant from public elevation data, and sensors tell when the sun and the moon really rise above the ridge and set behind it.
 
 ![Panorama drawn by Ridgeline: the Mont Blanc massif seen from Le Brévent, with the sun, its course of the day, the ridge rise and ridge set times, and the moon](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/panorama.svg)
 
@@ -24,7 +24,7 @@ In a valley or at the foot of a mountain, the sun reaches the home long after su
 - Show the mountains around the home on a dashboard, as they stand, with the sun and the moon at their current place, faded while they are behind the relief, and the course the sun follows today.
 - Tell when the sun clears the ridge in the morning and goes behind it in the evening, as timestamp sensors usable in automations: open the shutters when the sun reaches the home, turn the lights on when it leaves.
 - Drive awnings, blinds or heating from whether the sun is actually visible from the home, rather than merely above the astronomical horizon.
-- Show the moon rising above the ridge, with its phase and the tilt of its crescent as seen from home.
+- Show the moon rising above the ridge, with its phase and the tilt of its crescent as seen from home, and know when it clears the ridge and goes behind it.
 - Compare the seasons: the course of the sun over the relief shows how much of the day the mountains take away.
 
 ![Winter solstice: a low course of the sun over the Mont Blanc massif, between 09:13 and 16:55](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/winter_solstice.svg)
@@ -45,7 +45,7 @@ Ready-to-use cards and automations are given in [Examples](#examples).
   - whatever lies behind the relief is drawn faded;
   - the relief, the course and the times each in blue gray, in the primary or secondary text color of the default Home Assistant theme, light or dark following the dark mode of the dashboard, or in a custom color, and the relief lines in 10 weights; labels kept at the size of the state labels of a card whatever its width, markers enlarged on narrow screens.
 - Two more images, disabled by default: the relief alone and the sky overlay alone, for a layered card that downloads the relief once (see [Examples](#examples)).
-- Sensors: ridge rise and ridge set of the day, apparent elevation of the relief toward the sun and toward the moon, altitude of the ground at the location and of the observer.
+- Sensors: ridge rise and ridge set of the sun and of the moon for the day, apparent elevation of the relief toward the sun and toward the moon, altitude of the ground at the location and of the observer.
 - Binary sensors: sun visible and moon visible above the relief.
 - Config flow in successive dialogs: the location, a progress bar while the elevation tiles download, the observer height with the altitude of the ground found there, the sun and moon entities, then the appearance of the images; reconfiguration through the same dialogs, and options for the frame, the appearance and a visibility margin for the binary sensors.
 - Source entities followed when they are renamed in Home Assistant.
@@ -136,9 +136,9 @@ Afterwards:
 | Ridge times color | Secondary text color | Primary text color, Secondary text color, Blue gray, Custom color | Color of the times and their arrows, shown while the times are drawn |
 | Custom ridge times color | blue | any color | Color of the times and their arrows, shown while *Ridge times color* is *Custom color* |
 | Time format | 24-hour | 24-hour, 12-hour (AM/PM) | Format of the ridge times, shown while they are drawn |
-| Visibility margin | 0° | 0° to 10°, by 0.1° | Height the upper limb of the sun or the moon must clear above the relief for *Sun visible* and *Moon visible*, to allow for trees and roofs, which the elevation data leaves out; the images, ridge rise and ridge set stay geometric |
+| Visibility margin | 0° | 0° to 10°, by 0.1° | Height the upper limb of the sun or the moon must clear above the relief for *Sun visible* and *Moon visible*, to allow for trees and roofs, which the elevation data leaves out; the images and the ridge rise and set times stay geometric |
 
-A new frame recomputes the relief, which takes a few seconds; the appearance, the relief line width included, only redraws the images, and the visibility margin only changes the binary sensors. Leaving the course or the ridge times out of the images keeps the *Ridge rise* and *Ridge set* sensors.
+A new frame recomputes the relief, which takes a few seconds; the appearance, the relief line width included, only redraws the images, and the visibility margin only changes the binary sensors. Leaving the course or the ridge times out of the images keeps the *Sun ridge rise* and *Sun ridge set* sensors.
 
 The theme colors are the text colors of the default Home Assistant theme: primary #141414 and secondary #5E5E5E in light mode, #E1E1E1 and #9B9B9B in dark mode. Blue gray, #44546A in light mode and #B0BEC5 in dark mode, is the color of the integration; choosing it for the course and the times too gives the look of the versions before 0.0.3. A field hidden by another choice is not stored: a custom color is forgotten once a theme color is chosen again, and so are the colors of the course or of the times while they are left out.
 
@@ -153,8 +153,10 @@ The entities belong to a service device named after the entry (*Ridgeline* by de
 | Panorama | `image.ridgeline_panorama` | Relief and sky in one SVG image |
 | Relief | `image.ridgeline_relief` | Relief alone (disabled by default) |
 | Sky overlay | `image.ridgeline_sky_overlay` | Sun, course, labels and moon on a transparent background, to stack over the relief (disabled by default) |
-| Ridge rise | `sensor.ridgeline_ridge_rise` | First moment of the day the upper limb of the sun clears the relief |
-| Ridge set | `sensor.ridgeline_ridge_set` | Last moment of the day the upper limb of the sun goes behind the relief |
+| Sun ridge rise | `sensor.ridgeline_sun_ridge_rise` | First moment of the day the upper limb of the sun clears the relief |
+| Sun ridge set | `sensor.ridgeline_sun_ridge_set` | Last moment of the day the upper limb of the sun goes behind the relief |
+| Moon ridge rise | `sensor.ridgeline_moon_ridge_rise` | First moment of the day the upper limb of the moon clears the relief (with the moon sources only) |
+| Moon ridge set | `sensor.ridgeline_moon_ridge_set` | Last moment of the day the upper limb of the moon goes behind the relief (with the moon sources only) |
 | Ridge elevation toward the sun | `sensor.ridgeline_ridge_elevation_toward_the_sun` | Apparent elevation of the relief at the azimuth of the sun, in degrees |
 | Ridge elevation toward the moon | `sensor.ridgeline_ridge_elevation_toward_the_moon` | Apparent elevation of the relief at the azimuth of the moon, in degrees (with the moon sources only) |
 | Ground altitude | `sensor.ridgeline_ground_altitude` | Altitude of the ground at the location in the elevation data, before the observer height, in meters (diagnostic) |
@@ -162,13 +164,14 @@ The entities belong to a service device named after the entry (*Ridgeline* by de
 | Sun visible | `binary_sensor.ridgeline_sun_visible` | On while the upper limb of the sun is above the relief, by more than the visibility margin |
 | Moon visible | `binary_sensor.ridgeline_moon_visible` | On while the upper limb of the moon is above the relief, by more than the visibility margin (with the moon sources only) |
 
-- The entity ids derive from the entity names in the language of Home Assistant when the entities were created: in French, `sensor.ridgeline_lever_sur_la_crete`, `binary_sensor.ridgeline_soleil_visible` or `image.ridgeline_calque_du_ciel`, for instance. Check them in Settings → Devices & services → Entities.
-- Ridge rise and ridge set refer to the current day in the time zone of Home Assistant: they keep the times of the day until midnight rather than moving to the next day once passed. They are unknown on a day the sun never clears the relief (a deep valley in winter, the polar night) or never goes behind it (the polar day). When the sun crosses the ridge several times, behind a peak for instance, ridge rise is the first appearance and ridge set the last disappearance; the image labels these two crossings only.
+- The entity ids derive from the entity names in the language of Home Assistant when the entities were created: in French, `sensor.ridgeline_lever_du_soleil_sur_la_crete`, `binary_sensor.ridgeline_soleil_visible` or `image.ridgeline_calque_du_ciel`, for instance. Entities created by version 0.0.5 or earlier keep their ids, such as `sensor.ridgeline_ridge_rise` for the sun ridge rise. Check them in Settings → Devices & services → Entities.
+- The ridge rise and ridge set of the sun refer to the current day in the time zone of Home Assistant: they keep the times of the day until midnight rather than moving to the next day once passed. They are unknown on a day the sun never clears the relief (a deep valley in winter, the polar night) or never goes behind it (the polar day). When the sun crosses the ridge several times, behind a peak for instance, ridge rise is the first appearance and ridge set the last disappearance; the image labels these two crossings only.
+- The ridge rise and ridge set of the moon follow the same rules. As the moon rises about 50 minutes later every day, its set often comes before its rise in the day, and about once a month a day has no rise or no set at all: the sensor is then unknown. The integration computes the position of the moon over the day itself, from the lunar theory of Jean Meeus, within about ten seconds of reference ephemerides; the moon sources play no part in it.
 - The apparent elevations include the curvature of the Earth and the terrestrial refraction, so they compare directly with the apparent elevation of the sun: a negative value means that the relief stays below the astronomical horizon in that direction, on a summit or by the sea.
 - *Ground altitude* is interpolated between the four nearest points of the elevation grid, about 30 m apart, before the observer height is added: compare it with the known altitude of the place to check the location. The grid rounds off summits and narrow ridges: from 45.934, 6.838, the location of the images of this page, it reads 2503 m near the summit of Le Brévent, 2525 m on the map. It is unknown where the elevation data has a gap at the location, the relief then standing on the elevation of Home Assistant.
 - *Observer altitude* is the altitude the relief is computed from: the ground altitude plus the observer height, or the elevation of Home Assistant plus the observer height where the elevation data has a gap at the location.
 - As diagnostic entities, *Ground altitude* and *Observer altitude* appear under *Diagnostic* on the device page and stay out of the dashboards generated automatically.
-- While a sun source is unavailable or not numeric, the image shows the relief and the course without the sun and the moon, and *Ridge elevation toward the sun* and *Sun visible* are unknown; ridge rise and ridge set, computed by the integration, stay known. The same goes for the moon sources and the moon entities.
+- While a sun source is unavailable or not numeric, the image shows the relief and the course without the sun and the moon, and *Ridge elevation toward the sun* and *Sun visible* are unknown; the sun ridge rise and set, computed by the integration, stay known. The same goes for the moon sources and the moon entities.
 - The images, sensors and binary sensors are unavailable until the relief is computed.
 
 ## Examples
@@ -226,7 +229,7 @@ elements:
 
 Open the shutters as the sun reaches the home rather than at sunrise.
 
-- **Trigger**: Time: at *Ridgeline Ridge rise*
+- **Trigger**: Time: at *Ridgeline Sun ridge rise*
 - **Action**: Cover: Open on *Living room shutter*
 
 <details>
@@ -236,7 +239,7 @@ Open the shutters as the sun reaches the home rather than at sunrise.
 alias: "Open the shutters when the sun clears the ridge"
 triggers:
   - trigger: time
-    at: sensor.ridgeline_ridge_rise
+    at: sensor.ridgeline_sun_ridge_rise
 actions:
   - action: cover.open_cover
     target:
@@ -249,7 +252,7 @@ actions:
 
 Turn on the living room light 15 minutes after the sun goes behind the ridge, when the room starts getting dark.
 
-- **Trigger**: Time: at *Ridgeline Ridge set*, with an offset of 15 minutes
+- **Trigger**: Time: at *Ridgeline Sun ridge set*, with an offset of 15 minutes
 - **Action**: Light: Turn on *Living room*
 
 <details>
@@ -260,7 +263,7 @@ alias: "Turn on the lights when the sun goes behind the ridge"
 triggers:
   - trigger: time
     at:
-      entity_id: sensor.ridgeline_ridge_set
+      entity_id: sensor.ridgeline_sun_ridge_set
       offset: "00:15:00"
 actions:
   - action: light.turn_on
@@ -319,7 +322,7 @@ actions:
 
 - Nothing is polled: the image, the sensors and the binary sensors follow the source entities. A change is drawn 60 seconds later, together with every change made meanwhile, such as the azimuth and the elevation written one after the other, so the sun is never drawn with a new azimuth and an old elevation; the sun moves by about a quarter of a degree, 2.5 px of the image, per minute.
 - The Sun integration itself updates its position every 2 to 4 minutes by day and every 20 minutes at night, so the sun moves on the image at that pace.
-- One minute after each full hour, the sky is refreshed even if the sources have not changed. The first refresh of a day, normally one minute after midnight, computes the course of the sun, its hour dots and the ridge rise and ridge set of the new day, in a few milliseconds; where daylight saving time starts at midnight, that day starts at 01:00 and so does its first refresh.
+- One minute after each full hour, the sky is refreshed even if the sources have not changed. The first refresh of a day, normally one minute after midnight, computes the course of the sun, its hour dots and the ridge rise and ridge set of the sun and of the moon for the new day, in a fraction of a second; where daylight saving time starts at midnight, that day starts at 01:00 and so does its first refresh.
 - The relief, and the ground and observer altitudes with it, is computed once per location, observer height and frame, then stored and reused after every restart. It is computed again in the background, in a few seconds, when one of them changes or when an update of the integration changes the computation.
 - The state of an image, the time it last changed, only moves when the drawing actually changes. Dashboards reload an image when it changes and when its access token is renewed, every 5 minutes.
 - The elevation tiles are downloaded once, during the setup; afterwards, the integration only downloads a tile again if it is missing from the cache. A setup still waiting for its tiles after 5 seconds, at startup for instance, is retried later while the download goes on in the background, so Home Assistant never waits for it.
@@ -334,7 +337,7 @@ actions:
 - SRTM describes the ground at a resolution of about 30 m, as measured in 2000: buildings, trees and reliefs narrower than that are not drawn.
 - The relief is searched up to 100 km away: farther summits, rarely visible above the nearer ridges, are not drawn.
 - The moon elevation published by Moon Astro does not include the atmospheric refraction, unlike the sun elevation of the Sun integration: near the horizon, the moon is drawn about half a degree lower than it appears.
-- The ridge rise, the ridge set and the course of the sun are computed by the integration for the configured location; the source entities only place the sun and the moon on the image and feed the elevation sensors and the binary sensors.
+- The ridge rise and ridge set of the sun and of the moon, and the course of the sun, are computed by the integration for the configured location; the source entities only place the sun and the moon on the image and feed the elevation sensors and the binary sensors. *Moon visible* follows the moon sources: with the elevation of Moon Astro, which leaves out the refraction, it turns on a few minutes after the moon ridge rise and off a few minutes before the moon ridge set.
 - The color scheme *Automatic* follows the dark mode of the dashboard in Chrome, Edge and Firefox. Safari and the companion app on Apple devices follow the dark mode of the device instead, and before Safari 27 (iOS 27 on iPhone and iPad) they always or sometimes keep the light mode colors while the device is in dark mode, so the lines can change from one load of the image to the next. Choose *Light* or *Dark* in the options to force a palette.
 - An image cannot read the colors of the dashboard theme: the theme colors are those of the default Home Assistant theme, so a custom theme is not followed. Choose custom colors to match it.
 
@@ -347,7 +350,7 @@ actions:
 - The diagnostics file is only generated when you download it and only leaves your machine if you share it:
   - the latitude and longitude are rounded to 0.1°, about 11 km of latitude, and the observer altitude to 100 m;
   - the current positions of the sun and the moon, and the elevations of the relief toward them, are rounded to 0.1°: published precisely along with the time, they would locate the observer within meters, on the principle of celestial navigation;
-  - it also holds the options, the source entity ids and the status of each (numeric, not numeric, unavailable, unknown or missing, without its value), the relief statistics (whether the elevation data covers the location, tiles used, data gaps, lines drawn, computation time, sizes), the status of the last update and the number of ridge crossings of the day, but no tile names;
+  - it also holds the options, the source entity ids and the status of each (numeric, not numeric, unavailable, unknown or missing, without its value), the relief statistics (whether the elevation data covers the location, tiles used, data gaps, lines drawn, computation time, sizes), the status of the last update and the number of ridge crossings of the sun and of the moon of the day, but no tile names;
   - the sections added by Home Assistant describe the installation (versions, operating system, time zone, other custom integrations): review the file before posting it publicly.
 - The logs never contain the precise location.
 
@@ -369,7 +372,7 @@ actions:
 - Renaming a source entity needs nothing: the entry follows the new entity id and reloads.
 - Repair issue about a missing source entity: a configured source entity no longer exists, after the removal of its integration for instance, or it is disabled. Enable it, or select another entity with *Reconfigure*.
 - Sun missing from the image, sun sensors unknown: the sun source entities are unavailable or not numeric. The *Solar azimuth* and *Solar elevation* sensors of the Sun integration are disabled by default; enable them.
-- Ridge rise or ridge set unknown: the sun does not cross the relief on that day (see [Entities](#entities)).
+- Ridge rise or ridge set unknown: the sun or the moon does not cross the relief that way on that day, which happens about once a month for the moon (see [Entities](#entities)).
 - Relief not matching the view: compare the *Ground altitude* sensor with the known altitude of the place. A gap of more than a few tens of meters, away from a summit or a cliff, points to a wrong location, such as a point on the opposite slope; correct it with *Reconfigure*.
 - Lines and times switching between dark and light from one refresh to the next, in Safari or the companion app on Apple devices: a bug of their rendering engine, fixed in Safari 27 and iOS 27 (see [Known limitations](#known-limitations)); update the system, or choose *Light* or *Dark* as color scheme in the options.
 - Lines or times too dark or too light for the dashboard, or not matching a custom theme: choose the color scheme, the other theme color or a custom color in the options.
@@ -407,6 +410,7 @@ Includes 27 languages: Arabic, Chinese (Simplified), Czech, Danish, Dutch, Engli
 - Elevation data: SRTM data courtesy of the U.S. Geological Survey, served as the [Mapzen terrain tiles](https://github.com/tilezen/joerd) (Skadi format) of the [Registry of Open Data on AWS](https://registry.opendata.aws/terrain-tiles/); the complete attribution of their sources is in the [Joerd documentation](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 - Sun glyph: *white-balance-sunny* of the [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, under the Apache License 2.0.
 - Course of the sun: [Astral](https://github.com/sffjunkie/astral), shipped with Home Assistant.
+- Position of the moon: the lunar theory ELP-2000/82 as truncated by Jean Meeus in *Astronomical Algorithms* (2nd edition, Willmann-Bell, 1998), chapter 47.
 - Relief model: the approach of the original `horizon_profile` script, marching rays from the observer and keeping the highest apparent elevation, corrected for the curvature of the Earth and the terrestrial refraction, then drawing the skyline, the nearer crests and the foreground spurs and gullies with strokes fading with the distance.
 - Images of this page: drawn by the integration itself, from the same elevation data.
 - Home Assistant community and reviewers

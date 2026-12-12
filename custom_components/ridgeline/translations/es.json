@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Elevación de la cresta hacia la luna"
       },
+      "moon_ridge_rise": {
+        "name": "Salida de la luna sobre la cresta"
+      },
+      "moon_ridge_set": {
+        "name": "Puesta de la luna sobre la cresta"
+      },
       "observer_altitude": {
         "name": "Altitud del observador"
       },
       "ridge_rise": {
-        "name": "Salida sobre la cresta"
+        "name": "Salida del sol sobre la cresta"
       },
       "ridge_set": {
-        "name": "Puesta sobre la cresta"
+        "name": "Puesta del sol sobre la cresta"
       },
       "sun_ridge_elevation": {
         "name": "Elevación de la cresta hacia el sol"

@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "גובה הרכס לכיוון הירח"
       },
+      "moon_ridge_rise": {
+        "name": "זריחת הירח מעל הרכס"
+      },
+      "moon_ridge_set": {
+        "name": "שקיעת הירח מאחורי הרכס"
+      },
       "observer_altitude": {
         "name": "גובה המשקיף מעל פני הים"
       },
       "ridge_rise": {
-        "name": "זריחה מעל הרכס"
+        "name": "זריחת השמש מעל הרכס"
       },
       "ridge_set": {
-        "name": "שקיעה מאחורי הרכס"
+        "name": "שקיעת השמש מאחורי הרכס"
       },
       "sun_ridge_elevation": {
         "name": "גובה הרכס לכיוון השמש"

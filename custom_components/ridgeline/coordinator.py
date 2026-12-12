@@ -5,10 +5,11 @@ a Store, keyed by a hash of the site, the frame and RELIEF_VERSION, so a
 restart or a reload with the same settings reuses it. The coordinator does
 not poll: a change of a source entity, and every full hour, schedule a
 refresh through a debouncer, which runs it RENDER_COOLDOWN_S later with every
-change made meanwhile. The course of the sun is computed in the executor by
-the first refresh of each local day: the hourly refresh brings it right
-after midnight, even where daylight saving time starts at midnight and that
-local time does not exist. A source entity renamed in the registry is
+change made meanwhile. The course of the sun, and the ridge crossings of the
+moon with moon sources, are computed in the executor by the first refresh of
+each local day: the hourly refresh brings them right after midnight, even
+where daylight saving time starts at midnight and that local time does not
+exist. A source entity renamed in the registry is
 followed: the entry data takes the new entity id and the entry reloads.
 
 Two repair issues report what the user can fix:
@@ -20,7 +21,7 @@ Two repair issues report what the user can fix:
 import asyncio
 from collections.abc import Coroutine
 from dataclasses import asdict, dataclass
-from datetime import datetime
+from datetime import date, datetime, tzinfo
 import hashlib
 import json
 import logging
@@ -61,7 +62,15 @@ from .const import (
     STORAGE_VERSION,
 )
 from .downloader import RidgelineDownloadError, async_ensure_tiles, error_cause
-from .ephemeris import SUN_SEMI_DIAMETER_DEG, Crossing, DayCourse, clears, day_course
+from .ephemeris import (
+    MOON_SEMI_DIAMETER_DEG,
+    SUN_SEMI_DIAMETER_DEG,
+    DayCourse,
+    RidgeCrossings,
+    clears,
+    day_course,
+    moon_crossings,
+)
 from .models import Frame, Position, Relief, Site
 from .relief import compute_relief
 from .render import Scene, Style
@@ -69,9 +78,6 @@ from .terrain import TerrainError, TileKey, tile_keys
 
 _LOGGER = logging.getLogger(__name__)
 
-# Mean apparent radius of the moon: its upper limb shows that far above the
-# centre.
-_MOON_SEMI_DIAMETER_DEG: Final = 0.259
 # Decimal places of the ridge elevations: the profile is rounded to 0.01
 # degree, so more decimals would only record interpolation noise.
 _RIDGE_DECIMALS: Final = 2
@@ -84,9 +90,14 @@ _SOURCE_MISSING: Final = "source_missing"
 _RELIEF_FAILED: Final = "relief_failed"
 
 
-def _moment(crossing: Crossing | None) -> datetime | None:
-    """Return the moment of a ridge crossing, None without one."""
-    return None if crossing is None else crossing.moment
+def _moment(course: RidgeCrossings | None, rising: bool) -> datetime | None:
+    """Return the moment of the ridge rise or set of a course, None without one."""
+    return (
+        None
+        if course is None
+        or (crossing := course.ridge_rise if rising else course.ridge_set) is None
+        else crossing.moment
+    )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -94,11 +105,13 @@ class RidgelineSky(Scene):
     """Scene of the sky against the relief, angles in degrees.
 
     sun and moon are None while a source is missing or not numeric; course
-    is the sun course of the local day and the ridge values are None until
-    the relief exists. A body is visible when its upper limb clears the
-    ridge by the visibility margin.
+    is the sun course of the local day and moon_course the ridge crossings
+    of the moon that day, None without moon sources; both and the ridge
+    values are None until the relief exists. A body is visible when its
+    upper limb clears the ridge by the visibility margin.
     """
 
+    moon_course: RidgeCrossings | None
     sun_ridge_elevation: float | None
     moon_ridge_elevation: float | None
     sun_visible: bool | None
@@ -107,12 +120,22 @@ class RidgelineSky(Scene):
     @property
     def ridge_rise(self) -> datetime | None:
         """Return the first appearance of the sun above the relief today."""
-        return None if self.course is None else _moment(self.course.ridge_rise)
+        return _moment(self.course, rising=True)
 
     @property
     def ridge_set(self) -> datetime | None:
         """Return the last disappearance of the sun behind the relief today."""
-        return None if self.course is None else _moment(self.course.ridge_set)
+        return _moment(self.course, rising=False)
+
+    @property
+    def moon_ridge_rise(self) -> datetime | None:
+        """Return the first appearance of the moon above the relief today."""
+        return _moment(self.moon_course, rising=True)
+
+    @property
+    def moon_ridge_set(self) -> datetime | None:
+        """Return the last disappearance of the moon behind the relief today."""
+        return _moment(self.moon_course, rising=False)
 
 
 type RidgelineConfigEntry = ConfigEntry[RidgelineCoordinator]
@@ -230,6 +253,7 @@ class RidgelineCoordinator(DataUpdateCoordinator[RidgelineSky]):
         ).hexdigest()
         self._tiles: dict[TileKey, Path] = {}
         self._course: DayCourse | None = None
+        self._moon_course: RidgeCrossings | None = None
 
     @override
     async def _async_setup(self) -> None:
@@ -293,24 +317,21 @@ class RidgelineCoordinator(DataUpdateCoordinator[RidgelineSky]):
         }
         self._async_update_source_issue()
         zone = dt_util.get_default_time_zone()
-        # The course is cached for the local day; it exists only with a relief.
+        # The courses are cached for the local day; they exist only with a
+        # relief.
         if (relief := self.relief) is not None and (
             today := dt_util.now(zone).date()
         ) != (self._course and self._course.day):
-            self._course = await self.hass.async_add_executor_job(
-                day_course,
-                self.site.latitude,
-                self.site.longitude,
-                relief.observer_altitude,
-                today,
-                zone,
-                relief.horizon,
+            courses = await self.hass.async_add_executor_job(
+                self._day_courses, relief, today, zone
             )
+            self._course, self._moon_course = courses
             _LOGGER.debug(
-                "Sun course of %s computed for %s: %s ridge crossings",
+                "Courses of %s computed for %s: %s ridge crossings of the sun, %s of"
+                " the moon",
                 self.config_entry.title,
                 today,
-                len(self._course.crossings),
+                *(course and len(course.crossings) for course in courses),
             )
         sun = _position(values, CONF_SUN_AZIMUTH_ENTITY, CONF_SUN_ELEVATION_ENTITY)
         moon = _position(values, CONF_MOON_AZIMUTH_ENTITY, CONF_MOON_ELEVATION_ENTITY)
@@ -318,7 +339,7 @@ class RidgelineCoordinator(DataUpdateCoordinator[RidgelineSky]):
             _against_relief(relief, position, semi_diameter - self.margin)
             for position, semi_diameter in (
                 (sun, SUN_SEMI_DIAMETER_DEG),
-                (moon, _MOON_SEMI_DIAMETER_DEG),
+                (moon, MOON_SEMI_DIAMETER_DEG),
             )
         )
         return RidgelineSky(
@@ -326,11 +347,31 @@ class RidgelineCoordinator(DataUpdateCoordinator[RidgelineSky]):
             moon=moon,
             moon_tilt=values.get(CONF_MOON_TILT_ENTITY),
             course=self._course,
+            moon_course=self._moon_course,
             zone=zone,
             sun_ridge_elevation=sun_ridge,
             moon_ridge_elevation=moon_ridge,
             sun_visible=sun_visible,
             moon_visible=moon_visible,
+        )
+
+    def _day_courses(
+        self, relief: Relief, day: date, zone: tzinfo
+    ) -> tuple[DayCourse, RidgeCrossings | None]:
+        """Return the sun course and, with moon sources, the moon crossings of a day.
+
+        Runs in the executor.
+        """
+        arguments = (
+            self.site.latitude,
+            self.site.longitude,
+            relief.observer_altitude,
+            day,
+            zone,
+            relief.horizon,
+        )
+        return day_course(*arguments), (
+            moon_crossings(*arguments) if self.has_moon else None
         )
 
     def _issue_id(self, key: str) -> str:

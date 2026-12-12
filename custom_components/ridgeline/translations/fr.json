@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Hauteur de la crête vers la lune"
       },
+      "moon_ridge_rise": {
+        "name": "Lever de la lune sur la crête"
+      },
+      "moon_ridge_set": {
+        "name": "Coucher de la lune sur la crête"
+      },
       "observer_altitude": {
         "name": "Altitude de l’observateur"
       },
       "ridge_rise": {
-        "name": "Lever sur la crête"
+        "name": "Lever du soleil sur la crête"
       },
       "ridge_set": {
-        "name": "Coucher sur la crête"
+        "name": "Coucher du soleil sur la crête"
       },
       "sun_ridge_elevation": {
         "name": "Hauteur de la crête vers le soleil"

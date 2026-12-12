@@ -24,8 +24,10 @@ from .conftest import (
 )
 from .synthetic import SITE, VOID_SITE
 
-RIDGE_RISE = "sensor.ridgeline_ridge_rise"
-RIDGE_SET = "sensor.ridgeline_ridge_set"
+RIDGE_RISE = "sensor.ridgeline_sun_ridge_rise"
+RIDGE_SET = "sensor.ridgeline_sun_ridge_set"
+MOON_RISE = "sensor.ridgeline_moon_ridge_rise"
+MOON_SET = "sensor.ridgeline_moon_ridge_set"
 SUN_RIDGE = "sensor.ridgeline_ridge_elevation_toward_the_sun"
 MOON_RIDGE = "sensor.ridgeline_ridge_elevation_toward_the_moon"
 GROUND = "sensor.ridgeline_ground_altitude"
@@ -66,8 +68,20 @@ async def test_values_follow_sources(
     assert (course := mock_config_entry.runtime_data.data.course) is not None
     assert (rise := course.ridge_rise) is not None
     assert (sunset := course.ridge_set) is not None
-    assert dt_util.parse_datetime(hass.states.get(RIDGE_RISE).state) == rise.moment
-    assert dt_util.parse_datetime(hass.states.get(RIDGE_SET).state) == sunset.moment
+    assert (moon_course := mock_config_entry.runtime_data.data.moon_course) is not None
+    assert (moonrise := moon_course.ridge_rise) is not None
+    assert {
+        entity_id: dt_util.parse_datetime(hass.states.get(entity_id).state)
+        for entity_id in (RIDGE_RISE, RIDGE_SET, MOON_RISE)
+    } == {
+        RIDGE_RISE: rise.moment,
+        RIDGE_SET: sunset.moment,
+        MOON_RISE: moonrise.moment,
+    }
+    # The moon of the day only rises: it went behind the relief before
+    # midnight.
+    assert moon_course.ridge_set is None
+    assert hass.states.get(MOON_SET).state == STATE_UNKNOWN
     assert rise.moment < sunset.moment
     assert {
         entity_id: float(hass.states.get(entity_id).state)

@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Elevação da crista na direção da lua"
       },
+      "moon_ridge_rise": {
+        "name": "Nascer da lua sobre a crista"
+      },
+      "moon_ridge_set": {
+        "name": "Pôr da lua sobre a crista"
+      },
       "observer_altitude": {
         "name": "Altitude do observador"
       },
       "ridge_rise": {
-        "name": "Nascer sobre a crista"
+        "name": "Nascer do sol sobre a crista"
       },
       "ridge_set": {
-        "name": "Pôr sobre a crista"
+        "name": "Pôr do sol sobre a crista"
       },
       "sun_ridge_elevation": {
         "name": "Elevação da crista na direção do sol"

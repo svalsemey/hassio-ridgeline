@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Kamhoogte richting maan"
       },
+      "moon_ridge_rise": {
+        "name": "Maansopkomst boven de kam"
+      },
+      "moon_ridge_set": {
+        "name": "Maansondergang achter de kam"
+      },
       "observer_altitude": {
         "name": "Hoogte van de waarnemer boven zeeniveau"
       },
       "ridge_rise": {
-        "name": "Opkomst boven de kam"
+        "name": "Zonsopkomst boven de kam"
       },
       "ridge_set": {
-        "name": "Ondergang achter de kam"
+        "name": "Zonsondergang achter de kam"
       },
       "sun_ridge_elevation": {
         "name": "Kamhoogte richting zon"

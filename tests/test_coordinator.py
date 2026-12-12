@@ -71,11 +71,18 @@ async def test_sky(coordinator: RidgelineCoordinator) -> None:
     assert sky.course.day == date(2026, 6, 21)
     assert (rise := sky.course.ridge_rise) is not None
     assert (set_ := sky.course.ridge_set) is not None
+    assert sky.moon_course is not None
+    assert sky.moon_course.day == date(2026, 6, 21)
+    # The moon of the day only rises: it went behind the relief before
+    # midnight.
+    assert (moon_rise := sky.moon_course.ridge_rise) is not None
+    assert sky.moon_course.ridge_set is None
     assert sky == RidgelineSky(
         sun=(135.0, 35.0),
         moon=(220.0, 20.0),
         moon_tilt=-30.0,
         course=sky.course,
+        moon_course=sky.moon_course,
         zone=dt_util.get_default_time_zone(),
         sun_ridge_elevation=round(relief.horizon(135.0), 2),
         moon_ridge_elevation=round(relief.horizon(220.0), 2),
@@ -84,6 +91,7 @@ async def test_sky(coordinator: RidgelineCoordinator) -> None:
     )
     assert (sky.ridge_rise, sky.ridge_set) == (rise.moment, set_.moment)
     assert rise.moment < set_.moment
+    assert (sky.moon_ridge_rise, sky.moon_ridge_set) == (moon_rise.moment, None)
     assert coordinator.has_moon
     assert coordinator.sources == dict(
         zip(SOURCE_ENTITY_KEYS, SOURCE_STATES, strict=True)
@@ -104,18 +112,24 @@ async def test_sky(coordinator: RidgelineCoordinator) -> None:
     ],
 )
 def test_sky_without_crossing(course: DayCourse | None) -> None:
-    """Test that a sky without a course or crossings has no ridge rise or set."""
+    """Test that a sky without courses or crossings has no ridge rise or set."""
     sky = RidgelineSky(
         sun=None,
         moon=None,
         moon_tilt=None,
         course=course,
+        moon_course=course,
         sun_ridge_elevation=None,
         moon_ridge_elevation=None,
         sun_visible=None,
         moon_visible=None,
     )
-    assert (sky.ridge_rise, sky.ridge_set) == (None, None)
+    assert (
+        sky.ridge_rise,
+        sky.ridge_set,
+        sky.moon_ridge_rise,
+        sky.moon_ridge_set,
+    ) == (None, None, None, None)
 
 
 async def test_hidden_bodies(
@@ -226,6 +240,8 @@ async def test_course_after_midnight(
     assert (course := coordinator.data.course) is not None
     assert course.day == date(2026, 6, 22)
     assert course.hours[0][0].isoformat() == "2026-06-22T00:00:00+02:00"
+    assert (moon_course := coordinator.data.moon_course) is not None
+    assert moon_course.day == date(2026, 6, 22)
 
 
 async def test_course_without_midnight(

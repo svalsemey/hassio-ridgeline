@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Výška hřebene ve směru Měsíce"
       },
+      "moon_ridge_rise": {
+        "name": "Východ Měsíce nad hřebenem"
+      },
+      "moon_ridge_set": {
+        "name": "Západ Měsíce za hřeben"
+      },
       "observer_altitude": {
         "name": "Nadmořská výška pozorovatele"
       },
       "ridge_rise": {
-        "name": "Východ nad hřebenem"
+        "name": "Východ Slunce nad hřebenem"
       },
       "ridge_set": {
-        "name": "Západ za hřeben"
+        "name": "Západ Slunce za hřeben"
       },
       "sun_ridge_elevation": {
         "name": "Výška hřebene ve směru Slunce"

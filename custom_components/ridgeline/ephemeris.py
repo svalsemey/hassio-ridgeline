@@ -1,21 +1,22 @@
-"""Sun course and ridge crossings of a civil day.
+"""Sun course and ridge crossings of the sun and of the moon over a civil day.
 
 The geometric position of the sun comes from astral 2.2, which Home Assistant
-ships (NOAA algorithm, within 1.5 arcminutes of VSOP87); the atmospheric
-refraction is added here with the Sæmundsson formula at the standard pressure
-of the site, as astral's own refraction ignores the altitude. Moments are
-always handed to astral in UTC: it combines the calendar date of an aware
-datetime with its UTC time of day, which shifts the moments between local and
-UTC midnight by one day.
+ships (NOAA algorithm, within 1.5 arcminutes of VSOP87), and the one of the
+moon from lunar.py; the atmospheric refraction is added here with the
+Sæmundsson formula at the standard pressure of the site, as astral's own
+refraction ignores the altitude. Moments are always handed to astral in UTC:
+it combines the calendar date of an aware datetime with its UTC time of day,
+which shifts the moments between local and UTC midnight by one day.
 
-A single scanner finds the ridge crossings: the margin of the upper limb over
-the relief is sampled every SCAN_STEP across the civil day, which lasts 23 or
-25 hours when the zone changes its offset, and each sign change is bisected to
-PRECISION. Polar days and nights simply yield no crossing.
+A single scanner finds the ridge crossings of both bodies: the margin of the
+upper limb over the relief is sampled every SCAN_STEP across the civil day,
+which lasts 23 or 25 hours when the zone changes its offset, and each sign
+change is bisected to PRECISION. Polar days and nights, and the days the
+moon stays up or down, simply yield no crossing.
 """
 
 from bisect import bisect_left
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from functools import partial
@@ -26,18 +27,21 @@ from typing import Final
 from astral import Observer
 from astral.sun import zenith_and_azimuth
 
+from .lunar import moon_topocentric
 from .models import Position
 
-# Apparent radius of the sun: its upper limb shows SUN_SEMI_DIAMETER_DEG
-# above the centre.
+# Apparent radii of the sun and of the moon: their upper limb shows that far
+# above their centre. The moon takes its mean radius, which ranges from 0.245
+# to 0.279 degree between apogee and perigee.
 SUN_SEMI_DIAMETER_DEG: Final = 0.267
+MOON_SEMI_DIAMETER_DEG: Final = 0.259
 # Air temperature of the refraction, the standard conditions of the
 # Sæmundsson formula being 1010 hPa and 10 °C.
 REFRACTION_TEMPERATURE_C: Final = 10.0
 # Spacing of the course points drawn on the panorama.
 COURSE_STEP: Final = timedelta(minutes=10)
-# The sun moves half a degree in two minutes: a ridge notch narrower than
-# that may be skipped by the scan.
+# The sun and the moon move half a degree in about two minutes: a ridge notch
+# narrower than that may be skipped by the scan.
 SCAN_STEP: Final = timedelta(minutes=2)
 # astral ignores the fraction of a second, so the bisection stops there.
 PRECISION: Final = timedelta(seconds=1)
@@ -45,10 +49,10 @@ PRECISION: Final = timedelta(seconds=1)
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Crossing:
-    """Moment the upper limb of the sun crosses the relief.
+    """Moment the upper limb of the sun or of the moon crosses the relief.
 
     rising is True when the limb appears above the relief; azimuth and
-    elevation are the apparent position of the sun centre at that moment.
+    elevation are the apparent position of the body centre at that moment.
     """
 
     moment: datetime
@@ -58,32 +62,40 @@ class Crossing:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class DayCourse:
-    """Course of the sun over a local civil day.
+class RidgeCrossings:
+    """Ridge crossings of the upper limb of a body over a local civil day.
 
-    track holds the apparent positions every COURSE_STEP from local midnight
-    to the next one, both included; hours the aware local time and position
-    of every full local hour of the day (23 or 25 on daylight saving days);
-    crossings every ridge crossing of the upper limb, in order.
+    crossings holds every crossing of the day, in order.
     """
 
     day: date
-    track: tuple[Position, ...]
-    hours: tuple[tuple[datetime, float, float], ...]
     crossings: tuple[Crossing, ...]
 
     @property
     def ridge_rise(self) -> Crossing | None:
-        """Return the first appearance of the sun above the relief."""
+        """Return the first appearance of the body above the relief."""
         return next((crossing for crossing in self.crossings if crossing.rising), None)
 
     @property
     def ridge_set(self) -> Crossing | None:
-        """Return the last disappearance of the sun behind the relief."""
+        """Return the last disappearance of the body behind the relief."""
         return next(
             (crossing for crossing in reversed(self.crossings) if not crossing.rising),
             None,
         )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class DayCourse(RidgeCrossings):
+    """Course of the sun over a local civil day, with its ridge crossings.
+
+    track holds the apparent positions every COURSE_STEP from local midnight
+    to the next one, both included; hours the aware local time and position
+    of every full local hour of the day (23 or 25 on daylight saving days).
+    """
+
+    track: tuple[Position, ...]
+    hours: tuple[tuple[datetime, float, float], ...]
 
 
 def clears(
@@ -124,6 +136,11 @@ def refraction(geometric: float, pressure_hpa: float) -> float:
     )
 
 
+def _refracted(position: Position, pressure_hpa: float) -> Position:
+    """Return a geometric position raised by the refraction at a pressure."""
+    return position[0], position[1] + refraction(position[1], pressure_hpa)
+
+
 def sun_position(
     latitude: float, longitude: float, moment: datetime, pressure_hpa: float
 ) -> Position:
@@ -136,7 +153,18 @@ def sun_position(
         moment.astimezone(UTC),
         with_refraction=False,
     )
-    return azimuth, (geometric := 90 - zenith) + refraction(geometric, pressure_hpa)
+    return _refracted((azimuth, 90 - zenith), pressure_hpa)
+
+
+def moon_position(
+    latitude: float, longitude: float, moment: datetime, pressure_hpa: float
+) -> Position:
+    """Return the apparent azimuth and elevation (degrees) of the moon centre.
+
+    The position is seen from the ground, lowered by the parallax; moment
+    must be aware, and a zero pressure gives the geometric position.
+    """
+    return _refracted(moon_topocentric(latitude, longitude, moment), pressure_hpa)
 
 
 def civil_day(day: date, zone: tzinfo) -> tuple[datetime, datetime]:
@@ -161,25 +189,29 @@ def _moments(start: datetime, end: datetime, step: timedelta) -> list[datetime]:
 def _crossings(
     position: Callable[[datetime], Position],
     horizon: Callable[[float], float],
-    moments: Iterable[datetime],
+    bounds: tuple[datetime, datetime],
+    semi_diameter: float,
 ) -> Iterator[Crossing]:
-    """Yield the crossings of the upper limb between consecutive moments.
+    """Yield the crossings of the upper limb of a body between two moments.
 
-    Visibility is compared between consecutive moments, so a hidden or
-    visible spell shorter than their spacing is missed; each change is
-    bisected down to the first PRECISION tick showing the new visibility.
+    Visibility is compared every SCAN_STEP, so a hidden or visible spell
+    shorter than that is missed; each change is bisected down to the first
+    PRECISION tick showing the new visibility.
     """
+
+    def visible(moment: datetime) -> bool:
+        """Tell whether the upper limb clears the relief at a moment."""
+        return clears(horizon, position(moment), semi_diameter)
+
     for (start, before), (end, rising) in pairwise(
-        (moment, clears(horizon, position(moment))) for moment in moments
+        (moment, visible(moment)) for moment in _moments(*bounds, SCAN_STEP)
     ):
         if before != rising:
             moment = start + PRECISION * bisect_left(
                 range((end - start) // PRECISION),
                 True,
                 lo=1,
-                key=lambda tick: (
-                    clears(horizon, position(start + PRECISION * tick)) == rising
-                ),
+                key=lambda tick: visible(start + PRECISION * tick) == rising,
             )
             azimuth, elevation = position(moment)
             yield Crossing(
@@ -203,7 +235,7 @@ def day_course(
     position = partial(
         sun_position, latitude, longitude, pressure_hpa=pressure(altitude)
     )
-    start, end = civil_day(day, zone)
+    start, end = bounds = civil_day(day, zone)
     track = {moment: position(moment) for moment in _moments(start, end, COURSE_STEP)}
     return DayCourse(
         day=day,
@@ -213,5 +245,35 @@ def day_course(
             for moment, point in track.items()
             if moment < end and (local := moment.astimezone(zone)).minute == 0
         ),
-        crossings=tuple(_crossings(position, horizon, _moments(start, end, SCAN_STEP))),
+        crossings=tuple(_crossings(position, horizon, bounds, SUN_SEMI_DIAMETER_DEG)),
+    )
+
+
+def moon_crossings(
+    latitude: float,
+    longitude: float,
+    altitude: float,
+    day: date,
+    zone: tzinfo,
+    horizon: Callable[[float], float],
+) -> RidgeCrossings:
+    """Return the ridge crossings of the moon over a local day.
+
+    altitude (m) sets the pressure of the refraction; horizon gives the
+    apparent relief angle toward an azimuth. As the moon rises about 50
+    minutes later every day, a day may hold its set before its rise, or only
+    one of them.
+    """
+    return RidgeCrossings(
+        day=day,
+        crossings=tuple(
+            _crossings(
+                partial(
+                    moon_position, latitude, longitude, pressure_hpa=pressure(altitude)
+                ),
+                horizon,
+                civil_day(day, zone),
+                MOON_SEMI_DIAMETER_DEG,
+            )
+        ),
     )

@@ -31,11 +31,11 @@
       'voids': 599,
     }),
     'sky': dict({
-      'crossings': 2,
       'moon': list([
         220.0,
         20.0,
       ]),
+      'moon_crossings': 1,
       'moon_ridge_elevation': 7.6,
       'moon_tilt': -30.0,
       'moon_visible': True,
@@ -43,6 +43,7 @@
         135.0,
         35.0,
       ]),
+      'sun_crossings': 2,
       'sun_ridge_elevation': 16.2,
       'sun_visible': True,
     }),

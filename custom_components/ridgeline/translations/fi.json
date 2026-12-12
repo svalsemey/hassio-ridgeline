@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Harjanteen korkeuskulma kuun suunnassa"
       },
+      "moon_ridge_rise": {
+        "name": "Kuun nousu harjanteen takaa"
+      },
+      "moon_ridge_set": {
+        "name": "Kuun lasku harjanteen taakse"
+      },
       "observer_altitude": {
         "name": "Havainnoijan korkeus merenpinnasta"
       },
       "ridge_rise": {
-        "name": "Nousu harjanteen takaa"
+        "name": "Auringon nousu harjanteen takaa"
       },
       "ridge_set": {
-        "name": "Lasku harjanteen taakse"
+        "name": "Auringon lasku harjanteen taakse"
       },
       "sun_ridge_elevation": {
         "name": "Harjanteen korkeuskulma auringon suunnassa"

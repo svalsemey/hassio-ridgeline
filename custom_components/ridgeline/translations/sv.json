@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Kamhöjd mot månen"
       },
+      "moon_ridge_rise": {
+        "name": "Månuppgång över kammen"
+      },
+      "moon_ridge_set": {
+        "name": "Månnedgång bakom kammen"
+      },
       "observer_altitude": {
         "name": "Observatörens höjd över havet"
       },
       "ridge_rise": {
-        "name": "Uppgång över kammen"
+        "name": "Soluppgång över kammen"
       },
       "ridge_set": {
-        "name": "Nedgång bakom kammen"
+        "name": "Solnedgång bakom kammen"
       },
       "sun_ridge_elevation": {
         "name": "Kamhöjd mot solen"

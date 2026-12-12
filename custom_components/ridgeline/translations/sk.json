@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Výška hrebeňa v smere Mesiaca"
       },
+      "moon_ridge_rise": {
+        "name": "Východ Mesiaca nad hrebeňom"
+      },
+      "moon_ridge_set": {
+        "name": "Západ Mesiaca za hrebeň"
+      },
       "observer_altitude": {
         "name": "Nadmorská výška pozorovateľa"
       },
       "ridge_rise": {
-        "name": "Východ nad hrebeňom"
+        "name": "Východ Slnka nad hrebeňom"
       },
       "ridge_set": {
-        "name": "Západ za hrebeň"
+        "name": "Západ Slnka za hrebeň"
       },
       "sun_ridge_elevation": {
         "name": "Výška hrebeňa v smere Slnka"

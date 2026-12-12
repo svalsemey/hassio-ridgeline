@@ -185,6 +185,12 @@
       "moon_ridge_elevation": {
         "name": "月亮方向的山脊高度角"
       },
+      "moon_ridge_rise": {
+        "name": "山脊月出"
+      },
+      "moon_ridge_set": {
+        "name": "山脊月落"
+      },
       "observer_altitude": {
         "name": "观测者海拔"
       },

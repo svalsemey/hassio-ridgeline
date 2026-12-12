@@ -185,14 +185,20 @@
       "moon_ridge_elevation": {
         "name": "Ay yönünde sırt yüksekliği"
       },
+      "moon_ridge_rise": {
+        "name": "Ay'ın sırttan doğuşu"
+      },
+      "moon_ridge_set": {
+        "name": "Ay'ın sırta batışı"
+      },
       "observer_altitude": {
         "name": "Gözlemci rakımı"
       },
       "ridge_rise": {
-        "name": "Sırttan doğuş"
+        "name": "Güneş'in sırttan doğuşu"
       },
       "ridge_set": {
-        "name": "Sırta batış"
+        "name": "Güneş'in sırta batışı"
       },
       "sun_ridge_elevation": {
         "name": "Güneş yönünde sırt yüksekliği"

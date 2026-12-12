@@ -185,6 +185,12 @@
       "moon_ridge_elevation": {
         "name": "月方向の稜線の高度角"
       },
+      "moon_ridge_rise": {
+        "name": "稜線の月の出"
+      },
+      "moon_ridge_set": {
+        "name": "稜線の月の入り"
+      },
       "observer_altitude": {
         "name": "観測者の標高"
       },

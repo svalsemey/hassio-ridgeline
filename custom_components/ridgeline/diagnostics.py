@@ -31,7 +31,7 @@ from .models import Relief
 _LOCATION_DECIMALS: Final[Mapping[str, int]] = {CONF_LATITUDE: 1, CONF_LONGITUDE: 1}
 # Fields of the sky left out: the course is summarized, the zone is in the
 # sections added by Home Assistant.
-_SKY_OMITTED: Final = frozenset({"course", "zone"})
+_SKY_OMITTED: Final = frozenset({"course", "moon_course", "zone"})
 
 
 def _rounded(value: object) -> object:
@@ -77,14 +77,17 @@ def _relief_diagnostics(relief: Relief) -> dict[str, Any]:
 
 
 def _sky_diagnostics(sky: RidgelineSky) -> dict[str, Any]:
-    """Describe the sky with rounded angles and the number of ridge crossings."""
+    """Describe the sky with rounded angles and the ridge crossings of each body."""
     return {
         **{
             field.name: _rounded(getattr(sky, field.name))
             for field in fields(sky)
             if field.name not in _SKY_OMITTED
         },
-        "crossings": None if sky.course is None else len(sky.course.crossings),
+        **{
+            f"{body}_crossings": None if course is None else len(course.crossings)
+            for body, course in (("sun", sky.course), ("moon", sky.moon_course))
+        },
     }
 
 

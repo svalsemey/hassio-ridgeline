@@ -3,6 +3,10 @@
  - ridge_rise / ridge_set: first appearance and last disappearance of the
    upper limb of the sun above the relief today (local civil day), unknown on
    a day the sun stays hidden or never sets behind the relief;
+ - moon_ridge_rise / moon_ridge_set: the same for the moon, whose position
+   the integration computes for the whole day; a day may hold its set before
+   its rise, or only one of them, as the moon rises about 50 minutes later
+   every day;
  - sun_ridge_elevation / moon_ridge_elevation: apparent elevation of the
    relief toward the current azimuth of the sun or the moon, the height the
    body must clear to be seen;
@@ -17,8 +21,8 @@
 The two altitudes are constants of the configuration, hence diagnostic
 entities.
 
-The moon sensor is only created when the entry has moon sources, and removed
-when a reconfiguration takes them away.
+The moon sensors are only created when the entry has moon sources, and
+removed when a reconfiguration takes them away.
 """
 
 from collections.abc import Callable
@@ -69,8 +73,14 @@ SENSORS: Final = (
             translation_key=key,
             device_class=SensorDeviceClass.TIMESTAMP,
             value_fn=attrgetter(f"data.{key}"),
+            requires_moon=requires_moon,
         )
-        for key in ("ridge_rise", "ridge_set")
+        for key, requires_moon in (
+            ("ridge_rise", False),
+            ("ridge_set", False),
+            ("moon_ridge_rise", True),
+            ("moon_ridge_set", True),
+        )
     ),
     *(
         RidgelineSensorEntityDescription(
