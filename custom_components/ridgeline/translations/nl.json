@@ -71,7 +71,11 @@
           "relief_color": "Reliëfkleur",
           "relief_custom_color": "Aangepaste reliëfkleur",
           "relief_width": "Lijndikte van het reliëf",
+          "show_sun": "Zon tonen",
+          "show_moon": "Maan tonen",
+          "body_size": "Grootte van de zon en de maan",
           "show_course": "Zonnebaan tonen",
+          "show_hour_dots": "Uurstippen tonen",
           "course_color": "Kleur van de zonnebaan",
           "course_custom_color": "Aangepaste kleur van de zonnebaan",
           "show_ridge_times": "Tijden bij de kam tonen",
@@ -84,7 +88,11 @@
           "relief_color": "Kleur van de reliëflijnen.",
           "relief_custom_color": "Kleur naar keuze voor de reliëflijnen.",
           "relief_width": "Dikte van de reliëflijnen, van 1 (dunst) tot 10 (dikst); nabije lijnen blijven dikker dan verre.",
-          "show_course": "Tekent de weg van de zon over de dag, met een stip op elk heel uur.",
+          "show_sun": "Tekent de zon op de afbeeldingen. Schakel deze optie uit om je eigen pictogram eroverheen te leggen, geplaatst met de positiesensoren van de zon.",
+          "show_moon": "Tekent de maan op de afbeeldingen, met het verlichte deel naar de zon gericht. Schakel deze optie uit om je eigen pictogram eroverheen te leggen, geplaatst met de positiesensoren van de maan.",
+          "body_size": "Diameter van de zon en de maan op de afbeeldingen, in graden. Aan de hemel zijn beide ongeveer 0,5° breed: de standaardgrootte van 5° maakt ze op een dashboard beter zichtbaar en makkelijker aan te tikken. De bedekkingssensoren gebruiken deze grootte ook als de zon of de maan niet wordt getekend.",
+          "show_course": "Tekent de weg van de zon over de dag.",
+          "show_hour_dots": "Markeert elk heel uur op de zonnebaan met een stip.",
           "course_color": "Kleur van de zonnebaan en de uurstippen.",
           "course_custom_color": "Kleur naar keuze voor de zonnebaan en de uurstippen.",
           "show_ridge_times": "Schrijft de tijden waarop de zon boven het reliëf opkomt en erachter ondergaat, boven de punten waar ze de kam kruist.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "De hoogtetegels konden niet worden gedownload ({error}). Controleer of Home Assistant s3.amazonaws.com kan bereiken en probeer het opnieuw.",
+      "invalid_body_size": "Voer een grootte van de zon en de maan van 2 tot 10° in.",
       "invalid_observer_height": "Voer een waarnemershoogte van 0 tot 500 m in.",
       "invalid_relief_width": "Voer een lijndikte van het reliëf van 1 tot 10 in.",
       "moon_incomplete": "Voor de maan zijn zowel het azimut als de hoogte nodig.",
@@ -124,7 +133,11 @@
           "relief_color": "Reliëfkleur",
           "relief_custom_color": "Aangepaste reliëfkleur",
           "relief_width": "Lijndikte van het reliëf",
+          "show_sun": "Zon tonen",
+          "show_moon": "Maan tonen",
+          "body_size": "Grootte van de zon en de maan",
           "show_course": "Zonnebaan tonen",
+          "show_hour_dots": "Uurstippen tonen",
           "course_color": "Kleur van de zonnebaan",
           "course_custom_color": "Aangepaste kleur van de zonnebaan",
           "show_ridge_times": "Tijden bij de kam tonen",
@@ -142,7 +155,11 @@
           "relief_color": "Kleur van de reliëflijnen.",
           "relief_custom_color": "Kleur naar keuze voor de reliëflijnen.",
           "relief_width": "Dikte van de reliëflijnen, van 1 (dunst) tot 10 (dikst); nabije lijnen blijven dikker dan verre.",
-          "show_course": "Tekent de weg van de zon over de dag, met een stip op elk heel uur.",
+          "show_sun": "Tekent de zon op de afbeeldingen. Schakel deze optie uit om je eigen pictogram eroverheen te leggen, geplaatst met de positiesensoren van de zon.",
+          "show_moon": "Tekent de maan op de afbeeldingen, met het verlichte deel naar de zon gericht. Schakel deze optie uit om je eigen pictogram eroverheen te leggen, geplaatst met de positiesensoren van de maan.",
+          "body_size": "Diameter van de zon en de maan op de afbeeldingen, in graden. Aan de hemel zijn beide ongeveer 0,5° breed: de standaardgrootte van 5° maakt ze op een dashboard beter zichtbaar en makkelijker aan te tikken. De bedekkingssensoren gebruiken deze grootte ook als de zon of de maan niet wordt getekend.",
+          "show_course": "Tekent de weg van de zon over de dag.",
+          "show_hour_dots": "Markeert elk heel uur op de zonnebaan met een stip.",
           "course_color": "Kleur van de zonnebaan en de uurstippen.",
           "course_custom_color": "Kleur naar keuze voor de zonnebaan en de uurstippen.",
           "show_ridge_times": "Schrijft de tijden waarop de zon boven het reliëf opkomt en erachter ondergaat, boven de punten waar ze de kam kruist.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Voer een grootte van de zon en de maan van 2 tot 10° in.",
       "invalid_frame": "Deze uitsnede kan niet worden getekend: voer de azimuts in hele graden in en kies voor de bovenrand een grotere hoogte dan voor de onderrand.",
       "invalid_relief_width": "Voer een lijndikte van het reliëf van 1 tot 10 in."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Terreinhoogte"
       },
+      "moon_masking": {
+        "name": "Bedekking van de maan"
+      },
       "moon_ridge_elevation": {
         "name": "Kamhoogte richting maan"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Maansondergang achter de kam"
+      },
+      "moon_tilt": {
+        "name": "Kanteling van de maan"
+      },
+      "moon_x_position": {
+        "name": "X-positie van de maan"
+      },
+      "moon_y_position": {
+        "name": "Y-positie van de maan"
       },
       "observer_altitude": {
         "name": "Hoogte van de waarnemer boven zeeniveau"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Zonsondergang achter de kam"
       },
+      "sun_masking": {
+        "name": "Bedekking van de zon"
+      },
       "sun_ridge_elevation": {
         "name": "Kamhoogte richting zon"
+      },
+      "sun_x_position": {
+        "name": "X-positie van de zon"
+      },
+      "sun_y_position": {
+        "name": "Y-positie van de zon"
       }
     }
   },

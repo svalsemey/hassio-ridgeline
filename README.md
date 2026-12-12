@@ -26,6 +26,7 @@ In a valley or at the foot of a mountain, the sun reaches the home long after su
 - Drive awnings, blinds or heating from whether the sun is actually visible from the home, rather than merely above the astronomical horizon.
 - Show the moon rising above the ridge, with its phase and the tilt of its crescent as seen from home, and know when it clears the ridge and goes behind it.
 - Compare the seasons: the course of the sun over the relief shows how much of the day the mountains take away.
+- Lay your own sun and moon icons over the relief, going down behind the ridge as the bodies set, or make the drawn sun and moon tappable.
 
 ![Winter solstice: a low course of the sun over the Mont Blanc massif, between 09:13 and 16:55](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/winter_solstice.svg)
 
@@ -39,13 +40,14 @@ Ready-to-use cards and automations are given in [Examples](#examples).
 
 - Image entity serving an SVG panorama for a picture-elements card, computed from the 1 arc-second SRTM elevation data (about 30 m):
   - the skyline, the silhouettes of the nearer ridges seen against it, and the spurs, gullies and slope breaks of the foreground, with strokes getting thinner and fainter with the distance;
-  - the sun, orange while its upper limb clears the ridge, grey while it is hidden behind the relief, light grey below the astronomical horizon;
+  - the sun, a disc as wide as the moon, orange while its upper limb clears the ridge, grey while it is hidden behind the relief, light grey below the astronomical horizon;
   - its course of the day as a dotted line, with a dot at each full hour, and the times of the first ridge rise and the last ridge set of the day as labels, each centred above an arrow whose tail (↑, rise) or tip (↓, set) points at the ridge crossing, placed clear of the sun; the course and the times can each be left out;
-  - the moon with its phase and the orientation of its lit side as seen from the location, computed from the positions of the sun and the moon;
+  - the moon with its exact phase and the orientation of its lit side as seen from the location, computed from the positions of the sun and the moon;
   - whatever lies behind the relief is drawn faded;
-  - the relief, the course and the times each in blue gray, in the primary or secondary text color of the default Home Assistant theme, light or dark following the dark mode of the dashboard, or in a custom color, and the relief lines in 10 weights; labels kept at the size of the state labels of a card whatever its width, markers enlarged on narrow screens.
+  - the relief, the course and the times each in blue gray, in the primary or secondary text color of the default Home Assistant theme, light or dark following the dark mode of the dashboard, or in a custom color, the relief lines in 10 weights, and the sun and the moon from 2 to 10° wide, 5° by default for a disc easy to see and to tap, ten times as wide as in the sky, or left out for icons of your own; labels kept at the size of the state labels of a card whatever its width, markers enlarged on narrow screens.
 - Two more images, disabled by default: the relief alone and the sky overlay alone, for a layered card that downloads the relief once (see [Examples](#examples)).
 - Sensors: ridge rise and ridge set of the sun and of the moon for the day, apparent elevation of the relief toward the sun and toward the moon, altitude of the ground at the location and of the observer.
+- Sensors placing the sun and the moon on the images, disabled by default: their position in percent of the images, the share hidden behind the ridge and the tilt of a moon phase picture, to lay icons of your own over the images or make the drawn sun and moon tappable (see [Dashboard examples](https://github.com/svalsemey/hassio-ridgeline/blob/main/docs/dashboards.md)).
 - Binary sensors: sun visible and moon visible above the relief.
 - Config flow in successive dialogs: the location, a progress bar while the elevation tiles download, the observer height with the altitude of the ground found there, the sun and moon entities, then the appearance of the images; reconfiguration through the same dialogs, and options for the frame, the appearance and a visibility margin for the binary sensors.
 - Source entities followed when they are renamed in Home Assistant.
@@ -104,7 +106,7 @@ Step overview:
    - **Moon azimuth** and **Moon elevation** (both or none): without them, the moon, its sensor and its binary sensor are left out, and a reconfiguration clearing them removes these entities.
    - **Moon tilt** (requires the moon azimuth and elevation): clockwise rotation of a phase picture lit on the right while the moon waxes, as published by the *Tilt* sensor of Moon Astro. It is redundant: the orientation of the lit side is computed from the positions of the sun and the moon, and the tilt entity, when configured, takes precedence.
 5. Appearance
-   - The color scheme, the colors of the relief, of the course of the sun and of the ridge times, the width of the relief lines, whether the course and the times are drawn, and the time format: the appearance fields of the [options](#options), where they can be changed later. Submitting the dialog as it is keeps the defaults.
+   - The color scheme, the colors of the relief, of the course of the sun and of the ridge times, the width of the relief lines, whether the sun, its course, its hour dots, the moon and the times are drawn, the size of the sun and the moon, and the time format: the appearance fields of the [options](#options), where they can be changed later. The moon switch only shows when the moon sources are set. Submitting the dialog as it is keeps the defaults.
 6. Relief computation
    - The entry is created, and the relief is computed in the background, which takes a few seconds; the entities become available once it is done.
 
@@ -114,35 +116,18 @@ The [Sun](https://www.home-assistant.io/integrations/sun/) integration computes 
 
 Afterwards:
 - **Reconfigure**: change the location, the observer height or the source entities, through the same dialogs pre-filled with the current values: the location, the download of the missing tiles, the observer height with the ground altitude, then the sun and the moon. The entry is reloaded once the last dialog is submitted; a new location or observer height recomputes the relief.
-- **Configure**: change the options below; the entry is reloaded.
+- **Configure**: change the [options](#options); the entry is reloaded.
 - **Download diagnostics**: available on the integration entry (see [Security and privacy](#security-and-privacy)).
 
 ### Options
 
-| Option | Default | Range | Effect |
-| --- | --- | --- | --- |
-| Left edge azimuth | 60° | 0° to 359°, whole degrees | Azimuth at the left edge of the frame, in degrees from north clockwise |
-| Right edge azimuth | 300° | 0° to 359°, whole degrees | Azimuth at the right edge of the frame; below the left edge, the frame faces north (300° to 60° spans 120° across north); equal to the left edge, it spans the full turn |
-| Bottom edge elevation | −6° | −30° to 89° | Elevation at the bottom edge of the frame; a few degrees below the horizon keep the slopes falling toward the valley in the picture |
-| Top edge elevation | 70° | −29° to 90° | Elevation at the top edge of the frame; it must stay above the bottom edge elevation |
-| Color scheme | Automatic | Automatic, Light, Dark | Light or dark named colors and moon: *Automatic* follows the dark mode of the dashboard showing the image |
-| Relief color | Blue gray | Primary text color, Secondary text color, Blue gray, Custom color | Color of the relief lines |
-| Custom relief color | blue | any color | Color of the relief lines, shown while *Relief color* is *Custom color* |
-| Relief line width | 5 | 1 to 10 | Thickness of the relief lines: each level makes them 1.2 times as thick as the level below, from about half the default thickness at level 1 to 2.5 times at level 10; the near lines stay bolder than the distant ones |
-| Show the sun course | on | on, off | Draws the course of the sun and its hour dots |
-| Sun course color | Secondary text color | Primary text color, Secondary text color, Blue gray, Custom color | Color of the course and its hour dots, shown while the course is drawn |
-| Custom sun course color | blue | any color | Color of the course and its hour dots, shown while *Sun course color* is *Custom color* |
-| Show the ridge times | on | on, off | Writes the ridge rise and ridge set times, with their arrows, above their crossings |
-| Ridge times color | Secondary text color | Primary text color, Secondary text color, Blue gray, Custom color | Color of the times and their arrows, shown while the times are drawn |
-| Custom ridge times color | blue | any color | Color of the times and their arrows, shown while *Ridge times color* is *Custom color* |
-| Time format | 24-hour | 24-hour, 12-hour (AM/PM) | Format of the ridge times, shown while they are drawn |
-| Visibility margin | 0° | 0° to 10°, by 0.1° | Height the upper limb of the sun or the moon must clear above the relief for *Sun visible* and *Moon visible*, to allow for trees and roofs, which the elevation data leaves out; the images and the ridge rise and set times stay geometric |
+The options set the frame of the panorama, its appearance and the visibility margin of the binary sensors:
 
-A new frame recomputes the relief, which takes a few seconds; the appearance, the relief line width included, only redraws the images, and the visibility margin only changes the binary sensors. Leaving the course or the ridge times out of the images keeps the *Sun ridge rise* and *Sun ridge set* sensors.
+- **Frame**: the azimuths of the left and right edges, 60° to 300° by default, or a full turn, and the elevations of the bottom and top edges, −6° to 70° by default;
+- **Appearance**: the color scheme, automatic, light or dark; the colors of the relief, of the course of the sun and of the ridge times, among the text colors of the default theme, blue gray or a custom color; the width of the relief lines; whether the sun, its course, its hour dots, the moon and the ridge times are drawn; the size of the sun and the moon, in degrees; the time format of the ridge times;
+- **Visibility margin**: the height the sun and the moon must clear above the relief for the visible binary sensors, to allow for trees and roofs.
 
-The theme colors are the text colors of the default Home Assistant theme: primary #141414 and secondary #5E5E5E in light mode, #E1E1E1 and #9B9B9B in dark mode. Blue gray, #44546A in light mode and #B0BEC5 in dark mode, is the color of the integration; choosing it for the course and the times too gives the look of the versions before 0.0.3. A field hidden by another choice is not stored: a custom color is forgotten once a theme color is chosen again, and so are the colors of the course or of the times while they are left out.
-
-The image is drawn at 10 px per degree: the default frame (240° by 76°) is 2400 × 760 px, and a full turn is 3600 px wide; the panorama at the top of this page, framed from 80° to 245° and from −4° to 26°, is 1650 × 300 px. Azimuth runs from left to right and elevation from bottom to top, both linearly, so a point at azimuth *a* and elevation *e* sits at `left: 100% × ((a − left edge azimuth) mod 360) / width` and `top: 100% × (top edge elevation − e) / height` of the card, with the width and the height of the frame in degrees.
+Every option, its default, its range and its effect, the colors of the themes and the geometry of the images, which places an element at an azimuth and an elevation, are detailed in [Options and geometry of the images](https://github.com/svalsemey/hassio-ridgeline/blob/main/docs/configuration.md).
 
 ## Entities
 
@@ -161,6 +146,13 @@ The entities belong to a service device named after the entry (*Ridgeline* by de
 | Ridge elevation toward the moon | `sensor.ridgeline_ridge_elevation_toward_the_moon` | Apparent elevation of the relief at the azimuth of the moon, in degrees (with the moon sources only) |
 | Ground altitude | `sensor.ridgeline_ground_altitude` | Altitude of the ground at the location in the elevation data, before the observer height, in meters (diagnostic) |
 | Observer altitude | `sensor.ridgeline_observer_altitude` | Altitude of the eyes the relief is seen from, the ground altitude plus the observer height, in meters (diagnostic) |
+| Sun X position | `sensor.ridgeline_sun_x_position` | Centre of the sun on the images, in percent of their width from the left edge (disabled by default) |
+| Sun Y position | `sensor.ridgeline_sun_y_position` | Centre of the sun on the images, in percent of their height from the top edge (disabled by default) |
+| Sun masking | `sensor.ridgeline_sun_masking` | Share of the height of the sun, at its size on the images, below the skyline toward it, in percent: 0 while it stands clear, 100 once hidden (disabled by default) |
+| Moon X position | `sensor.ridgeline_moon_x_position` | Centre of the moon on the images, in percent of their width from the left edge (with the moon sources only, disabled by default) |
+| Moon Y position | `sensor.ridgeline_moon_y_position` | Centre of the moon on the images, in percent of their height from the top edge (with the moon sources only, disabled by default) |
+| Moon masking | `sensor.ridgeline_moon_masking` | Share of the height of the moon, at its size on the images, below the skyline toward it, in percent (with the moon sources only, disabled by default) |
+| Moon tilt | `sensor.ridgeline_moon_tilt` | Clockwise rotation, in degrees from −180 to 180, turning a moon phase picture, lit on the right while the moon waxes and on the left while it wanes, into the moon as drawn on the images (with the moon sources only, disabled by default) |
 | Sun visible | `binary_sensor.ridgeline_sun_visible` | On while the upper limb of the sun is above the relief, by more than the visibility margin |
 | Moon visible | `binary_sensor.ridgeline_moon_visible` | On while the upper limb of the moon is above the relief, by more than the visibility margin (with the moon sources only) |
 
@@ -171,18 +163,17 @@ The entities belong to a service device named after the entry (*Ridgeline* by de
 - *Ground altitude* is interpolated between the four nearest points of the elevation grid, about 30 m apart, before the observer height is added: compare it with the known altitude of the place to check the location. The grid rounds off summits and narrow ridges: from 45.934, 6.838, the location of the images of this page, it reads 2503 m near the summit of Le Brévent, 2525 m on the map. It is unknown where the elevation data has a gap at the location, the relief then standing on the elevation of Home Assistant.
 - *Observer altitude* is the altitude the relief is computed from: the ground altitude plus the observer height, or the elevation of Home Assistant plus the observer height where the elevation data has a gap at the location.
 - As diagnostic entities, *Ground altitude* and *Observer altitude* appear under *Diagnostic* on the device page and stay out of the dashboards generated automatically.
+- The position, masking and tilt sensors serve dashboards laying their own icons over the images, or invisible frames over the drawn sun and moon to make them tappable: enable them only for such a card (see [Dashboard examples](https://github.com/svalsemey/hassio-ridgeline/blob/main/docs/dashboards.md)). The positions are those of the bodies as the images draw them, or would draw them while their drawing is turned off; they are unknown while the body is outside the frame, and the vertical position of a body partly in the frame may fall slightly below 0 or above 100. The masking refers to the size of the options, drawn or not. The moon tilt needs the sun sources too, and follows the *Moon tilt* source when one is configured.
 - While a sun source is unavailable or not numeric, the image shows the relief and the course without the sun and the moon, and *Ridge elevation toward the sun* and *Sun visible* are unknown; the sun ridge rise and set, computed by the integration, stay known. The same goes for the moon sources and the moon entities.
 - The images, sensors and binary sensors are unavailable until the relief is computed.
 
 ## Examples
 
-The cards use the entity ids created on a Home Assistant in English, and the automations a shutter named *Living room shutter*, a light named *Living room* and an awning named *Terrace awning*; replace them with your own, listed in Settings → Devices & services → Entities.
-
-Each card is a complete card configuration: edit a dashboard, add a *Manual* card and paste it. Each automation is complete too: create a new automation, open the ⋮ menu, select *Edit in YAML* and paste it.
+The cards and automations use the entity ids created on a Home Assistant in English; replace them with your own, listed in Settings → Devices & services → Entities. Each card is a complete card configuration: edit a dashboard, add a *Manual* card and paste it.
 
 ### Show the panorama
 
-A picture-elements card showing the panorama, stretched to the width of the card. Further elements, such as state labels, can be placed over it in percentages of the card (see [Options](#options) for the position of an azimuth and an elevation).
+A picture-elements card showing the panorama, stretched to the width of the card. Further elements, such as state labels, can be placed over it in percentages of the card (see [Geometry of the images](https://github.com/svalsemey/hassio-ridgeline/blob/main/docs/configuration.md#geometry-of-the-images)).
 
 <details>
 <summary>Example YAML configuration</summary>
@@ -195,128 +186,19 @@ elements: []
 
 </details>
 
-### Stack the sky overlay over the relief
+### More examples
 
-The panorama changes with every move of the sun, so dashboards download all of it again each time. Stacking the sky overlay, a few kilobytes, over the relief, which only changes with the settings, roughly halves this traffic by day, which matters on a phone or a slow connection; it saves little at night, as dashboards download every image again when its access token is renewed, every 5 minutes. Enable the *Relief* and *Sky overlay* entities first, both disabled by default.
+[Dashboard examples](https://github.com/svalsemey/hassio-ridgeline/blob/main/docs/dashboards.md), with their complete configuration:
 
-- **Card image**: *Relief*, stretched to the width of the card
-- **Element**: an image showing *Sky overlay*, set to the full width of the card from its top left corner, so that both images match exactly, and letting taps and long presses through
+- stack the sky overlay over the relief, to download less on a phone;
+- lay your own pictures or Material Design icons over the images, moving with the sun and the moon, turned like the moon seen from home and going down behind the ridge;
+- make the drawn sun and moon tappable with invisible frames.
 
-<details>
-<summary>Example YAML configuration</summary>
+[Automation examples](https://github.com/svalsemey/hassio-ridgeline/blob/main/docs/automations.md):
 
-```yaml
-type: picture-elements
-image_entity: image.ridgeline_relief
-elements:
-  - type: image
-    image_entity: image.ridgeline_sky_overlay
-    tap_action:
-      action: none
-    hold_action:
-      action: none
-    style:
-      left: 0%
-      top: 0%
-      width: 100%
-      transform: none
-      pointer-events: none
-```
-
-</details>
-
-### Open the shutters when the sun clears the ridge
-
-Open the shutters as the sun reaches the home rather than at sunrise.
-
-- **Trigger**: Time: at *Ridgeline Sun ridge rise*
-- **Action**: Cover: Open on *Living room shutter*
-
-<details>
-<summary>Example YAML configuration</summary>
-
-```yaml
-alias: "Open the shutters when the sun clears the ridge"
-triggers:
-  - trigger: time
-    at: sensor.ridgeline_sun_ridge_rise
-actions:
-  - action: cover.open_cover
-    target:
-      entity_id: cover.living_room_shutter
-```
-
-</details>
-
-### Turn on the lights when the sun goes behind the ridge
-
-Turn on the living room light 15 minutes after the sun goes behind the ridge, when the room starts getting dark.
-
-- **Trigger**: Time: at *Ridgeline Sun ridge set*, with an offset of 15 minutes
-- **Action**: Light: Turn on *Living room*
-
-<details>
-<summary>Example YAML configuration</summary>
-
-```yaml
-alias: "Turn on the lights when the sun goes behind the ridge"
-triggers:
-  - trigger: time
-    at:
-      entity_id: sensor.ridgeline_sun_ridge_set
-      offset: "00:15:00"
-actions:
-  - action: light.turn_on
-    target:
-      entity_id: light.living_room
-```
-
-</details>
-
-### Extend the awning while the sun shines on the terrace
-
-Extend the awning while the sun is above the relief and faces the terrace, here from the south-east to the west, and retract it otherwise.
-
-- **Triggers**: *Ridgeline Sun visible* turns on or off, or the *Solar azimuth* rises above 150° or above 270°
-- **Action**: if *Ridgeline Sun visible* is on and the *Solar azimuth* is between 150° and 270°, open *Terrace awning*; otherwise, close it
-
-<details>
-<summary>Example YAML configuration</summary>
-
-```yaml
-alias: "Extend the awning while the sun shines on the terrace"
-triggers:
-  - trigger: state
-    entity_id: binary_sensor.ridgeline_sun_visible
-    to:
-      - "on"
-      - "off"
-  - trigger: numeric_state
-    entity_id: sensor.sun_solar_azimuth
-    above: 150
-  - trigger: numeric_state
-    entity_id: sensor.sun_solar_azimuth
-    above: 270
-actions:
-  - if:
-      - condition: state
-        entity_id: binary_sensor.ridgeline_sun_visible
-        state: "on"
-      - condition: numeric_state
-        entity_id: sensor.sun_solar_azimuth
-        above: 150
-        below: 270
-    then:
-      - action: cover.open_cover
-        target:
-          entity_id: cover.terrace_awning
-    else:
-      - action: cover.close_cover
-        target:
-          entity_id: cover.terrace_awning
-```
-
-</details>
+- open the shutters when the sun clears the ridge;
+- turn on the lights when the sun goes behind the ridge;
+- extend the awning while the sun shines on the terrace.
 
 ## Data updates
 
@@ -324,6 +206,7 @@ actions:
 - The Sun integration itself updates its position every 2 to 4 minutes by day and every 20 minutes at night, so the sun moves on the image at that pace.
 - One minute after each full hour, the sky is refreshed even if the sources have not changed. The first refresh of a day, normally one minute after midnight, computes the course of the sun, its hour dots and the ridge rise and ridge set of the sun and of the moon for the new day, in a fraction of a second; where daylight saving time starts at midnight, that day starts at 01:00 and so does its first refresh.
 - The relief, and the ground and observer altitudes with it, is computed once per location, observer height and frame, then stored and reused after every restart. It is computed again in the background, in a few seconds, when one of them changes or when an update of the integration changes the computation.
+- The position, masking and tilt sensors change with the sky, at the same time as the images, so icons laid over the images move with the drawing.
 - The state of an image, the time it last changed, only moves when the drawing actually changes. Dashboards reload an image when it changes and when its access token is renewed, every 5 minutes.
 - The elevation tiles are downloaded once, during the setup; afterwards, the integration only downloads a tile again if it is missing from the cache. A setup still waiting for its tiles after 5 seconds, at startup for instance, is retried later while the download goes on in the background, so Home Assistant never waits for it.
 
@@ -340,6 +223,9 @@ actions:
 - The ridge rise and ridge set of the sun and of the moon, and the course of the sun, are computed by the integration for the configured location; the source entities only place the sun and the moon on the image and feed the elevation sensors and the binary sensors. *Moon visible* follows the moon sources: with the elevation of Moon Astro, which leaves out the refraction, it turns on a few minutes after the moon ridge rise and off a few minutes before the moon ridge set.
 - The color scheme *Automatic* follows the dark mode of the dashboard in Chrome, Edge and Firefox. Safari and the companion app on Apple devices follow the dark mode of the device instead, and before Safari 27 (iOS 27 on iPhone and iPad) they always or sometimes keep the light mode colors while the device is in dark mode, so the lines can change from one load of the image to the next. Choose *Light* or *Dark* in the options to force a palette.
 - An image cannot read the colors of the dashboard theme: the theme colors are those of the default Home Assistant theme, so a custom theme is not followed. Choose custom colors to match it.
+- An image cannot use the icons of the dashboard either: icons of your own are laid over the images by the card, with the position sensors and [card-mod](https://github.com/thomasloven/lovelace-card-mod), a community card that picture-elements needs to place an element from the state of an entity.
+- Nor can an image load the fonts of the dashboard: the ridge times use Roboto, the font of Home Assistant, where the device has it, and the system font otherwise, such as Segoe UI on Windows or San Francisco on Apple devices, whose letters can look slightly larger than those of the cards. Their size follows the width of the card by steps, within 2.5% of the 14 px of the state labels.
+- The masking cuts an icon along a horizontal line, at the height of the skyline toward the centre of the body: across a steep slope, the cut does not follow the ridge, whereas the drawn sun and moon fade exactly along it.
 
 ## Security and privacy
 
@@ -349,7 +235,7 @@ actions:
 - A panorama shows the skyline of the location, which can be matched against elevation data to find the place, and the *Ground altitude* and *Observer altitude* sensors narrow it down to a contour line: share screenshots knowingly.
 - The diagnostics file is only generated when you download it and only leaves your machine if you share it:
   - the latitude and longitude are rounded to 0.1°, about 11 km of latitude, and the observer altitude to 100 m;
-  - the current positions of the sun and the moon, and the elevations of the relief toward them, are rounded to 0.1°: published precisely along with the time, they would locate the observer within meters, on the principle of celestial navigation;
+  - the current positions of the sun and the moon, and the elevations of the relief toward them, are rounded to 0.1°: published precisely along with the time, they would locate the observer within meters, on the principle of celestial navigation. For the same reason, the places of the sun and the moon on the images, which the position sensors give precisely, are left out;
   - it also holds the options, the source entity ids and the status of each (numeric, not numeric, unavailable, unknown or missing, without its value), the relief statistics (whether the elevation data covers the location, tiles used, data gaps, lines drawn, computation time, sizes), the status of the last update and the number of ridge crossings of the sun and of the moon of the day, but no tile names;
   - the sections added by Home Assistant describe the installation (versions, operating system, time zone, other custom integrations): review the file before posting it publicly.
 - The logs never contain the precise location.
@@ -376,6 +262,8 @@ actions:
 - Relief not matching the view: compare the *Ground altitude* sensor with the known altitude of the place. A gap of more than a few tens of meters, away from a summit or a cliff, points to a wrong location, such as a point on the opposite slope; correct it with *Reconfigure*.
 - Lines and times switching between dark and light from one refresh to the next, in Safari or the companion app on Apple devices: a bug of their rendering engine, fixed in Safari 27 and iOS 27 (see [Known limitations](#known-limitations)); update the system, or choose *Light* or *Dark* as color scheme in the options.
 - Lines or times too dark or too light for the dashboard, or not matching a custom theme: choose the color scheme, the other theme color or a custom color in the options.
+- Icon of your own missing, or stuck in the top left corner of the card: its position sensors are disabled by default, enable them; check that card-mod is installed and that the entity ids of the card are yours.
+- Icon of your own off the relief: the card must not set `aspect_ratio`, which crops the image; after a change of the frame or of the size, compute the widths of the icons again (see [Dashboard examples](https://github.com/svalsemey/hassio-ridgeline/blob/main/docs/dashboards.md#before-you-start)).
 - Logs:
   - Enable debug logging for the integration to assist diagnosis.
   - Before the integration is configured, enable it from Developer tools → Actions, with the `logger.set_level` action and the data `custom_components.ridgeline: debug`, then retry the setup and download the log from Settings → System → Logs → ⋮ → *Download full log*.
@@ -408,7 +296,6 @@ Includes 27 languages: Arabic, Chinese (Simplified), Czech, Danish, Dutch, Engli
 ## Credits
 
 - Elevation data: SRTM data courtesy of the U.S. Geological Survey, served as the [Mapzen terrain tiles](https://github.com/tilezen/joerd) (Skadi format) of the [Registry of Open Data on AWS](https://registry.opendata.aws/terrain-tiles/); the complete attribution of their sources is in the [Joerd documentation](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
-- Sun glyph: *white-balance-sunny* of the [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, under the Apache License 2.0.
 - Course of the sun: [Astral](https://github.com/sffjunkie/astral), shipped with Home Assistant.
 - Position of the moon: the lunar theory ELP-2000/82 as truncated by Jean Meeus in *Astronomical Algorithms* (2nd edition, Willmann-Bell, 1998), chapter 47.
 - Relief model: the approach of the original `horizon_profile` script, marching rays from the observer and keeping the highest apparent elevation, corrected for the curvature of the Earth and the terrestrial refraction, then drawing the skyline, the nearer crests and the foreground spurs and gullies with strokes fading with the distance.

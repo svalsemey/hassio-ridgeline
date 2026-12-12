@@ -71,7 +71,11 @@
           "relief_color": "Relieffarge",
           "relief_custom_color": "Egendefinert relieffarge",
           "relief_width": "Strektykkelse for relieffet",
+          "show_sun": "Vis solen",
+          "show_moon": "Vis månen",
+          "body_size": "Solens og månens størrelse",
           "show_course": "Vis solbanen",
+          "show_hour_dots": "Vis timeprikker",
           "course_color": "Solbanens farge",
           "course_custom_color": "Egendefinert farge på solbanen",
           "show_ridge_times": "Vis tidspunktene ved kammen",
@@ -84,7 +88,11 @@
           "relief_color": "Farge på relieffets linjer.",
           "relief_custom_color": "Farge du velger for relieffets linjer.",
           "relief_width": "Tykkelsen på relieffets linjer, fra 1 (tynnest) til 10 (tykkest); nære linjer forblir tykkere enn fjerne.",
-          "show_course": "Tegner solens vei gjennom dagen, med en prikk ved hver hele time.",
+          "show_sun": "Tegner solen på bildene. Slå av dette valget for å legge ditt eget ikon over dem, plassert med solens posisjonssensorer.",
+          "show_moon": "Tegner månen på bildene, med den opplyste delen vendt mot solen. Slå av dette valget for å legge ditt eget ikon over dem, plassert med månens posisjonssensorer.",
+          "body_size": "Solens og månens diameter på bildene, i grader. På himmelen ser begge ut til å være omtrent 0,5° brede: standardstørrelsen på 5° gjør dem lettere å se og trykke på i et dashbord. Tildekkingssensorene bruker denne størrelsen også når solen eller månen ikke tegnes.",
+          "show_course": "Tegner solens vei gjennom dagen.",
+          "show_hour_dots": "Markerer hver hele time på solbanen med en prikk.",
           "course_color": "Farge på solbanen og timeprikkene.",
           "course_custom_color": "Farge du velger for solbanen og timeprikkene.",
           "show_ridge_times": "Skriver tidspunktene da solen går opp over relieffet og ned bak det, over punktene der den krysser kammen.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Høydeflisene kunne ikke lastes ned ({error}). Kontroller at Home Assistant har tilgang til s3.amazonaws.com, og prøv igjen.",
+      "invalid_body_size": "Angi en størrelse for solen og månen fra 2 til 10°.",
       "invalid_observer_height": "Angi en observatørhøyde fra 0 til 500 m.",
       "invalid_relief_width": "Angi en strektykkelse for relieffet fra 1 til 10.",
       "moon_incomplete": "Månen trenger både asimut og høyde.",
@@ -124,7 +133,11 @@
           "relief_color": "Relieffarge",
           "relief_custom_color": "Egendefinert relieffarge",
           "relief_width": "Strektykkelse for relieffet",
+          "show_sun": "Vis solen",
+          "show_moon": "Vis månen",
+          "body_size": "Solens og månens størrelse",
           "show_course": "Vis solbanen",
+          "show_hour_dots": "Vis timeprikker",
           "course_color": "Solbanens farge",
           "course_custom_color": "Egendefinert farge på solbanen",
           "show_ridge_times": "Vis tidspunktene ved kammen",
@@ -142,7 +155,11 @@
           "relief_color": "Farge på relieffets linjer.",
           "relief_custom_color": "Farge du velger for relieffets linjer.",
           "relief_width": "Tykkelsen på relieffets linjer, fra 1 (tynnest) til 10 (tykkest); nære linjer forblir tykkere enn fjerne.",
-          "show_course": "Tegner solens vei gjennom dagen, med en prikk ved hver hele time.",
+          "show_sun": "Tegner solen på bildene. Slå av dette valget for å legge ditt eget ikon over dem, plassert med solens posisjonssensorer.",
+          "show_moon": "Tegner månen på bildene, med den opplyste delen vendt mot solen. Slå av dette valget for å legge ditt eget ikon over dem, plassert med månens posisjonssensorer.",
+          "body_size": "Solens og månens diameter på bildene, i grader. På himmelen ser begge ut til å være omtrent 0,5° brede: standardstørrelsen på 5° gjør dem lettere å se og trykke på i et dashbord. Tildekkingssensorene bruker denne størrelsen også når solen eller månen ikke tegnes.",
+          "show_course": "Tegner solens vei gjennom dagen.",
+          "show_hour_dots": "Markerer hver hele time på solbanen med en prikk.",
           "course_color": "Farge på solbanen og timeprikkene.",
           "course_custom_color": "Farge du velger for solbanen og timeprikkene.",
           "show_ridge_times": "Skriver tidspunktene da solen går opp over relieffet og ned bak det, over punktene der den krysser kammen.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Angi en størrelse for solen og månen fra 2 til 10°.",
       "invalid_frame": "Dette utsnittet kan ikke tegnes: angi asimutene i hele grader, og sørg for at høyden ved øvre kant er større enn ved nedre kant.",
       "invalid_relief_width": "Angi en strektykkelse for relieffet fra 1 til 10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Terrenghøyde"
       },
+      "moon_masking": {
+        "name": "Tildekking av månen"
+      },
       "moon_ridge_elevation": {
         "name": "Kamhøyde mot månen"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Månenedgang bak kammen"
+      },
+      "moon_tilt": {
+        "name": "Månens helning"
+      },
+      "moon_x_position": {
+        "name": "Månens X-posisjon"
+      },
+      "moon_y_position": {
+        "name": "Månens Y-posisjon"
       },
       "observer_altitude": {
         "name": "Observatørens høyde over havet"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Solnedgang bak kammen"
       },
+      "sun_masking": {
+        "name": "Tildekking av solen"
+      },
       "sun_ridge_elevation": {
         "name": "Kamhøyde mot solen"
+      },
+      "sun_x_position": {
+        "name": "Solens X-posisjon"
+      },
+      "sun_y_position": {
+        "name": "Solens Y-posisjon"
       }
     }
   },

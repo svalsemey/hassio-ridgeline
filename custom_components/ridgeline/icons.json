@@ -29,6 +29,9 @@
       "ground_altitude": {
         "default": "mdi:altimeter"
       },
+      "moon_masking": {
+        "default": "mdi:weather-moonset"
+      },
       "moon_ridge_elevation": {
         "default": "mdi:angle-acute"
       },
@@ -37,6 +40,15 @@
       },
       "moon_ridge_set": {
         "default": "mdi:weather-moonset-down"
+      },
+      "moon_tilt": {
+        "default": "mdi:rotate-right"
+      },
+      "moon_x_position": {
+        "default": "mdi:arrow-left-right"
+      },
+      "moon_y_position": {
+        "default": "mdi:arrow-up-down"
       },
       "observer_altitude": {
         "default": "mdi:human-male-height"
@@ -47,8 +59,17 @@
       "ridge_set": {
         "default": "mdi:weather-sunset-down"
       },
+      "sun_masking": {
+        "default": "mdi:weather-sunset"
+      },
       "sun_ridge_elevation": {
         "default": "mdi:sun-angle"
+      },
+      "sun_x_position": {
+        "default": "mdi:arrow-left-right"
+      },
+      "sun_y_position": {
+        "default": "mdi:arrow-up-down"
       }
     }
   }

@@ -71,7 +71,11 @@
           "relief_color": "Domborzat színe",
           "relief_custom_color": "Egyéni domborzatszín",
           "relief_width": "A domborzat vonalvastagsága",
+          "show_sun": "A Nap megjelenítése",
+          "show_moon": "A Hold megjelenítése",
+          "body_size": "A Nap és a Hold mérete",
           "show_course": "A Nap pályájának megjelenítése",
+          "show_hour_dots": "Óránkénti pontok megjelenítése",
           "course_color": "A Nap pályájának színe",
           "course_custom_color": "A Nap pályájának egyéni színe",
           "show_ridge_times": "A gerinc-időpontok megjelenítése",
@@ -84,7 +88,11 @@
           "relief_color": "A domborzat vonalainak színe.",
           "relief_custom_color": "Az Ön által választott szín a domborzat vonalaihoz.",
           "relief_width": "A domborzat vonalainak vastagsága 1-től (legvékonyabb) 10-ig (legvastagabb); a közeli vonalak vastagabbak maradnak a távoliaknál.",
-          "show_course": "Megrajzolja a Nap útját a nap folyamán, minden egész óránál egy ponttal.",
+          "show_sun": "Megrajzolja a Napot a képeken. Kapcsolja ki ezt a beállítást, ha saját ikont szeretne a képek fölé helyezni a Nap pozícióérzékelőinek segítségével.",
+          "show_moon": "Megrajzolja a Holdat a képeken, megvilágított részével a Nap felé fordítva. Kapcsolja ki ezt a beállítást, ha saját ikont szeretne a képek fölé helyezni a Hold pozícióérzékelőinek segítségével.",
+          "body_size": "A Nap és a Hold átmérője a képeken, fokban. Az égen mindkettő nagyjából 0,5° átmérőjűnek látszik: az alapértelmezett 5° mellett könnyebb látni és megérinteni őket az irányítópulton. A takarásérzékelők akkor is ezt a méretet használják, ha a Nap vagy a Hold nincs megrajzolva.",
+          "show_course": "Megrajzolja a Nap útját a nap folyamán.",
+          "show_hour_dots": "A Nap pályáján minden egész órát egy ponttal jelöl.",
           "course_color": "A Nap pályájának és óránkénti pontjainak színe.",
           "course_custom_color": "Az Ön által választott szín a Nap pályájához és óránkénti pontjaihoz.",
           "show_ridge_times": "Kiírja, mikor kel fel a Nap a domborzat fölé és mikor nyugszik le mögé, azok fölé a pontok fölé, ahol átlépi a gerincet.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "A magassági csempéket nem sikerült letölteni ({error}). Ellenőrizze, hogy a Home Assistant eléri-e az s3.amazonaws.com címet, majd próbálja újra.",
+      "invalid_body_size": "Adjon meg 2 és 10° közötti méretet a Naphoz és a Holdhoz.",
       "invalid_observer_height": "Adjon meg 0 és 500 m közötti megfigyelői magasságot.",
       "invalid_relief_width": "Adjon meg 1 és 10 közötti vonalvastagságot a domborzathoz.",
       "moon_incomplete": "A Holdhoz az azimut és a magasság is szükséges.",
@@ -124,7 +133,11 @@
           "relief_color": "Domborzat színe",
           "relief_custom_color": "Egyéni domborzatszín",
           "relief_width": "A domborzat vonalvastagsága",
+          "show_sun": "A Nap megjelenítése",
+          "show_moon": "A Hold megjelenítése",
+          "body_size": "A Nap és a Hold mérete",
           "show_course": "A Nap pályájának megjelenítése",
+          "show_hour_dots": "Óránkénti pontok megjelenítése",
           "course_color": "A Nap pályájának színe",
           "course_custom_color": "A Nap pályájának egyéni színe",
           "show_ridge_times": "A gerinc-időpontok megjelenítése",
@@ -142,7 +155,11 @@
           "relief_color": "A domborzat vonalainak színe.",
           "relief_custom_color": "Az Ön által választott szín a domborzat vonalaihoz.",
           "relief_width": "A domborzat vonalainak vastagsága 1-től (legvékonyabb) 10-ig (legvastagabb); a közeli vonalak vastagabbak maradnak a távoliaknál.",
-          "show_course": "Megrajzolja a Nap útját a nap folyamán, minden egész óránál egy ponttal.",
+          "show_sun": "Megrajzolja a Napot a képeken. Kapcsolja ki ezt a beállítást, ha saját ikont szeretne a képek fölé helyezni a Nap pozícióérzékelőinek segítségével.",
+          "show_moon": "Megrajzolja a Holdat a képeken, megvilágított részével a Nap felé fordítva. Kapcsolja ki ezt a beállítást, ha saját ikont szeretne a képek fölé helyezni a Hold pozícióérzékelőinek segítségével.",
+          "body_size": "A Nap és a Hold átmérője a képeken, fokban. Az égen mindkettő nagyjából 0,5° átmérőjűnek látszik: az alapértelmezett 5° mellett könnyebb látni és megérinteni őket az irányítópulton. A takarásérzékelők akkor is ezt a méretet használják, ha a Nap vagy a Hold nincs megrajzolva.",
+          "show_course": "Megrajzolja a Nap útját a nap folyamán.",
+          "show_hour_dots": "A Nap pályáján minden egész órát egy ponttal jelöl.",
           "course_color": "A Nap pályájának és óránkénti pontjainak színe.",
           "course_custom_color": "Az Ön által választott szín a Nap pályájához és óránkénti pontjaihoz.",
           "show_ridge_times": "Kiírja, mikor kel fel a Nap a domborzat fölé és mikor nyugszik le mögé, azok fölé a pontok fölé, ahol átlépi a gerincet.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Adjon meg 2 és 10° közötti méretet a Naphoz és a Holdhoz.",
       "invalid_frame": "Ez a kivágás nem rajzolható meg: az azimutokat egész fokban adja meg, a felső szél magasságát pedig nagyobbra, mint az alsó szélét.",
       "invalid_relief_width": "Adjon meg 1 és 10 közötti vonalvastagságot a domborzathoz."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Terepmagasság"
       },
+      "moon_masking": {
+        "name": "A Hold takarása"
+      },
       "moon_ridge_elevation": {
         "name": "Gerinc magassága a Hold irányában"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Gerinc mögötti holdnyugta"
+      },
+      "moon_tilt": {
+        "name": "Hold dőlésszöge"
+      },
+      "moon_x_position": {
+        "name": "A Hold X pozíciója"
+      },
+      "moon_y_position": {
+        "name": "A Hold Y pozíciója"
       },
       "observer_altitude": {
         "name": "Megfigyelő tengerszint feletti magassága"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Gerinc mögötti napnyugta"
       },
+      "sun_masking": {
+        "name": "A Nap takarása"
+      },
       "sun_ridge_elevation": {
         "name": "Gerinc magassága a Nap irányában"
+      },
+      "sun_x_position": {
+        "name": "A Nap X pozíciója"
+      },
+      "sun_y_position": {
+        "name": "A Nap Y pozíciója"
       }
     }
   },

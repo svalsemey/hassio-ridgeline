@@ -86,7 +86,7 @@ rules:
     comment: The ridge rise and set sensors of the sun and of the moon are timestamps and the ground and observer altitudes distances; no device class matches the other entities.
   entity-disabled-by-default:
     status: done
-    comment: The relief and sky images, alternatives to the panorama, are disabled by default.
+    comment: The relief and sky images, alternatives to the panorama, and the position, masking and tilt sensors, only needed to lay icons over the pictures, are disabled by default.
   entity-translations: done
   exception-translations: done
   icon-translations: done

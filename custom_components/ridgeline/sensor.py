@@ -16,10 +16,21 @@
    in the relief;
  - observer_altitude: altitude of the eyes the relief is seen from, the
    ground (or the elevation of Home Assistant standing in for it) plus the
-   observer height.
+   observer height;
+ - sun_x_position / sun_y_position / moon_x_position / moon_y_position:
+   centre of the body on the pictures, in percent of their width from the
+   left and of their height from the top, where the pictures draw it or
+   would draw it; unknown while it is outside them;
+ - sun_masking / moon_masking: share of the height of the body, at its size
+   on the pictures, below the skyline toward it, in percent, 0 when it is
+   clear and 100 when it is hidden;
+ - moon_tilt: rotation turning a phase image of the moon, lit on the right
+   while it waxes and on the left while it wanes, into the moon of the
+   pictures, clockwise in degrees from -180 to 180.
 
 The two altitudes are constants of the configuration, hence diagnostic
-entities.
+entities. The position, masking and tilt sensors place icons laid over the
+pictures by a dashboard: they are disabled by default.
 
 The moon sensors are only created when the entry has moon sources, and
 removed when a reconfiguration takes them away.
@@ -37,7 +48,13 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import DEGREE, EntityCategory, Platform, UnitOfLength
+from homeassistant.const import (
+    DEGREE,
+    PERCENTAGE,
+    EntityCategory,
+    Platform,
+    UnitOfLength,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
@@ -113,6 +130,28 @@ SENSORS: Final = (
             ("ground_altitude", "site_ground"),
             ("observer_altitude", "observer_altitude"),
         )
+    ),
+    # Disabled by default, as only dashboards laying their own icons over the
+    # pictures need them; without a state class, as places on a picture make
+    # no meaningful long-term statistics.
+    *(
+        RidgelineSensorEntityDescription(
+            key=f"{body}_{name}",
+            translation_key=f"{body}_{name}",
+            native_unit_of_measurement=unit,
+            suggested_display_precision=precision,
+            entity_registry_enabled_default=False,
+            value_fn=attrgetter(f"data.{body}_marker.{field}"),
+            requires_moon=body == "moon",
+        )
+        for body in ("sun", "moon")
+        for name, field, unit, precision in (
+            ("x_position", "x", PERCENTAGE, 1),
+            ("y_position", "y", PERCENTAGE, 1),
+            ("masking", "masking", PERCENTAGE, 0),
+            ("tilt", "tilt", DEGREE, 0),
+        )
+        if body == "moon" or field != "tilt"
     ),
 )
 

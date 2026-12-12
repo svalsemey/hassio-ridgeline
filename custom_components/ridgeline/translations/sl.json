@@ -71,7 +71,11 @@
           "relief_color": "Barva reliefa",
           "relief_custom_color": "Barva reliefa po meri",
           "relief_width": "Debelina črt reliefa",
+          "show_sun": "Prikaži Sonce",
+          "show_moon": "Prikaži Luno",
+          "body_size": "Velikost Sonca in Lune",
           "show_course": "Prikaži pot Sonca",
+          "show_hour_dots": "Prikaži urne pike",
           "course_color": "Barva poti Sonca",
           "course_custom_color": "Barva poti Sonca po meri",
           "show_ridge_times": "Prikaži čase nad grebenom",
@@ -84,7 +88,11 @@
           "relief_color": "Barva črt reliefa.",
           "relief_custom_color": "Barva po vaši izbiri za črte reliefa.",
           "relief_width": "Debelina črt reliefa, od 1 (najtanjša) do 10 (najdebelejša); bližnje črte ostanejo debelejše od oddaljenih.",
-          "show_course": "Izriše pot Sonca čez dan, s piko ob vsaki polni uri.",
+          "show_sun": "Izriše Sonce na slike. Izklopite to možnost, če želite čez slike postaviti svojo ikono, umeščeno s senzorji položaja Sonca.",
+          "show_moon": "Izriše Luno na slike, z osvetljenim delom obrnjenim proti Soncu. Izklopite to možnost, če želite čez slike postaviti svojo ikono, umeščeno s senzorji položaja Lune.",
+          "body_size": "Premer Sonca in Lune na slikah v stopinjah. Na nebu sta oba videti široka približno 0,5°: s privzeto velikostjo 5° sta na nadzorni plošči bolje vidna in ju je lažje tapniti. Senzorji zakritosti uporabljajo to velikost tudi, ko Sonce ali Luna ni izrisana.",
+          "show_course": "Izriše pot Sonca čez dan.",
+          "show_hour_dots": "Na poti Sonca označi vsako polno uro s piko.",
           "course_color": "Barva poti Sonca in njenih urnih pik.",
           "course_custom_color": "Barva po vaši izbiri za pot Sonca in njene urne pike.",
           "show_ridge_times": "Izpiše čase, ko Sonce vzide nad relief in zaide za njim, nad točkami, kjer prečka greben.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Ploščic višinskih podatkov ni bilo mogoče prenesti ({error}). Preverite, ali lahko Home Assistant doseže s3.amazonaws.com, in poskusite znova.",
+      "invalid_body_size": "Vnesite velikost Sonca in Lune od 2 do 10°.",
       "invalid_observer_height": "Vnesite višino opazovalca od 0 do 500 m.",
       "invalid_relief_width": "Vnesite debelino črt reliefa od 1 do 10.",
       "moon_incomplete": "Luna potrebuje tako azimut kot višino.",
@@ -124,7 +133,11 @@
           "relief_color": "Barva reliefa",
           "relief_custom_color": "Barva reliefa po meri",
           "relief_width": "Debelina črt reliefa",
+          "show_sun": "Prikaži Sonce",
+          "show_moon": "Prikaži Luno",
+          "body_size": "Velikost Sonca in Lune",
           "show_course": "Prikaži pot Sonca",
+          "show_hour_dots": "Prikaži urne pike",
           "course_color": "Barva poti Sonca",
           "course_custom_color": "Barva poti Sonca po meri",
           "show_ridge_times": "Prikaži čase nad grebenom",
@@ -142,7 +155,11 @@
           "relief_color": "Barva črt reliefa.",
           "relief_custom_color": "Barva po vaši izbiri za črte reliefa.",
           "relief_width": "Debelina črt reliefa, od 1 (najtanjša) do 10 (najdebelejša); bližnje črte ostanejo debelejše od oddaljenih.",
-          "show_course": "Izriše pot Sonca čez dan, s piko ob vsaki polni uri.",
+          "show_sun": "Izriše Sonce na slike. Izklopite to možnost, če želite čez slike postaviti svojo ikono, umeščeno s senzorji položaja Sonca.",
+          "show_moon": "Izriše Luno na slike, z osvetljenim delom obrnjenim proti Soncu. Izklopite to možnost, če želite čez slike postaviti svojo ikono, umeščeno s senzorji položaja Lune.",
+          "body_size": "Premer Sonca in Lune na slikah v stopinjah. Na nebu sta oba videti široka približno 0,5°: s privzeto velikostjo 5° sta na nadzorni plošči bolje vidna in ju je lažje tapniti. Senzorji zakritosti uporabljajo to velikost tudi, ko Sonce ali Luna ni izrisana.",
+          "show_course": "Izriše pot Sonca čez dan.",
+          "show_hour_dots": "Na poti Sonca označi vsako polno uro s piko.",
           "course_color": "Barva poti Sonca in njenih urnih pik.",
           "course_custom_color": "Barva po vaši izbiri za pot Sonca in njene urne pike.",
           "show_ridge_times": "Izpiše čase, ko Sonce vzide nad relief in zaide za njim, nad točkami, kjer prečka greben.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Vnesite velikost Sonca in Lune od 2 do 10°.",
       "invalid_frame": "Tega izreza ni mogoče izrisati: azimute vnesite v celih stopinjah, višino zgornjega roba pa večjo od višine spodnjega roba.",
       "invalid_relief_width": "Vnesite debelino črt reliefa od 1 do 10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Nadmorska višina tal"
       },
+      "moon_masking": {
+        "name": "Zakritost Lune"
+      },
       "moon_ridge_elevation": {
         "name": "Višina grebena v smeri Lune"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Zahod Lune za greben"
+      },
+      "moon_tilt": {
+        "name": "Nagib Lune"
+      },
+      "moon_x_position": {
+        "name": "Položaj X Lune"
+      },
+      "moon_y_position": {
+        "name": "Položaj Y Lune"
       },
       "observer_altitude": {
         "name": "Nadmorska višina opazovalca"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Zahod Sonca za greben"
       },
+      "sun_masking": {
+        "name": "Zakritost Sonca"
+      },
       "sun_ridge_elevation": {
         "name": "Višina grebena v smeri Sonca"
+      },
+      "sun_x_position": {
+        "name": "Položaj X Sonca"
+      },
+      "sun_y_position": {
+        "name": "Položaj Y Sonca"
       }
     }
   },

@@ -71,7 +71,11 @@
           "relief_color": "Maaston väri",
           "relief_custom_color": "Mukautettu maaston väri",
           "relief_width": "Maaston viivojen paksuus",
+          "show_sun": "Näytä aurinko",
+          "show_moon": "Näytä kuu",
+          "body_size": "Auringon ja kuun koko",
           "show_course": "Näytä auringon rata",
+          "show_hour_dots": "Näytä tuntipisteet",
           "course_color": "Auringon radan väri",
           "course_custom_color": "Mukautettu auringon radan väri",
           "show_ridge_times": "Näytä harjanteen kellonajat",
@@ -84,7 +88,11 @@
           "relief_color": "Maaston viivojen väri.",
           "relief_custom_color": "Valitsemasi väri maaston viivoille.",
           "relief_width": "Maaston viivojen paksuus 1:stä (ohuin) 10:een (paksuin); lähellä olevat viivat pysyvät kaukaisia paksumpina.",
-          "show_course": "Piirtää auringon kulun päivän aikana ja pisteen jokaisen tasatunnin kohdalle.",
+          "show_sun": "Piirtää auringon kuviin. Poista tämä asetus käytöstä, jos haluat asettaa oman kuvakkeesi niiden päälle auringon sijaintisensorien avulla.",
+          "show_moon": "Piirtää kuun kuviin valaistu osa aurinkoa kohti käännettynä. Poista tämä asetus käytöstä, jos haluat asettaa oman kuvakkeesi niiden päälle kuun sijaintisensorien avulla.",
+          "body_size": "Auringon ja kuun halkaisija kuvissa asteina. Taivaalla kumpikin näyttää noin 0,5° levyiseltä: oletuskoko 5° tekee niistä helpompia nähdä ja napauttaa kojelaudalla. Peittymissensorit käyttävät tätä kokoa myös silloin, kun aurinkoa tai kuuta ei piirretä.",
+          "show_course": "Piirtää auringon kulun päivän aikana.",
+          "show_hour_dots": "Merkitsee auringon rataan pisteen jokaisen tasatunnin kohdalle.",
           "course_color": "Auringon radan ja sen tuntipisteiden väri.",
           "course_custom_color": "Valitsemasi väri auringon radalle ja sen tuntipisteille.",
           "show_ridge_times": "Kirjoittaa kellonajat, jolloin aurinko nousee maaston yläpuolelle ja laskee sen taakse, niiden kohtien yläpuolelle, joissa se ylittää harjanteen.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Korkeusruutujen lataus epäonnistui ({error}). Tarkista, että Home Assistant saa yhteyden osoitteeseen s3.amazonaws.com, ja yritä uudelleen.",
+      "invalid_body_size": "Anna auringon ja kuun koko väliltä 2–10°.",
       "invalid_observer_height": "Anna havainnoijan korkeus väliltä 0–500 m.",
       "invalid_relief_width": "Anna maaston viivojen paksuus väliltä 1–10.",
       "moon_incomplete": "Kuu tarvitsee sekä atsimuutin että korkeuskulman.",
@@ -124,7 +133,11 @@
           "relief_color": "Maaston väri",
           "relief_custom_color": "Mukautettu maaston väri",
           "relief_width": "Maaston viivojen paksuus",
+          "show_sun": "Näytä aurinko",
+          "show_moon": "Näytä kuu",
+          "body_size": "Auringon ja kuun koko",
           "show_course": "Näytä auringon rata",
+          "show_hour_dots": "Näytä tuntipisteet",
           "course_color": "Auringon radan väri",
           "course_custom_color": "Mukautettu auringon radan väri",
           "show_ridge_times": "Näytä harjanteen kellonajat",
@@ -142,7 +155,11 @@
           "relief_color": "Maaston viivojen väri.",
           "relief_custom_color": "Valitsemasi väri maaston viivoille.",
           "relief_width": "Maaston viivojen paksuus 1:stä (ohuin) 10:een (paksuin); lähellä olevat viivat pysyvät kaukaisia paksumpina.",
-          "show_course": "Piirtää auringon kulun päivän aikana ja pisteen jokaisen tasatunnin kohdalle.",
+          "show_sun": "Piirtää auringon kuviin. Poista tämä asetus käytöstä, jos haluat asettaa oman kuvakkeesi niiden päälle auringon sijaintisensorien avulla.",
+          "show_moon": "Piirtää kuun kuviin valaistu osa aurinkoa kohti käännettynä. Poista tämä asetus käytöstä, jos haluat asettaa oman kuvakkeesi niiden päälle kuun sijaintisensorien avulla.",
+          "body_size": "Auringon ja kuun halkaisija kuvissa asteina. Taivaalla kumpikin näyttää noin 0,5° levyiseltä: oletuskoko 5° tekee niistä helpompia nähdä ja napauttaa kojelaudalla. Peittymissensorit käyttävät tätä kokoa myös silloin, kun aurinkoa tai kuuta ei piirretä.",
+          "show_course": "Piirtää auringon kulun päivän aikana.",
+          "show_hour_dots": "Merkitsee auringon rataan pisteen jokaisen tasatunnin kohdalle.",
           "course_color": "Auringon radan ja sen tuntipisteiden väri.",
           "course_custom_color": "Valitsemasi väri auringon radalle ja sen tuntipisteille.",
           "show_ridge_times": "Kirjoittaa kellonajat, jolloin aurinko nousee maaston yläpuolelle ja laskee sen taakse, niiden kohtien yläpuolelle, joissa se ylittää harjanteen.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Anna auringon ja kuun koko väliltä 2–10°.",
       "invalid_frame": "Tätä rajausta ei voi piirtää: syötä atsimuutit kokonaisina asteina ja yläreunan korkeuskulma alareunan korkeuskulmaa suuremmaksi.",
       "invalid_relief_width": "Anna maaston viivojen paksuus väliltä 1–10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Maanpinnan korkeus"
       },
+      "moon_masking": {
+        "name": "Kuun peittyminen"
+      },
       "moon_ridge_elevation": {
         "name": "Harjanteen korkeuskulma kuun suunnassa"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Kuun lasku harjanteen taakse"
+      },
+      "moon_tilt": {
+        "name": "Kuun kallistus"
+      },
+      "moon_x_position": {
+        "name": "Kuun X-sijainti"
+      },
+      "moon_y_position": {
+        "name": "Kuun Y-sijainti"
       },
       "observer_altitude": {
         "name": "Havainnoijan korkeus merenpinnasta"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Auringon lasku harjanteen taakse"
       },
+      "sun_masking": {
+        "name": "Auringon peittyminen"
+      },
       "sun_ridge_elevation": {
         "name": "Harjanteen korkeuskulma auringon suunnassa"
+      },
+      "sun_x_position": {
+        "name": "Auringon X-sijainti"
+      },
+      "sun_y_position": {
+        "name": "Auringon Y-sijainti"
       }
     }
   },

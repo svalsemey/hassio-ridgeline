@@ -73,7 +73,7 @@ from .ephemeris import (
 )
 from .models import Frame, Position, Relief, Site
 from .relief import compute_relief
-from .render import Scene, Style
+from .render import Marker, Scene, Style, marker, phase_image_tilt
 from .terrain import TerrainError, TileKey, tile_keys
 
 _LOGGER = logging.getLogger(__name__)
@@ -108,7 +108,9 @@ class RidgelineSky(Scene):
     is the sun course of the local day and moon_course the ridge crossings
     of the moon that day, None without moon sources; both and the ridge
     values are None until the relief exists. A body is visible when its
-    upper limb clears the ridge by the visibility margin.
+    upper limb clears the ridge by the visibility margin. sun_marker and
+    moon_marker place the bodies on the pictures, at the size of the style,
+    for icons laid over them; the tilt of the moon marker needs the sun.
     """
 
     moon_course: RidgeCrossings | None
@@ -116,6 +118,8 @@ class RidgelineSky(Scene):
     moon_ridge_elevation: float | None
     sun_visible: bool | None
     moon_visible: bool | None
+    sun_marker: Marker
+    moon_marker: Marker
 
     @property
     def ridge_rise(self) -> datetime | None:
@@ -342,10 +346,25 @@ class RidgelineCoordinator(DataUpdateCoordinator[RidgelineSky]):
                 (moon, MOON_SEMI_DIAMETER_DEG),
             )
         )
+        tilt = values.get(CONF_MOON_TILT_ENTITY)
+        sun_marker, moon_marker = (
+            Marker()
+            if relief is None or position is None
+            else marker(self.frame, relief, position, self.style.body_size, image_tilt)
+            for position, image_tilt in (
+                (sun, None),
+                (
+                    moon,
+                    None
+                    if sun is None or moon is None
+                    else phase_image_tilt(sun, moon, tilt, self.site.latitude),
+                ),
+            )
+        )
         return RidgelineSky(
             sun=sun,
             moon=moon,
-            moon_tilt=values.get(CONF_MOON_TILT_ENTITY),
+            moon_tilt=tilt,
             course=self._course,
             moon_course=self._moon_course,
             zone=zone,
@@ -353,6 +372,8 @@ class RidgelineCoordinator(DataUpdateCoordinator[RidgelineSky]):
             moon_ridge_elevation=moon_ridge,
             sun_visible=sun_visible,
             moon_visible=moon_visible,
+            sun_marker=sun_marker,
+            moon_marker=moon_marker,
         )
 
     def _day_courses(

@@ -4,10 +4,16 @@ Pure string builders without Home Assistant imports: the relief layer (the
 markup relief.py computes once per site and frame), the sky overlay (sun
 course with its hour dots, sun, moon and ridge labels), or both stacked in one
 document. The style chooses the colours of the relief, of the sun course and
-of the ridge labels, and whether the course and the labels are drawn. Everything written here is a number, a colour built from validated
-integers or escaped text, so no entity state can inject markup; the document
-holds no script, no event attribute and no external reference, as Home
-Assistant serves it on its own origin.
+of the ridge labels, whether the course, its hour dots, the labels, the sun
+and the moon are drawn, and the size of the sun and the moon. Everything written here is a
+number, a colour built from validated integers or escaped text, so no entity
+state can inject markup; the document holds no script, no event attribute
+and no external reference, as Home Assistant serves it on its own origin.
+
+A dashboard may lay its own icons over the pictures instead of the drawn sun
+and moon: marker() places a body as the pictures would draw it, in percent
+of their size, with the share of it hidden by the relief and, for the moon,
+the rotation of a phase image (phase_image_tilt).
 
 The overlay elements are drawn through a luminance mask, white over the sky
 and _GHOST_GRAY over the ground, so their parts hidden by the relief fade to
@@ -23,13 +29,19 @@ from typing import Any, Final, Self
 from xml.sax.saxutils import escape
 
 from .const import (
+    APPEARANCE_RANGES,
     ATTRIBUTION,
     COLOR_OPTIONS,
+    CONF_BODY_SIZE,
     CONF_COLOR_SCHEME,
     CONF_RELIEF_WIDTH,
     CONF_SHOW_COURSE,
+    CONF_SHOW_HOUR_DOTS,
+    CONF_SHOW_MOON,
     CONF_SHOW_RIDGE_TIMES,
+    CONF_SHOW_SUN,
     CONF_TIME_FORMAT,
+    DEFAULT_BODY_SIZE,
     DEFAULT_COLOR_SCHEME,
     DEFAULT_COURSE_COLOR,
     DEFAULT_CUSTOM_COLOR,
@@ -37,9 +49,10 @@ from .const import (
     DEFAULT_RELIEF_WIDTH,
     DEFAULT_RIDGE_TIMES_COLOR,
     DEFAULT_SHOW_COURSE,
+    DEFAULT_SHOW_HOUR_DOTS,
+    DEFAULT_SHOW_MOON,
     DEFAULT_SHOW_RIDGE_TIMES,
-    MAX_RELIEF_WIDTH,
-    MIN_RELIEF_WIDTH,
+    DEFAULT_SHOW_SUN,
     ColorChoice,
     ColorScheme,
     TimeFormat,
@@ -51,26 +64,17 @@ from .svg import Point, num, path_data
 # Luminance mask value giving the 0.3 ghost opacity below the skyline
 # (77 / 255).
 _GHOST_GRAY: Final = "#4d4d4d"
-# Fill and opacity of the sun whose upper limb clears the relief, stands above
-# the astronomical horizon behind the relief, or below the horizon.
+# Fill and opacity of the sun whose upper limb clears the relief, stands
+# above the astronomical horizon behind the relief, or below the horizon.
 _SUN_VISIBLE: Final = ("#F9A825", 1.0)
 _SUN_HIDDEN: Final = ("#9E9E9E", 1.0)
 _SUN_BELOW: Final = ("#BDBDBD", 0.6)
-# Material Design Icons "white-balance-sunny" by Pictogrammers, Apache-2.0
-# (https://pictogrammers.com/docs/general/license/), drawn in a 24 x 24 box
-# whose rays reach 11 units from the centre.
-_SUN_ICON: Final = (
-    "M3.55 19.09L4.96 20.5L6.76 18.71L5.34 17.29M12 6C8.69 6 6 8.69 6 12S8.69 18"
-    " 12 18 18 15.31 18 12C18 8.68 15.31 6 12 6M20 13H23V11H20M17.24 18.71L19.04"
-    " 20.5L20.45 19.09L18.66 17.29M20.45 5L19.04 3.6L17.24 5.39L18.66 6.81M13 1H11V4"
-    "H13M6.76 5.39L4.96 3.6L3.55 5L5.34 6.81L6.76 5.39M1 13H4V11H1M13 20H11V23H13"
-)
-_SUN_ICON_BOX: Final = 24
-_SUN_ICON_REACH: Final = 11 / 24
-# Sizes in degrees of the frame, so they scale with it: sun icon box and moon
-# radius.
-_SUN_SIZE_DEG: Final = 12.0
-_MOON_RADIUS_DEG: Final = 4.0
+# Decimal places of the place of a body on the pictures: a hundredth of a
+# percent is a fraction of a pixel on the widest pictures.
+_PLACE_DECIMALS: Final = 2
+# Decimal places of the masking of a body (percent) and of the tilt of a
+# phase image (degrees): a tenth is beyond what an icon shows.
+_MARKER_DECIMALS: Final = 1
 # Rendered narrower than this (CSS px, e.g. a phone card), markers grow so
 # they stay legible: media queries inside an SVG image test the size of the
 # image itself.
@@ -80,16 +84,17 @@ _SMALL_MARKER_SCALE: Final = 1.5
 # at any rendered width: their font is set for bands of rendered widths
 # _BAND_RATIO apart, bounded by these widths in CSS px (one of them is
 # _SMALL_VIEWPORT_PX), each band showing _LABEL_PX at its geometric middle,
-# so within 10 % of it from 300 to 2700 px wide.
+# so within 2.5 % of it from 290 to 2770 px wide.
 _LABEL_PX: Final = 14
-_BAND_RATIO: Final = 1.2
+_BAND_RATIO: Final = 1.05
 _BAND_BOUNDS: Final = tuple(
-    _SMALL_VIEWPORT_PX * _BAND_RATIO**power for power in range(-6, 7)
+    _SMALL_VIEWPORT_PX * _BAND_RATIO**power for power in range(-23, 24)
 )
-# An SVG image cannot load the web fonts of the frontend: system fonts that
-# all have the arrows of the ridge labels.
+# An SVG image cannot load the web fonts of the frontend: the fonts of the
+# frontend where the system has them, then system fonts that all have the
+# arrows of the ridge labels.
 _FONT_FAMILY: Final = (
-    "system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans','Helvetica Neue',"
+    "Roboto,'Noto Sans',system-ui,-apple-system,'Segoe UI','Helvetica Neue',"
     "Arial,sans-serif"
 )
 # Average glyph width of the label font, and inset of a time anchored on an
@@ -137,6 +142,18 @@ _PALETTES: Final = {
 type Color = ColorChoice | tuple[int, int, int]
 
 
+def out_of_range(values: Mapping[str, Any]) -> list[str]:
+    """Return the numeric appearance options of values outside their bounds.
+
+    The comparisons also reject NaN; a missing option is not out of range.
+    """
+    return [
+        key
+        for key, (minimum, maximum) in APPEARANCE_RANGES.items()
+        if key in values and not minimum <= values[key] <= maximum
+    ]
+
+
 def _color(
     options: Mapping[str, Any], key: str, custom: str, default: ColorChoice
 ) -> Color:
@@ -156,9 +173,11 @@ class Style:
     """Drawing options.
 
     The relief, the sun course with its hour dots and the ridge labels each
-    take a named colour of the colour scheme or a custom colour; the course
-    and the labels can be left out. relief_width is the weight level of the
-    relief lines.
+    take a named colour of the colour scheme or a custom colour; the course,
+    its hour dots and the labels can be left out. relief_width is the weight level of the
+    relief lines. The sun and the moon can be left out too, for icons laid
+    over the pictures; body_size is their diameter in degrees of the frame,
+    and the ridge labels keep clear of the sun drawn or not.
     """
 
     color_scheme: ColorScheme = DEFAULT_COLOR_SCHEME
@@ -167,22 +186,25 @@ class Style:
     course_color: Color = DEFAULT_COURSE_COLOR
     ridge_times_color: Color = DEFAULT_RIDGE_TIMES_COLOR
     show_course: bool = DEFAULT_SHOW_COURSE
+    show_hour_dots: bool = DEFAULT_SHOW_HOUR_DOTS
     show_ridge_times: bool = DEFAULT_SHOW_RIDGE_TIMES
     hour_24: bool = True
+    show_sun: bool = DEFAULT_SHOW_SUN
+    show_moon: bool = DEFAULT_SHOW_MOON
+    body_size: float = DEFAULT_BODY_SIZE
 
     def __post_init__(self) -> None:
-        """Reject an unknown colour scheme, an invalid colour or weight level.
+        """Reject an unknown scheme, an invalid colour or a number out of range.
 
         CUSTOM is not a colour: the custom colour itself is expected. The
-        comparisons of the weight level also reject NaN.
+        numbers must stay within their APPEARANCE_RANGES.
         """
         if self.color_scheme not in ColorScheme:
             raise ValueError(f"unknown colour scheme {self.color_scheme!r}")
-        if not MIN_RELIEF_WIDTH <= self.relief_width <= MAX_RELIEF_WIDTH:
-            raise ValueError(
-                f"relief width {self.relief_width!r} outside"
-                f" {MIN_RELIEF_WIDTH} to {MAX_RELIEF_WIDTH}"
-            )
+        if outside := out_of_range(
+            {key: getattr(self, key) for key in APPEARANCE_RANGES}
+        ):
+            raise ValueError(f"{', '.join(outside)} out of range")
         if (
             invalid := next(
                 (
@@ -227,10 +249,14 @@ class Style:
             course_color=course,
             ridge_times_color=ridge_times,
             show_course=options.get(CONF_SHOW_COURSE, DEFAULT_SHOW_COURSE),
+            show_hour_dots=options.get(CONF_SHOW_HOUR_DOTS, DEFAULT_SHOW_HOUR_DOTS),
             show_ridge_times=options.get(
                 CONF_SHOW_RIDGE_TIMES, DEFAULT_SHOW_RIDGE_TIMES
             ),
             hour_24=options.get(CONF_TIME_FORMAT) != TimeFormat.H12,
+            show_sun=options.get(CONF_SHOW_SUN, DEFAULT_SHOW_SUN),
+            show_moon=options.get(CONF_SHOW_MOON, DEFAULT_SHOW_MOON),
+            body_size=options.get(CONF_BODY_SIZE, DEFAULT_BODY_SIZE),
         )
 
 
@@ -352,15 +378,15 @@ def _course_path(data: str, attributes: str) -> str:
     )
 
 
-def _course(frame: Frame, course: DayCourse) -> str:
-    """Return the dotted sun course and the dots of its hours inside the frame."""
+def _course(frame: Frame, course: DayCourse, hour_dots: bool) -> str:
+    """Return the dotted sun course, and the dots of its hours inside the frame if asked."""
     return _course_path(
         "".join(map(path_data, frame.runs(course.track))),
         'stroke-width="1.5" stroke-dasharray="5 5" stroke-opacity=".5"',
     ) + _course_path(
         "".join(
             f"{path_data([frame.xy(frame.offset(azimuth), elevation)])}h0"
-            for _, azimuth, elevation in course.hours
+            for _, azimuth, elevation in (course.hours if hour_dots else ())
             if frame.contains(azimuth, elevation)
         ),
         'stroke-width="5" stroke-linecap="round" stroke-opacity=".7"',
@@ -400,8 +426,10 @@ def _group(point: Point) -> str:
     )
 
 
-def _sun(frame: Frame, relief: Relief, sun: Position, points: list[Point]) -> str:
-    """Return the sun icon at each of its centres, coloured by its upper limb."""
+def _sun(
+    frame: Frame, relief: Relief, style: Style, sun: Position, points: list[Point]
+) -> str:
+    """Return the sun at each of its centres, a disc coloured by its upper limb."""
     color, opacity = (
         _SUN_VISIBLE
         if clears(relief.horizon, sun)
@@ -409,11 +437,10 @@ def _sun(frame: Frame, relief: Relief, sun: Position, points: list[Point]) -> st
         if sun[1] + SUN_SEMI_DIAMETER_DEG > 0
         else _SUN_BELOW
     )
-    size = _SUN_SIZE_DEG * frame.px_per_deg
+    radius = num(style.body_size / 2 * frame.px_per_deg)
     return "".join(
-        f'{_group(point)}<path fill="{color}" fill-opacity="{opacity:g}"'
-        f' transform="translate({num(point[0] - size / 2)} {num(point[1] - size / 2)})'
-        f' scale({size / _SUN_ICON_BOX:.4g})" d="{_SUN_ICON}"/></g>'
+        f'{_group(point)}<circle cx="{num(point[0])}" cy="{num(point[1])}"'
+        f' r="{radius}" fill="{color}" fill-opacity="{opacity:g}"/></g>'
         for point in points
     )
 
@@ -432,23 +459,119 @@ def _lit_path(radius: float, fraction: float) -> str:
     )
 
 
-def _moon(frame: Frame, sun: Position, moon: Position, tilt: float | None) -> str:
-    """Return the moon disc, its lit part turned toward the sun or by a tilt."""
-    fraction, bearing = moon_phase(sun, moon)
-    rotation = num(
-        screen_rotation(
-            bearing if tilt is None else tilt_bearing(tilt, bearing), moon[1]
-        )
+def _moon_rotation(bearing: float, elevation: float, tilt: float | None) -> float:
+    """Return the rotation of the bright limb of the moon from the top of the picture.
+
+    A Moon Astro tilt, when given, sets the bearing of the bright limb
+    instead of the one computed from the positions.
+    """
+    return screen_rotation(
+        bearing if tilt is None else tilt_bearing(tilt, bearing), elevation
     )
-    radius = _MOON_RADIUS_DEG * frame.px_per_deg
+
+
+def _moon(
+    frame: Frame, style: Style, sun: Position, moon: Position, tilt: float | None
+) -> str:
+    """Return the moon, a faint disc and its lit part turned toward the sun."""
+    fraction, bearing = moon_phase(sun, moon)
+    radius = style.body_size / 2 * frame.px_per_deg
+    rotation = num(_moon_rotation(bearing, moon[1], tilt))
     return "".join(
         f'{_group(point)}<g class="m" transform="translate({num(point[0])}'
         f' {num(point[1])}) rotate({rotation})"><circle r="{num(radius)}"'
-        ' fill-opacity=".15" stroke-opacity=".5"'
-        ' stroke-width="1" vector-effect="non-scaling-stroke"/>'
+        ' fill-opacity=".15" stroke-opacity=".5" stroke-width="1"'
+        ' vector-effect="non-scaling-stroke"/>'
         f'<path stroke="none" d="{_lit_path(radius, fraction)}"/></g></g>'
-        for point in _markers(frame, moon, _MOON_RADIUS_DEG)
+        for point in _markers(frame, moon, style.body_size / 2)
     )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Marker:
+    """Place of a body on the pictures, for an icon laid over them.
+
+    x and y are the centre of the body in percent of the width and of the
+    height of the pictures, None while the pictures leave it out, its centre
+    outside the azimuth span or the whole body above or below the frame;
+    masking is the share of its height below the skyline toward it, in
+    percent; tilt, for the moon, is the rotation turning its phase image into
+    the moon drawn. Every field is None while the body or the relief is
+    unknown.
+    """
+
+    x: float | None = None
+    y: float | None = None
+    masking: float | None = None
+    tilt: float | None = None
+
+
+def marker(
+    frame: Frame,
+    relief: Relief,
+    position: Position,
+    diameter: float,
+    tilt: float | None = None,
+) -> Marker:
+    """Return the place on the pictures of a body of a diameter in degrees.
+
+    The body is placed where the pictures draw it, its centre in the azimuth
+    span and part of it within the elevations of the frame. Its masking
+    compares it with the skyline at its azimuth only, as a horizontal cut.
+    """
+    x, y = (
+        (
+            round(value / size * 100, _PLACE_DECIMALS)
+            for value, size in zip(points[0], frame.size, strict=True)
+        )
+        if (points := _markers(frame, position, diameter / 2))
+        else (None, None)
+    )
+    return Marker(
+        x=x,
+        y=y,
+        masking=round(
+            min(
+                max((relief.horizon(position[0]) - position[1]) / diameter + 0.5, 0.0),
+                1.0,
+            )
+            * 100,
+            _MARKER_DECIMALS,
+        ),
+        tilt=tilt,
+    )
+
+
+def _hour_angle(position: Position, latitude: float) -> float:
+    """Return the hour angle of a direction of the sky, in degrees west of south."""
+    azimuth, elevation, phi = map(math.radians, (*position, latitude))
+    return math.degrees(
+        math.atan2(
+            -math.sin(azimuth) * math.cos(elevation),
+            math.cos(phi) * math.sin(elevation)
+            - math.sin(phi) * math.cos(elevation) * math.cos(azimuth),
+        )
+    )
+
+
+def phase_image_tilt(
+    sun: Position, moon: Position, tilt: float | None, latitude: float
+) -> float:
+    """Return the rotation turning the phase image of the moon into the moon drawn.
+
+    Phase images are lit on the right while the moon waxes and on the left
+    while it wanes, as with Moon Astro, whose tilt this is on the panorama:
+    clockwise in degrees, from -180 to 180, jumping half a turn at new and
+    full moon. The moon waxes while it stands east of the sun, the hour
+    angles of both telling it from the positions.
+    """
+    rotation = _moon_rotation(moon_phase(sun, moon)[1], moon[1], tilt)
+    lit_side = (
+        90
+        if (_hour_angle(sun, latitude) - _hour_angle(moon, latitude)) % 360 < 180
+        else 270
+    )
+    return round((rotation - lit_side + 180) % 360 - 180, _MARKER_DECIMALS)
 
 
 def _time_label(moment: datetime, hour_24: bool) -> str:
@@ -488,11 +611,11 @@ class _Placement:
     base: float
 
 
-def _bands(frame: Frame) -> list[_Band]:
+def _bands(frame: Frame, style: Style) -> list[_Band]:
     """Return the label bands of a frame, widest first as their media queries cascade.
 
     A max-width query also matches every narrower render, so the narrower
-    bands come later and win. The sun icon grows in the bands up to
+    bands come later and win. The sun grows in the bands up to
     _SMALL_VIEWPORT_PX, as the markers do.
     """
     root = math.sqrt(_BAND_RATIO)
@@ -500,8 +623,8 @@ def _bands(frame: Frame) -> list[_Band]:
         _Band(
             bound=bound,
             em=_LABEL_PX * frame.size[0] / middle,
-            reach=_SUN_SIZE_DEG
-            * _SUN_ICON_REACH
+            reach=style.body_size
+            / 2
             * frame.px_per_deg
             * (_SMALL_MARKER_SCALE if bound <= _SMALL_VIEWPORT_PX else 1),
         )
@@ -638,7 +761,7 @@ def _labels(frame: Frame, style: Style, scene: Scene, suns: Sequence[Point]) -> 
     """
     if not style.show_ridge_times or (course := scene.course) is None:
         return ""
-    bands = _bands(frame)
+    bands = _bands(frame, style)
     labels = [
         label
         for index, crossing in enumerate((course.ridge_rise, course.ridge_set))
@@ -677,18 +800,22 @@ def _overlay(
 ) -> str:
     """Return the masked course and markers of a scene, then its ridge labels.
 
-    The course is drawn only when the style shows it.
+    The course, the sun and the moon are drawn only when the style shows
+    them; the labels keep clear of the sun even when it is not drawn, as an
+    icon laid over the pictures takes its place.
     """
-    suns = [] if scene.sun is None else _markers(frame, scene.sun, _SUN_SIZE_DEG / 2)
+    suns = [] if scene.sun is None else _markers(frame, scene.sun, style.body_size / 2)
     masked = "".join(
         (
             ""
             if scene.course is None or not style.show_course
-            else _course(frame, scene.course),
-            "" if scene.sun is None else _sun(frame, relief, scene.sun, suns),
+            else _course(frame, scene.course, style.show_hour_dots),
             ""
-            if scene.sun is None or scene.moon is None
-            else _moon(frame, scene.sun, scene.moon, scene.moon_tilt),
+            if scene.sun is None or not style.show_sun
+            else _sun(frame, relief, style, scene.sun, suns),
+            ""
+            if scene.sun is None or scene.moon is None or not style.show_moon
+            else _moon(frame, style, scene.sun, scene.moon, scene.moon_tilt),
         )
     )
     return (

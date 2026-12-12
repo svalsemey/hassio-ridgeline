@@ -71,7 +71,11 @@
           "relief_color": "地形颜色",
           "relief_custom_color": "自定义地形颜色",
           "relief_width": "地形线条粗细",
+          "show_sun": "显示太阳",
+          "show_moon": "显示月亮",
+          "body_size": "太阳和月亮大小",
           "show_course": "显示太阳轨迹",
+          "show_hour_dots": "显示整点圆点",
           "course_color": "太阳轨迹颜色",
           "course_custom_color": "自定义太阳轨迹颜色",
           "show_ridge_times": "显示山脊时刻",
@@ -84,7 +88,11 @@
           "relief_color": "地形线条的颜色。",
           "relief_custom_color": "您为地形线条选择的颜色。",
           "relief_width": "地形线条的粗细，从 1（最细）到 10（最粗）；近处的线条始终比远处的粗。",
-          "show_course": "绘制太阳一天中经过的路径，并在每个整点标出一个圆点。",
+          "show_sun": "在图像上绘制太阳。若要在图像上叠加您自己的图标并用太阳位置传感器定位，请关闭此选项。",
+          "show_moon": "在图像上绘制月亮，其明亮部分朝向太阳。若要在图像上叠加您自己的图标并用月亮位置传感器定位，请关闭此选项。",
+          "body_size": "图像上太阳和月亮的直径，单位为度。在天空中，两者看起来都约为 0.5°：默认的 5° 让它们在仪表板上更醒目，也更容易点按。即使不绘制太阳或月亮，遮挡传感器也会使用此大小。",
+          "show_course": "绘制太阳一天中经过的路径。",
+          "show_hour_dots": "在太阳轨迹上用圆点标出每个整点。",
           "course_color": "太阳轨迹及其整点圆点的颜色。",
           "course_custom_color": "您为太阳轨迹及其整点圆点选择的颜色。",
           "show_ridge_times": "在太阳与山脊相交的位置上方，标出太阳从地形上方升起和在地形后方落下的时刻。",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "无法下载高程瓦片（{error}）。请检查 Home Assistant 是否可以访问 s3.amazonaws.com，然后重试。",
+      "invalid_body_size": "请输入 2 到 10° 之间的太阳和月亮大小。",
       "invalid_observer_height": "请输入 0 到 500 m 之间的观测者高度。",
       "invalid_relief_width": "请输入 1 到 10 之间的地形线条粗细。",
       "moon_incomplete": "月亮需要同时设置方位角和高度角。",
@@ -124,7 +133,11 @@
           "relief_color": "地形颜色",
           "relief_custom_color": "自定义地形颜色",
           "relief_width": "地形线条粗细",
+          "show_sun": "显示太阳",
+          "show_moon": "显示月亮",
+          "body_size": "太阳和月亮大小",
           "show_course": "显示太阳轨迹",
+          "show_hour_dots": "显示整点圆点",
           "course_color": "太阳轨迹颜色",
           "course_custom_color": "自定义太阳轨迹颜色",
           "show_ridge_times": "显示山脊时刻",
@@ -142,7 +155,11 @@
           "relief_color": "地形线条的颜色。",
           "relief_custom_color": "您为地形线条选择的颜色。",
           "relief_width": "地形线条的粗细，从 1（最细）到 10（最粗）；近处的线条始终比远处的粗。",
-          "show_course": "绘制太阳一天中经过的路径，并在每个整点标出一个圆点。",
+          "show_sun": "在图像上绘制太阳。若要在图像上叠加您自己的图标并用太阳位置传感器定位，请关闭此选项。",
+          "show_moon": "在图像上绘制月亮，其明亮部分朝向太阳。若要在图像上叠加您自己的图标并用月亮位置传感器定位，请关闭此选项。",
+          "body_size": "图像上太阳和月亮的直径，单位为度。在天空中，两者看起来都约为 0.5°：默认的 5° 让它们在仪表板上更醒目，也更容易点按。即使不绘制太阳或月亮，遮挡传感器也会使用此大小。",
+          "show_course": "绘制太阳一天中经过的路径。",
+          "show_hour_dots": "在太阳轨迹上用圆点标出每个整点。",
           "course_color": "太阳轨迹及其整点圆点的颜色。",
           "course_custom_color": "您为太阳轨迹及其整点圆点选择的颜色。",
           "show_ridge_times": "在太阳与山脊相交的位置上方，标出太阳从地形上方升起和在地形后方落下的时刻。",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "请输入 2 到 10° 之间的太阳和月亮大小。",
       "invalid_frame": "无法绘制此取景范围：请以整数度输入方位角，并使上边缘高度角高于下边缘高度角。",
       "invalid_relief_width": "请输入 1 到 10 之间的地形线条粗细。"
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "地面海拔"
       },
+      "moon_masking": {
+        "name": "月亮遮挡"
+      },
       "moon_ridge_elevation": {
         "name": "月亮方向的山脊高度角"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "山脊月落"
+      },
+      "moon_tilt": {
+        "name": "月亮倾斜角"
+      },
+      "moon_x_position": {
+        "name": "月亮 X 位置"
+      },
+      "moon_y_position": {
+        "name": "月亮 Y 位置"
       },
       "observer_altitude": {
         "name": "观测者海拔"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "山脊日落"
       },
+      "sun_masking": {
+        "name": "太阳遮挡"
+      },
       "sun_ridge_elevation": {
         "name": "太阳方向的山脊高度角"
+      },
+      "sun_x_position": {
+        "name": "太阳 X 位置"
+      },
+      "sun_y_position": {
+        "name": "太阳 Y 位置"
       }
     }
   },

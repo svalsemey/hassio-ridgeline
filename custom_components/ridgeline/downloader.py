@@ -58,7 +58,7 @@ class _Downloads:
     )
 
 
-_DOWNLOADS: Final[HassKey[_Downloads]] = HassKey(f"{DOMAIN}_downloads")
+_DOWNLOADS: Final = HassKey[_Downloads](f"{DOMAIN}_downloads")
 
 
 class RidgelineDownloadError(HomeAssistantError):

@@ -71,7 +71,11 @@
           "relief_color": "Relieffarbe",
           "relief_custom_color": "Eigene Relieffarbe",
           "relief_width": "Strichstärke des Reliefs",
+          "show_sun": "Sonne anzeigen",
+          "show_moon": "Mond anzeigen",
+          "body_size": "Größe von Sonne und Mond",
           "show_course": "Sonnenbahn anzeigen",
+          "show_hour_dots": "Stundenpunkte anzeigen",
           "course_color": "Farbe der Sonnenbahn",
           "course_custom_color": "Eigene Farbe der Sonnenbahn",
           "show_ridge_times": "Zeiten am Kamm anzeigen",
@@ -84,7 +88,11 @@
           "relief_color": "Farbe der Relieflinien.",
           "relief_custom_color": "Farbe deiner Wahl für die Relieflinien.",
           "relief_width": "Stärke der Relieflinien, von 1 (am feinsten) bis 10 (am kräftigsten); nahe Linien bleiben kräftiger als ferne.",
-          "show_course": "Zeichnet den Weg der Sonne über den Tag, mit einem Punkt zu jeder vollen Stunde.",
+          "show_sun": "Zeichnet die Sonne auf die Bilder. Deaktiviere diese Option, um dein eigenes Symbol darüberzulegen, platziert mit den Positionssensoren der Sonne.",
+          "show_moon": "Zeichnet den Mond auf die Bilder, mit seinem beleuchteten Teil zur Sonne gewandt. Deaktiviere diese Option, um dein eigenes Symbol darüberzulegen, platziert mit den Positionssensoren des Mondes.",
+          "body_size": "Durchmesser von Sonne und Mond auf den Bildern, in Grad. Am Himmel erscheinen beide etwa 0,5° groß: Die Standardgröße von 5° macht sie in einem Dashboard leichter erkennbar und antippbar. Die Verdeckungssensoren verwenden diese Größe auch dann, wenn Sonne oder Mond nicht gezeichnet werden.",
+          "show_course": "Zeichnet den Weg der Sonne über den Tag.",
+          "show_hour_dots": "Markiert jede volle Stunde auf der Sonnenbahn mit einem Punkt.",
           "course_color": "Farbe der Sonnenbahn und ihrer Stundenpunkte.",
           "course_custom_color": "Farbe deiner Wahl für die Sonnenbahn und ihre Stundenpunkte.",
           "show_ridge_times": "Schreibt die Uhrzeiten, zu denen die Sonne über dem Relief aufgeht und hinter ihm untergeht, über die Punkte, an denen sie den Kamm kreuzt.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Die Höhenkacheln konnten nicht heruntergeladen werden ({error}). Prüfe, ob Home Assistant s3.amazonaws.com erreichen kann, und versuche es erneut.",
+      "invalid_body_size": "Gib eine Größe von Sonne und Mond von 2 bis 10° ein.",
       "invalid_observer_height": "Gib eine Beobachterhöhe von 0 bis 500 m ein.",
       "invalid_relief_width": "Gib eine Strichstärke des Reliefs von 1 bis 10 ein.",
       "moon_incomplete": "Für den Mond werden sowohl der Azimut als auch die Höhe benötigt.",
@@ -124,7 +133,11 @@
           "relief_color": "Relieffarbe",
           "relief_custom_color": "Eigene Relieffarbe",
           "relief_width": "Strichstärke des Reliefs",
+          "show_sun": "Sonne anzeigen",
+          "show_moon": "Mond anzeigen",
+          "body_size": "Größe von Sonne und Mond",
           "show_course": "Sonnenbahn anzeigen",
+          "show_hour_dots": "Stundenpunkte anzeigen",
           "course_color": "Farbe der Sonnenbahn",
           "course_custom_color": "Eigene Farbe der Sonnenbahn",
           "show_ridge_times": "Zeiten am Kamm anzeigen",
@@ -142,7 +155,11 @@
           "relief_color": "Farbe der Relieflinien.",
           "relief_custom_color": "Farbe deiner Wahl für die Relieflinien.",
           "relief_width": "Stärke der Relieflinien, von 1 (am feinsten) bis 10 (am kräftigsten); nahe Linien bleiben kräftiger als ferne.",
-          "show_course": "Zeichnet den Weg der Sonne über den Tag, mit einem Punkt zu jeder vollen Stunde.",
+          "show_sun": "Zeichnet die Sonne auf die Bilder. Deaktiviere diese Option, um dein eigenes Symbol darüberzulegen, platziert mit den Positionssensoren der Sonne.",
+          "show_moon": "Zeichnet den Mond auf die Bilder, mit seinem beleuchteten Teil zur Sonne gewandt. Deaktiviere diese Option, um dein eigenes Symbol darüberzulegen, platziert mit den Positionssensoren des Mondes.",
+          "body_size": "Durchmesser von Sonne und Mond auf den Bildern, in Grad. Am Himmel erscheinen beide etwa 0,5° groß: Die Standardgröße von 5° macht sie in einem Dashboard leichter erkennbar und antippbar. Die Verdeckungssensoren verwenden diese Größe auch dann, wenn Sonne oder Mond nicht gezeichnet werden.",
+          "show_course": "Zeichnet den Weg der Sonne über den Tag.",
+          "show_hour_dots": "Markiert jede volle Stunde auf der Sonnenbahn mit einem Punkt.",
           "course_color": "Farbe der Sonnenbahn und ihrer Stundenpunkte.",
           "course_custom_color": "Farbe deiner Wahl für die Sonnenbahn und ihre Stundenpunkte.",
           "show_ridge_times": "Schreibt die Uhrzeiten, zu denen die Sonne über dem Relief aufgeht und hinter ihm untergeht, über die Punkte, an denen sie den Kamm kreuzt.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Gib eine Größe von Sonne und Mond von 2 bis 10° ein.",
       "invalid_frame": "Dieser Bildausschnitt kann nicht gezeichnet werden: Gib die Azimute in ganzen Grad ein und wähle für den oberen Rand eine größere Höhe als für den unteren.",
       "invalid_relief_width": "Gib eine Strichstärke des Reliefs von 1 bis 10 ein."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Geländehöhe"
       },
+      "moon_masking": {
+        "name": "Verdeckung des Mondes"
+      },
       "moon_ridge_elevation": {
         "name": "Kammhöhe Richtung Mond"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Monduntergang am Kamm"
+      },
+      "moon_tilt": {
+        "name": "Mondneigung"
+      },
+      "moon_x_position": {
+        "name": "X-Position des Mondes"
+      },
+      "moon_y_position": {
+        "name": "Y-Position des Mondes"
       },
       "observer_altitude": {
         "name": "Meereshöhe des Beobachters"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Sonnenuntergang am Kamm"
       },
+      "sun_masking": {
+        "name": "Verdeckung der Sonne"
+      },
       "sun_ridge_elevation": {
         "name": "Kammhöhe Richtung Sonne"
+      },
+      "sun_x_position": {
+        "name": "X-Position der Sonne"
+      },
+      "sun_y_position": {
+        "name": "Y-Position der Sonne"
       }
     }
   },

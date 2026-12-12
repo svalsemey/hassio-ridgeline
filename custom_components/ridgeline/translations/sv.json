@@ -71,7 +71,11 @@
           "relief_color": "Relieffärg",
           "relief_custom_color": "Anpassad relieffärg",
           "relief_width": "Linjetjocklek för reliefen",
+          "show_sun": "Visa solen",
+          "show_moon": "Visa månen",
+          "body_size": "Solens och månens storlek",
           "show_course": "Visa solbanan",
+          "show_hour_dots": "Visa timpunkter",
           "course_color": "Solbanans färg",
           "course_custom_color": "Anpassad färg på solbanan",
           "show_ridge_times": "Visa tiderna vid kammen",
@@ -84,7 +88,11 @@
           "relief_color": "Färg på relieflinjerna.",
           "relief_custom_color": "Valfri färg för relieflinjerna.",
           "relief_width": "Tjockleken på relieflinjerna, från 1 (tunnast) till 10 (tjockast); nära linjer förblir tjockare än avlägsna.",
-          "show_course": "Ritar solens väg under dagen, med en punkt vid varje hel timme.",
+          "show_sun": "Ritar solen på bilderna. Stäng av det här alternativet för att lägga din egen ikon ovanpå, placerad med solens positionssensorer.",
+          "show_moon": "Ritar månen på bilderna, med den belysta delen vänd mot solen. Stäng av det här alternativet för att lägga din egen ikon ovanpå, placerad med månens positionssensorer.",
+          "body_size": "Solens och månens diameter på bilderna, i grader. På himlen ser båda ut att vara ungefär 0,5° breda: standardstorleken 5° gör dem lättare att se och trycka på i en instrumentpanel. Sensorerna för täckning använder den här storleken även när solen eller månen inte ritas.",
+          "show_course": "Ritar solens väg under dagen.",
+          "show_hour_dots": "Markerar varje hel timme på solbanan med en punkt.",
           "course_color": "Färg på solbanan och dess timpunkter.",
           "course_custom_color": "Valfri färg för solbanan och dess timpunkter.",
           "show_ridge_times": "Skriver tiderna då solen går upp över reliefen och ner bakom den, ovanför punkterna där den korsar kammen.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Höjddatarutorna kunde inte laddas ner ({error}). Kontrollera att Home Assistant kan nå s3.amazonaws.com och försök igen.",
+      "invalid_body_size": "Ange en storlek för solen och månen från 2 till 10°.",
       "invalid_observer_height": "Ange en observatörshöjd från 0 till 500 m.",
       "invalid_relief_width": "Ange en linjetjocklek för reliefen från 1 till 10.",
       "moon_incomplete": "Månen behöver både sin azimut och sin höjd.",
@@ -124,7 +133,11 @@
           "relief_color": "Relieffärg",
           "relief_custom_color": "Anpassad relieffärg",
           "relief_width": "Linjetjocklek för reliefen",
+          "show_sun": "Visa solen",
+          "show_moon": "Visa månen",
+          "body_size": "Solens och månens storlek",
           "show_course": "Visa solbanan",
+          "show_hour_dots": "Visa timpunkter",
           "course_color": "Solbanans färg",
           "course_custom_color": "Anpassad färg på solbanan",
           "show_ridge_times": "Visa tiderna vid kammen",
@@ -142,7 +155,11 @@
           "relief_color": "Färg på relieflinjerna.",
           "relief_custom_color": "Valfri färg för relieflinjerna.",
           "relief_width": "Tjockleken på relieflinjerna, från 1 (tunnast) till 10 (tjockast); nära linjer förblir tjockare än avlägsna.",
-          "show_course": "Ritar solens väg under dagen, med en punkt vid varje hel timme.",
+          "show_sun": "Ritar solen på bilderna. Stäng av det här alternativet för att lägga din egen ikon ovanpå, placerad med solens positionssensorer.",
+          "show_moon": "Ritar månen på bilderna, med den belysta delen vänd mot solen. Stäng av det här alternativet för att lägga din egen ikon ovanpå, placerad med månens positionssensorer.",
+          "body_size": "Solens och månens diameter på bilderna, i grader. På himlen ser båda ut att vara ungefär 0,5° breda: standardstorleken 5° gör dem lättare att se och trycka på i en instrumentpanel. Sensorerna för täckning använder den här storleken även när solen eller månen inte ritas.",
+          "show_course": "Ritar solens väg under dagen.",
+          "show_hour_dots": "Markerar varje hel timme på solbanan med en punkt.",
           "course_color": "Färg på solbanan och dess timpunkter.",
           "course_custom_color": "Valfri färg för solbanan och dess timpunkter.",
           "show_ridge_times": "Skriver tiderna då solen går upp över reliefen och ner bakom den, ovanför punkterna där den korsar kammen.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Ange en storlek för solen och månen från 2 till 10°.",
       "invalid_frame": "Det här utsnittet kan inte ritas: ange azimuterna i hela grader och se till att höjden vid överkanten är större än vid underkanten.",
       "invalid_relief_width": "Ange en linjetjocklek för reliefen från 1 till 10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Markhöjd"
       },
+      "moon_masking": {
+        "name": "Täckning av månen"
+      },
       "moon_ridge_elevation": {
         "name": "Kamhöjd mot månen"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Månnedgång bakom kammen"
+      },
+      "moon_tilt": {
+        "name": "Månens lutning"
+      },
+      "moon_x_position": {
+        "name": "Månens X-position"
+      },
+      "moon_y_position": {
+        "name": "Månens Y-position"
       },
       "observer_altitude": {
         "name": "Observatörens höjd över havet"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Solnedgång bakom kammen"
       },
+      "sun_masking": {
+        "name": "Täckning av solen"
+      },
       "sun_ridge_elevation": {
         "name": "Kamhöjd mot solen"
+      },
+      "sun_x_position": {
+        "name": "Solens X-position"
+      },
+      "sun_y_position": {
+        "name": "Solens Y-position"
       }
     }
   },

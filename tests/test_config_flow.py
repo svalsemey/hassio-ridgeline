@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock
 from custom_components.ridgeline.const import (
     CONF_AZIMUTH_MAX,
     CONF_AZIMUTH_MIN,
+    CONF_BODY_SIZE,
     CONF_COLOR_SCHEME,
     CONF_COURSE_COLOR,
     CONF_COURSE_CUSTOM_COLOR,
@@ -27,12 +28,16 @@ from custom_components.ridgeline.const import (
     CONF_RIDGE_TIMES_COLOR,
     CONF_RIDGE_TIMES_CUSTOM_COLOR,
     CONF_SHOW_COURSE,
+    CONF_SHOW_HOUR_DOTS,
+    CONF_SHOW_MOON,
     CONF_SHOW_RIDGE_TIMES,
+    CONF_SHOW_SUN,
     CONF_TIME_FORMAT,
     CONF_VISIBILITY_MARGIN,
     DEFAULT_OBSERVER_HEIGHT_M,
     DOMAIN,
     MAX_TILES,
+    MOON_APPEARANCE_KEYS,
     MOON_ENTITY_KEYS,
     SOURCE_ENTITY_KEYS,
 )
@@ -53,7 +58,7 @@ from homeassistant.data_entry_flow import (
     FlowResultType,
 )
 
-from .conftest import ENTRY_DATA, TILE_KEY
+from .conftest import ENTRY_DATA, SUN_ONLY_DATA, TILE_KEY
 from .synthetic import TEST_RADIUS, VOID_SITE
 
 pytestmark = pytest.mark.usefixtures("mock_setup_entry")
@@ -78,24 +83,33 @@ OTHER_DATA: Final = {
     **OTHER_OBSERVER,
     **OTHER_SOURCES,
 }
-# Appearance form input: every element shown, the relief in a custom colour.
+# Appearance form input: every element shown but the moon, left to an icon of
+# the dashboard, and the relief in a custom colour.
 APPEARANCE: Final = {
     CONF_COLOR_SCHEME: "dark",
     CONF_RELIEF_COLOR: "custom",
     CONF_RELIEF_CUSTOM_COLOR: [40, 80, 120],
     CONF_RELIEF_WIDTH: 3.0,
+    CONF_SHOW_SUN: True,
+    CONF_SHOW_MOON: False,
+    CONF_BODY_SIZE: 7.5,
     CONF_SHOW_COURSE: True,
+    CONF_SHOW_HOUR_DOTS: False,
     CONF_COURSE_COLOR: "primary",
     CONF_SHOW_RIDGE_TIMES: True,
     CONF_RIDGE_TIMES_COLOR: "primary",
     CONF_TIME_FORMAT: "12h",
 }
-# Appearance stored from an appearance form submitted without input.
+# Appearance stored from an appearance form submitted without input, for an
+# entry without moon.
 DEFAULT_APPEARANCE: Final = {
     CONF_COLOR_SCHEME: "auto",
     CONF_RELIEF_COLOR: "blue_gray",
     CONF_RELIEF_WIDTH: 5,
+    CONF_SHOW_SUN: True,
+    CONF_BODY_SIZE: 5.0,
     CONF_SHOW_COURSE: True,
+    CONF_SHOW_HOUR_DOTS: True,
     CONF_COURSE_COLOR: "secondary",
     CONF_SHOW_RIDGE_TIMES: True,
     CONF_RIDGE_TIMES_COLOR: "secondary",
@@ -244,10 +258,15 @@ async def test_user_flow(
 
 @pytest.mark.usefixtures("mock_tiles")
 async def test_user_flow_sun_only(hass: HomeAssistant) -> None:
-    """Test that the moon sources are optional."""
-    result = await _async_create(
-        hass, await _async_init(hass), _without(SOURCES, *MOON_ENTITY_KEYS)
+    """Test that the moon sources are optional, and its appearance then hidden."""
+    flow_id = await _async_init(hass)
+    result = await _async_submit_site(
+        hass, flow_id, sources=_without(SOURCES, *MOON_ENTITY_KEYS)
     )
+    assert result["step_id"] == "appearance"
+    assert not set(MOON_APPEARANCE_KEYS) & set(result["data_schema"].schema)
+
+    result = await hass.config_entries.flow.async_configure(flow_id, {})
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == _without(ENTRY_DATA, *MOON_ENTITY_KEYS)
@@ -296,10 +315,17 @@ async def test_user_flow_inconsistent_moon(
 
 
 @pytest.mark.usefixtures("mock_tiles")
-async def test_user_flow_invalid_relief_width(hass: HomeAssistant) -> None:
-    """Test that a NaN relief width, which the selector lets through, is refused."""
+async def test_user_flow_invalid_appearance(hass: HomeAssistant) -> None:
+    """Test that an appearance the renderer refuses is shown again, then stored.
+
+    The selectors let a NaN relief width or size through.
+    """
     flow_id = await _async_init(hass)
-    invalid = {**APPEARANCE, CONF_RELIEF_WIDTH: float("nan")}
+    invalid = {
+        **APPEARANCE,
+        CONF_RELIEF_WIDTH: float("nan"),
+        CONF_BODY_SIZE: float("nan"),
+    }
 
     result = await _async_create(hass, flow_id, appearance=invalid)
 
@@ -307,7 +333,10 @@ async def test_user_flow_invalid_relief_width(hass: HomeAssistant) -> None:
         result,
         "appearance",
         {CONF_COLOR_SCHEME: APPEARANCE[CONF_COLOR_SCHEME]},
-        {CONF_RELIEF_WIDTH: "invalid_relief_width"},
+        {
+            CONF_RELIEF_WIDTH: "invalid_relief_width",
+            CONF_BODY_SIZE: "invalid_body_size",
+        },
     )
 
     result = await hass.config_entries.flow.async_configure(flow_id, APPEARANCE)
@@ -570,8 +599,8 @@ async def test_options_flow_hidden_fields(
     """Test that the fields hidden by the submitted choices are not stored.
 
     The browser may submit the fields it last showed: a custom colour no
-    longer chosen, and the colours and the time format of hidden elements,
-    stay out of the options.
+    longer chosen, and the colours, the hour dots and the time format of
+    hidden elements, stay out of the options.
     """
     mock_config_entry.add_to_hass(hass)
     hass.config_entries.async_update_entry(mock_config_entry, options=OPTIONS)
@@ -596,6 +625,7 @@ async def test_options_flow_hidden_fields(
             OPTIONS,
             CONF_RELIEF_CUSTOM_COLOR,
             CONF_COURSE_COLOR,
+            CONF_SHOW_HOUR_DOTS,
             CONF_RIDGE_TIMES_COLOR,
             CONF_TIME_FORMAT,
         ),
@@ -627,6 +657,11 @@ async def test_options_flow_hidden_fields(
             id="nan_relief_width",
         ),
         pytest.param(
+            {CONF_BODY_SIZE: float("nan")},
+            {CONF_BODY_SIZE: "invalid_body_size"},
+            id="nan_body_size",
+        ),
+        pytest.param(
             {CONF_AZIMUTH_MIN: 60.5, CONF_RELIEF_WIDTH: float("nan")},
             {"base": "invalid_frame", CONF_RELIEF_WIDTH: "invalid_relief_width"},
             id="both",
@@ -641,8 +676,8 @@ async def test_options_flow_invalid(
 ) -> None:
     """Test that options the coordinator would refuse show the form again, then recover.
 
-    The selectors check the range of the bounds and of the relief width, but
-    neither whole degrees nor NaN.
+    The selectors check the range of the bounds, of the relief width and of
+    the sizes, but neither whole degrees nor NaN.
     """
     mock_config_entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
@@ -662,6 +697,22 @@ async def test_options_flow_invalid(
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert mock_config_entry.options == OPTIONS
+
+
+async def test_options_flow_without_moon(hass: HomeAssistant) -> None:
+    """Test that the appearance of the moon is neither shown nor stored without moon."""
+    entry = MockConfigEntry(domain=DOMAIN, title="Ridgeline", data=SUN_ONLY_DATA)
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert not set(MOON_APPEARANCE_KEYS) & set(result["data_schema"].schema)
+    options = _without(OPTIONS, *MOON_APPEARANCE_KEYS)
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], options
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options == options
 
 
 async def test_options_flow_suggests_stored_options(

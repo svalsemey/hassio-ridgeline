@@ -59,12 +59,21 @@ CONF_RIDGE_TIMES_CUSTOM_COLOR: Final = "ridge_times_custom_color"
 # Weight level of the relief lines, from MIN_RELIEF_WIDTH (finest) to
 # MAX_RELIEF_WIDTH (boldest).
 CONF_RELIEF_WIDTH: Final = "relief_width"
-# Switches drawing the sun course with its hour dots, and the times of the
-# ridge rise and set above their crossings.
+# Switches drawing the sun course, the dots of its hours, and the times of
+# the ridge rise and set above their crossings.
 CONF_SHOW_COURSE: Final = "show_course"
+CONF_SHOW_HOUR_DOTS: Final = "show_hour_dots"
 CONF_SHOW_RIDGE_TIMES: Final = "show_ridge_times"
 # Clock of the ridge times: see TimeFormat.
 CONF_TIME_FORMAT: Final = "time_format"
+# Whether the pictures draw the sun and the moon: a dashboard may lay its own
+# icons over the pictures instead, placed by the position sensors.
+CONF_SHOW_SUN: Final = "show_sun"
+CONF_SHOW_MOON: Final = "show_moon"
+# Diameter of the sun and of the moon on the pictures, in degrees of the
+# frame, from MIN_BODY_SIZE to MAX_BODY_SIZE; the masking sensors refer to it,
+# drawn or not.
+CONF_BODY_SIZE: Final = "body_size"
 # Height (degrees) the upper limb of a body must clear above the relief for
 # the visible binary sensors: trees and roofs are not in the elevation data.
 CONF_VISIBILITY_MARGIN: Final = "visibility_margin"
@@ -121,8 +130,18 @@ MIN_RELIEF_WIDTH: Final = 1
 MAX_RELIEF_WIDTH: Final = 10
 DEFAULT_RELIEF_WIDTH: Final = 5
 DEFAULT_SHOW_COURSE: Final = True
+DEFAULT_SHOW_HOUR_DOTS: Final = True
 DEFAULT_SHOW_RIDGE_TIMES: Final = True
 DEFAULT_TIME_FORMAT: Final = TimeFormat.H24
+DEFAULT_SHOW_SUN: Final = True
+DEFAULT_SHOW_MOON: Final = True
+# Diameter of the sun and of the moon, in degrees of the frame: both bodies
+# look about half a degree wide in the sky, so they share it. At 10 px per
+# degree, 2 degrees still show the phase of the moon, and 10 degrees stay
+# small beside the 240 degrees of the default frame.
+MIN_BODY_SIZE: Final = 2.0
+MAX_BODY_SIZE: Final = 10.0
+DEFAULT_BODY_SIZE: Final = 5.0
 # The visible binary sensors are geometric by default, like the images.
 DEFAULT_VISIBILITY_MARGIN: Final = 0.0
 # Colour option, custom colour option and default colour of the relief, of
@@ -132,6 +151,13 @@ COLOR_OPTIONS: Final = (
     (CONF_COURSE_COLOR, CONF_COURSE_CUSTOM_COLOR, DEFAULT_COURSE_COLOR),
     (CONF_RIDGE_TIMES_COLOR, CONF_RIDGE_TIMES_CUSTOM_COLOR, DEFAULT_RIDGE_TIMES_COLOR),
 )
+# Bounds of the numeric appearance options, which the renderer checks.
+APPEARANCE_RANGES: Final = {
+    CONF_RELIEF_WIDTH: (MIN_RELIEF_WIDTH, MAX_RELIEF_WIDTH),
+    CONF_BODY_SIZE: (MIN_BODY_SIZE, MAX_BODY_SIZE),
+}
+# Appearance options of the moon, left out for an entry without moon sources.
+MOON_APPEARANCE_KEYS: Final = (CONF_SHOW_MOON,)
 
 ## Panorama geometry
 

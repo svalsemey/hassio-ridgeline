@@ -71,7 +71,11 @@
           "relief_color": "Kolor rzeźby terenu",
           "relief_custom_color": "Własny kolor rzeźby terenu",
           "relief_width": "Grubość linii rzeźby terenu",
+          "show_sun": "Pokaż Słońce",
+          "show_moon": "Pokaż Księżyc",
+          "body_size": "Rozmiar Słońca i Księżyca",
           "show_course": "Pokaż tor Słońca",
+          "show_hour_dots": "Pokaż kropki godzinowe",
           "course_color": "Kolor toru Słońca",
           "course_custom_color": "Własny kolor toru Słońca",
           "show_ridge_times": "Pokaż godziny na grzbiecie",
@@ -84,7 +88,11 @@
           "relief_color": "Kolor linii rzeźby terenu.",
           "relief_custom_color": "Wybrany przez ciebie kolor linii rzeźby terenu.",
           "relief_width": "Grubość linii rzeźby terenu, od 1 (najcieńsza) do 10 (najgrubsza); bliskie linie pozostają grubsze niż odległe.",
-          "show_course": "Rysuje drogę Słońca w ciągu dnia z kropką o każdej pełnej godzinie.",
+          "show_sun": "Rysuje Słońce na obrazach. Wyłącz tę opcję, aby nałożyć na nie własną ikonę, umieszczoną za pomocą sensorów położenia Słońca.",
+          "show_moon": "Rysuje Księżyc na obrazach, z oświetloną częścią zwróconą ku Słońcu. Wyłącz tę opcję, aby nałożyć na nie własną ikonę, umieszczoną za pomocą sensorów położenia Księżyca.",
+          "body_size": "Średnica Słońca i Księżyca na obrazach, w stopniach. Na niebie oba mają średnicę około 0,5°: domyślny rozmiar 5° sprawia, że na pulpicie są lepiej widoczne i łatwiej je dotknąć. Sensory zasłonięcia używają tego rozmiaru także wtedy, gdy Słońce lub Księżyc nie jest rysowany.",
+          "show_course": "Rysuje drogę Słońca w ciągu dnia.",
+          "show_hour_dots": "Zaznacza kropką każdą pełną godzinę na torze Słońca.",
           "course_color": "Kolor toru Słońca i jego kropek godzinowych.",
           "course_custom_color": "Wybrany przez ciebie kolor toru Słońca i jego kropek godzinowych.",
           "show_ridge_times": "Wypisuje godziny, o których Słońce wschodzi zza rzeźby terenu i zachodzi za nią, nad punktami, w których przecina grzbiet.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Nie udało się pobrać kafli danych wysokościowych ({error}). Sprawdź, czy Home Assistant ma dostęp do s3.amazonaws.com, i spróbuj ponownie.",
+      "invalid_body_size": "Podaj rozmiar Słońca i Księżyca od 2 do 10°.",
       "invalid_observer_height": "Podaj wysokość obserwatora od 0 do 500 m.",
       "invalid_relief_width": "Podaj grubość linii rzeźby terenu od 1 do 10.",
       "moon_incomplete": "Księżyc wymaga podania zarówno azymutu, jak i wysokości.",
@@ -124,7 +133,11 @@
           "relief_color": "Kolor rzeźby terenu",
           "relief_custom_color": "Własny kolor rzeźby terenu",
           "relief_width": "Grubość linii rzeźby terenu",
+          "show_sun": "Pokaż Słońce",
+          "show_moon": "Pokaż Księżyc",
+          "body_size": "Rozmiar Słońca i Księżyca",
           "show_course": "Pokaż tor Słońca",
+          "show_hour_dots": "Pokaż kropki godzinowe",
           "course_color": "Kolor toru Słońca",
           "course_custom_color": "Własny kolor toru Słońca",
           "show_ridge_times": "Pokaż godziny na grzbiecie",
@@ -142,7 +155,11 @@
           "relief_color": "Kolor linii rzeźby terenu.",
           "relief_custom_color": "Wybrany przez ciebie kolor linii rzeźby terenu.",
           "relief_width": "Grubość linii rzeźby terenu, od 1 (najcieńsza) do 10 (najgrubsza); bliskie linie pozostają grubsze niż odległe.",
-          "show_course": "Rysuje drogę Słońca w ciągu dnia z kropką o każdej pełnej godzinie.",
+          "show_sun": "Rysuje Słońce na obrazach. Wyłącz tę opcję, aby nałożyć na nie własną ikonę, umieszczoną za pomocą sensorów położenia Słońca.",
+          "show_moon": "Rysuje Księżyc na obrazach, z oświetloną częścią zwróconą ku Słońcu. Wyłącz tę opcję, aby nałożyć na nie własną ikonę, umieszczoną za pomocą sensorów położenia Księżyca.",
+          "body_size": "Średnica Słońca i Księżyca na obrazach, w stopniach. Na niebie oba mają średnicę około 0,5°: domyślny rozmiar 5° sprawia, że na pulpicie są lepiej widoczne i łatwiej je dotknąć. Sensory zasłonięcia używają tego rozmiaru także wtedy, gdy Słońce lub Księżyc nie jest rysowany.",
+          "show_course": "Rysuje drogę Słońca w ciągu dnia.",
+          "show_hour_dots": "Zaznacza kropką każdą pełną godzinę na torze Słońca.",
           "course_color": "Kolor toru Słońca i jego kropek godzinowych.",
           "course_custom_color": "Wybrany przez ciebie kolor toru Słońca i jego kropek godzinowych.",
           "show_ridge_times": "Wypisuje godziny, o których Słońce wschodzi zza rzeźby terenu i zachodzi za nią, nad punktami, w których przecina grzbiet.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Podaj rozmiar Słońca i Księżyca od 2 do 10°.",
       "invalid_frame": "Nie można narysować tego kadru: podaj azymuty w pełnych stopniach, a wysokość górnej krawędzi większą niż dolnej.",
       "invalid_relief_width": "Podaj grubość linii rzeźby terenu od 1 do 10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Wysokość terenu"
       },
+      "moon_masking": {
+        "name": "Zasłonięcie Księżyca"
+      },
       "moon_ridge_elevation": {
         "name": "Wysokość grzbietu w kierunku Księżyca"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Zachód Księżyca za grzbiet"
+      },
+      "moon_tilt": {
+        "name": "Nachylenie Księżyca"
+      },
+      "moon_x_position": {
+        "name": "Położenie X Księżyca"
+      },
+      "moon_y_position": {
+        "name": "Położenie Y Księżyca"
       },
       "observer_altitude": {
         "name": "Wysokość obserwatora nad poziomem morza"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Zachód Słońca za grzbiet"
       },
+      "sun_masking": {
+        "name": "Zasłonięcie Słońca"
+      },
       "sun_ridge_elevation": {
         "name": "Wysokość grzbietu w kierunku Słońca"
+      },
+      "sun_x_position": {
+        "name": "Położenie X Słońca"
+      },
+      "sun_y_position": {
+        "name": "Położenie Y Słońca"
       }
     }
   },

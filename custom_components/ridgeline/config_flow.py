@@ -17,10 +17,13 @@ Flows provided by this module:
 Where the elevation data has no value at the location, the observer dialog
 takes another description, giving the elevation of Home Assistant that the
 relief stands on instead. The moon sources are optional but go together: an
-azimuth needs an elevation, and the moon tilt needs both. The appearance
-fields of an element only show while it is drawn, and a custom colour only
-while it is chosen: Home Assistant leaves the hidden fields out of the
-submitted data, so the stored options never hold a stale colour.
+azimuth needs an elevation, and the moon tilt needs both. The colour fields
+of an element only show while it is drawn, the hour dots switch while the
+sun course is, and a custom colour only while it is chosen: Home Assistant
+leaves the hidden fields out of the submitted data, so the stored options
+never hold a stale colour. The size of the sun and the moon stays shown
+while they are not drawn, as the masking sensors refer to it; the moon
+switch only shows for an entry with moon sources.
 """
 
 import asyncio
@@ -58,6 +61,7 @@ from homeassistant.helpers.selector import (
 from .const import (
     CONF_AZIMUTH_MAX,
     CONF_AZIMUTH_MIN,
+    CONF_BODY_SIZE,
     CONF_COLOR_SCHEME,
     CONF_COURSE_COLOR,
     CONF_COURSE_CUSTOM_COLOR,
@@ -74,11 +78,15 @@ from .const import (
     CONF_RIDGE_TIMES_COLOR,
     CONF_RIDGE_TIMES_CUSTOM_COLOR,
     CONF_SHOW_COURSE,
+    CONF_SHOW_HOUR_DOTS,
+    CONF_SHOW_MOON,
     CONF_SHOW_RIDGE_TIMES,
+    CONF_SHOW_SUN,
     CONF_TIME_FORMAT,
     CONF_VISIBILITY_MARGIN,
     DEFAULT_AZIMUTH_MAX,
     DEFAULT_AZIMUTH_MIN,
+    DEFAULT_BODY_SIZE,
     DEFAULT_COLOR_SCHEME,
     DEFAULT_COURSE_COLOR,
     DEFAULT_CUSTOM_COLOR,
@@ -89,13 +97,19 @@ from .const import (
     DEFAULT_RELIEF_WIDTH,
     DEFAULT_RIDGE_TIMES_COLOR,
     DEFAULT_SHOW_COURSE,
+    DEFAULT_SHOW_HOUR_DOTS,
+    DEFAULT_SHOW_MOON,
     DEFAULT_SHOW_RIDGE_TIMES,
+    DEFAULT_SHOW_SUN,
     DEFAULT_TIME_FORMAT,
     DEFAULT_VISIBILITY_MARGIN,
     DOMAIN,
+    MAX_BODY_SIZE,
     MAX_RELIEF_WIDTH,
     MAX_TILES,
+    MIN_BODY_SIZE,
     MIN_RELIEF_WIDTH,
+    MOON_APPEARANCE_KEYS,
     MOON_ENTITY_KEYS,
     RADIUS_M,
     SOURCE_ENTITY_KEYS,
@@ -107,7 +121,7 @@ from .const import (
 from .coordinator import RidgelineConfigEntry
 from .downloader import RidgelineDownloadError, async_ensure_tiles, error_cause
 from .models import Frame, Site
-from .render import Style
+from .render import out_of_range
 from .terrain import TerrainError, TileKey, site_ground, tile_keys
 
 # Title of the entries, which names their device and prefixes their entity ids.
@@ -218,9 +232,19 @@ APPEARANCE_SCHEMA: Final = probatio.Schema(
                 )
             )
         ),
+        probatio.Required(CONF_SHOW_SUN, default=DEFAULT_SHOW_SUN): BooleanSelector(),
+        probatio.Required(CONF_SHOW_MOON, default=DEFAULT_SHOW_MOON): BooleanSelector(),
+        probatio.Required(CONF_BODY_SIZE, default=DEFAULT_BODY_SIZE): _angle(
+            MIN_BODY_SIZE, MAX_BODY_SIZE, 0.5
+        ),
         probatio.Required(CONF_SHOW_COURSE, default=DEFAULT_SHOW_COURSE): (
             BooleanSelector()
         ),
+        data_entry_flow.Required(
+            CONF_SHOW_HOUR_DOTS,
+            default=DEFAULT_SHOW_HOUR_DOTS,
+            visible=_on(CONF_SHOW_COURSE),
+        ): BooleanSelector(),
         **_color_fields(
             CONF_COURSE_COLOR,
             CONF_COURSE_CUSTOM_COLOR,
@@ -270,17 +294,31 @@ def _location(data: Mapping[str, Any]) -> dict[str, float]:
     return {key: data[key] for key in (CONF_LATITUDE, CONF_LONGITUDE)}
 
 
-def _appearance_error(user_input: Mapping[str, Any]) -> str | None:
-    """Return the error of an appearance the renderer refuses, None if it is drawable.
+def _drawn_schema(schema: probatio.Schema, data: Mapping[str, Any]) -> probatio.Schema:
+    """Return a schema of appearance fields without those of an unknown moon.
 
-    The selectors check the range of the relief width, but not NaN, which
-    the API lets through; the other fields cannot make an invalid style.
+    The moon is known when the entry data has its azimuth source.
     """
-    try:
-        Style.from_options(user_input)
-    except ValueError:
-        return "invalid_relief_width"
-    return None
+    return (
+        schema
+        if CONF_MOON_AZIMUTH_ENTITY in data
+        else probatio.Schema(
+            {
+                key: value
+                for key, value in schema.schema.items()
+                if key not in MOON_APPEARANCE_KEYS
+            }
+        )
+    )
+
+
+def _appearance_errors(user_input: Mapping[str, Any]) -> dict[str, str]:
+    """Return the errors of the numbers of a submitted appearance out of range.
+
+    The selectors check the range of the numbers, but not NaN, which the API
+    lets through; the other fields cannot make an invalid style.
+    """
+    return {key: f"invalid_{key}" for key in out_of_range(user_input)}
 
 
 def _source_errors(data: Mapping[str, Any]) -> dict[str, str]:
@@ -513,17 +551,15 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
         renderer refuses shows the dialog again with the submitted values.
         """
         self._abort_if_location_configured()
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            if (error := _appearance_error(user_input)) is None:
-                return self.async_create_entry(
-                    title=_TITLE, data=self._data, options=user_input
-                )
-            errors[CONF_RELIEF_WIDTH] = error
+        errors = {} if user_input is None else _appearance_errors(user_input)
+        if user_input is not None and not errors:
+            return self.async_create_entry(
+                title=_TITLE, data=self._data, options=user_input
+            )
         return self.async_show_form(
             step_id="appearance",
             data_schema=self.add_suggested_values_to_schema(
-                APPEARANCE_SCHEMA, user_input or {}
+                _drawn_schema(APPEARANCE_SCHEMA, self._data), user_input or {}
             ),
             errors=errors,
         )
@@ -553,18 +589,18 @@ class RidgelineOptionsFlow(OptionsFlowWithReload):
         """
         errors: dict[str, str] = {}
         if user_input is not None:
+            errors = _appearance_errors(user_input)
             try:
                 Frame.from_options(user_input)
             except ValueError:
                 errors["base"] = "invalid_frame"
-            if (error := _appearance_error(user_input)) is not None:
-                errors[CONF_RELIEF_WIDTH] = error
             if not errors:
                 return self.async_create_entry(data=user_input)
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                OPTIONS_SCHEMA, user_input or self.config_entry.options
+                _drawn_schema(OPTIONS_SCHEMA, self.config_entry.data),
+                user_input or self.config_entry.options,
             ),
             errors=errors,
         )

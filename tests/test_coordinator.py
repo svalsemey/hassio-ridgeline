@@ -28,7 +28,7 @@ from custom_components.ridgeline.ephemeris import (
 )
 from custom_components.ridgeline.models import Frame, Position
 from custom_components.ridgeline.relief import compute_relief
-from custom_components.ridgeline.render import Style
+from custom_components.ridgeline.render import Marker, Style
 from freezegun.api import FrozenDateTimeFactory
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
@@ -88,6 +88,8 @@ async def test_sky(coordinator: RidgelineCoordinator) -> None:
         moon_ridge_elevation=round(relief.horizon(220.0), 2),
         sun_visible=True,
         moon_visible=True,
+        sun_marker=Marker(x=31.25, y=46.05, masking=0.0),
+        moon_marker=Marker(x=66.67, y=65.79, masking=0.0, tilt=-28.5),
     )
     assert (sky.ridge_rise, sky.ridge_set) == (rise.moment, set_.moment)
     assert rise.moment < set_.moment
@@ -123,6 +125,8 @@ def test_sky_without_crossing(course: DayCourse | None) -> None:
         moon_ridge_elevation=None,
         sun_visible=None,
         moon_visible=None,
+        sun_marker=Marker(),
+        moon_marker=Marker(),
     )
     assert (
         sky.ridge_rise,

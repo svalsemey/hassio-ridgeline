@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime, tzinfo
+import itertools
 import math
 import re
 from typing import Any
@@ -16,9 +17,12 @@ from custom_components.ridgeline.ephemeris import (
 )
 from custom_components.ridgeline.models import Frame, Position, Relief
 from custom_components.ridgeline.render import (
+    Marker,
     Scene,
     Style,
+    marker,
     moon_phase,
+    phase_image_tilt,
     render,
     screen_rotation,
     tilt_bearing,
@@ -44,22 +48,6 @@ DARK = (
 # Stroke rule of the relief at the default weight level, and markers rule.
 WIDTH_RULE = ".l>path{stroke-width:calc(var(--w)*0.579px)}"
 SMALL_RULES = "@media (max-width:900px){.mk{scale:1.5}}"
-# Rendered widths bounding the label bands, widest first.
-BOUNDS = [
-    "2687.4",
-    "2239.5",
-    "1866.2",
-    "1555.2",
-    "1296",
-    "1080",
-    "900",
-    "750",
-    "625",
-    "520.8",
-    "434",
-    "361.7",
-    "301.4",
-]
 # Media query of a label band: its bound, its font size and its other rules.
 BAND = re.compile(
     r"@media \(max-width:([\d.]+)px\)\{\.lb\{font-size:([\d.]+)px\}([^@]*)\}"
@@ -139,9 +127,9 @@ def _find(root: ET.Element, path: str) -> ET.Element:
     return element
 
 
-def _labels(scene: Scene) -> ET.Element | None:
+def _labels(scene: Scene, style: Style | None = None) -> ET.Element | None:
     """Return the group of the ridge labels of a scene over a level ridge, if any."""
-    return _draw(scene).find(f"./{SVG}g[@class='t lb']")
+    return _draw(scene, style=style).find(f"./{SVG}g[@class='t lb']")
 
 
 def _rules(labels: ET.Element) -> dict[str, str]:
@@ -207,21 +195,24 @@ def test_without_relief_layer() -> None:
 
 
 @pytest.mark.parametrize(
-    ("elevation", "fill", "opacity"),
+    ("elevation", "color", "opacity"),
     [
         (30.0, "#F9A825", "1"),
         (RIDGE - SUN_SEMI_DIAMETER_DEG + 0.01, "#F9A825", "1"),
         (RIDGE - SUN_SEMI_DIAMETER_DEG - 0.01, "#9E9E9E", "1"),
         (0.0, "#9E9E9E", "1"),
         (-SUN_SEMI_DIAMETER_DEG - 0.01, "#BDBDBD", "0.6"),
-        (-11.9, "#BDBDBD", "0.6"),
+        (-8.4, "#BDBDBD", "0.6"),
     ],
 )
-def test_sun_colour(elevation: float, fill: str, opacity: str) -> None:
-    """Test the colour of the sun from the visibility of its upper limb."""
+def test_sun_colour(elevation: float, color: str, opacity: str) -> None:
+    """Test the colour of the sun from its upper limb.
+
+    Only the sun below the horizon fades.
+    """
     root = _draw(Scene(sun=(180.0, elevation)))
-    sun = _find(root, "./g/g/path")
-    assert (sun.get("fill"), sun.get("fill-opacity")) == (fill, opacity)
+    sun = _find(root, "./g/g/circle")
+    assert (sun.get("fill"), sun.get("fill-opacity")) == (color, opacity)
     assert _find(root, "./g").get("mask") == "url(#m)"
 
 
@@ -236,27 +227,65 @@ def test_sun_behind_peak(azimuth: float, fill: str) -> None:
             scene=Scene(sun=(azimuth, 10.0)),
         )
     )
-    assert _find(root, "./g/g/path").get("fill") == fill
+    assert _find(root, "./g/g/circle").get("fill") == fill
 
 
-def test_sun_placement() -> None:
-    """Test the sun icon centred on its position and scaled to its size."""
-    root = _draw(Scene(sun=(180.0, 30.0)))
-    assert _find(root, "./g/g").attrib == {
-        "class": "mk",
-        "style": "transform-origin:1200px 400px",
-    }
-    assert _find(root, "./g/g/path").get("transform") == (
-        "translate(1140 340) scale(5)"
+def test_sun_drawing() -> None:
+    """Test the disc of the sun, centred on its position.
+
+    Its radius is half the default diameter of 5 degrees.
+    """
+    sun = _find(_draw(Scene(sun=(180.0, 30.0))), "./g/g")
+    assert sun.attrib == {"class": "mk", "style": "transform-origin:1200px 400px"}
+    assert [(child.tag, child.attrib) for child in sun] == [
+        (
+            f"{SVG}circle",
+            {
+                "cx": "1200",
+                "cy": "400",
+                "r": "25",
+                "fill": "#F9A825",
+                "fill-opacity": "1",
+            },
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    ("body_size", "radius"), [(2.5, "12.5"), (7.5, "37.5"), (10.0, "50")]
+)
+def test_body_size(body_size: float, radius: str) -> None:
+    """Test the sun and the moon drawn at the size option, a diameter in degrees."""
+    root = _draw(
+        Scene(sun=(180.0, 30.0), moon=(90.0, 0.0)), style=Style(body_size=body_size)
+    )
+    moon = _find(root, "./g/g/g[@class='m']")
+    assert _find(root, "./g/g/circle").get("r") == radius
+    assert _find(moon, "./circle").get("r") == radius
+    assert (
+        _find(moon, "./path")
+        .get("d", "")
+        .startswith(f"M-{radius} 0A{radius} {radius} 0 0 1 {radius} 0")
     )
 
 
 @pytest.mark.parametrize(
-    "sun", [(30.0, 20.0), (180.0, -12.1), (180.0, 76.1)], ids=["side", "below", "above"]
+    "sun", [(30.0, 20.0), (180.0, -8.6), (180.0, 72.6)], ids=["side", "below", "above"]
 )
 def test_sun_outside(sun: Position) -> None:
     """Test that a sun wholly outside the frame leaves nothing to mask."""
     assert _draw(Scene(sun=sun)).find(f"./{SVG}g") is None
+
+
+@pytest.mark.parametrize(("body_size", "drawn"), [(5.0, False), (10.0, True)])
+def test_body_size_reach(body_size: float, drawn: bool) -> None:
+    """Test that a larger sun below the frame reaches into it."""
+    assert (
+        _draw(Scene(sun=(180.0, -10.0)), style=Style(body_size=body_size)).find(
+            f"./{SVG}g"
+        )
+        is not None
+    ) is drawn
 
 
 @pytest.mark.parametrize(
@@ -283,10 +312,10 @@ def test_moon_phase(
 @pytest.mark.parametrize(
     ("sun", "lit", "rotation"),
     [
-        ((91.0, 0.0), "M-40 0A40 40 0 0 1 40 0A40 40 0 0 0 -40 0Z", "90"),
-        ((180.0, 0.0), "M-40 0A40 40 0 0 1 40 0A40 0 0 0 0 -40 0Z", "90"),
-        ((210.0, 0.0), "M-40 0A40 40 0 0 1 40 0A40 20 0 0 1 -40 0Z", "90"),
-        ((270.0, -1.0), "M-40 0A40 40 0 0 1 40 0A40 40 0 0 1 -40 0Z", "180"),
+        ((91.0, 0.0), "M-25 0A25 25 0 0 1 25 0A25 25 0 0 0 -25 0Z", "90"),
+        ((180.0, 0.0), "M-25 0A25 25 0 0 1 25 0A25 0 0 0 0 -25 0Z", "90"),
+        ((210.0, 0.0), "M-25 0A25 25 0 0 1 25 0A25 12.5 0 0 1 -25 0Z", "90"),
+        ((270.0, -1.0), "M-25 0A25 25 0 0 1 25 0A25 25 0 0 1 -25 0Z", "180"),
     ],
     ids=["new", "quarter", "gibbous", "full"],
 )
@@ -295,7 +324,7 @@ def test_moon_drawing(sun: Position, lit: str, rotation: str) -> None:
     moon = _find(_draw(Scene(sun=sun, moon=(90.0, 0.0))), "./g/g/g[@class='m']")
     assert moon.get("transform") == f"translate(300 700) rotate({rotation})"
     assert _find(moon, "./path").get("d") == lit
-    assert _find(moon, "./circle").get("r") == "40"
+    assert _find(moon, "./circle").get("r") == "25"
 
 
 @pytest.mark.parametrize(
@@ -354,6 +383,76 @@ def test_moon_not_drawn(scene: Scene) -> None:
 
 
 @pytest.mark.parametrize(
+    ("style", "sun", "moon"),
+    [
+        (Style(show_sun=False), False, True),
+        (Style(show_moon=False), True, False),
+        (Style(show_sun=False, show_moon=False), False, False),
+    ],
+    ids=["moon_only", "sun_only", "neither"],
+)
+def test_bodies_shown(style: Style, sun: bool, moon: bool) -> None:
+    """Test that the style leaves the sun or the moon out, for icons of a dashboard.
+
+    Without anything left to draw, the overlay holds no mask.
+    """
+    root = _draw(Scene(sun=(180.0, 30.0), moon=(90.0, 20.0)), style=style)
+    assert (root.find(f".//{SVG}circle[@fill]") is not None) is sun
+    assert (root.find(f".//{SVG}g[@class='m']") is not None) is moon
+    assert (root.find(f"./{SVG}defs") is not None) is (sun or moon)
+
+
+@pytest.mark.parametrize(
+    ("position", "expected"),
+    [
+        ((180.0, 30.0), Marker(x=50.0, y=52.63, masking=0.0)),
+        ((150.0, 5.0), Marker(x=37.5, y=85.53, masking=50.0)),
+        ((180.0, 0.0), Marker(x=50.0, y=92.11, masking=95.5)),
+        ((180.0, -10.0), Marker(x=50.0, y=105.26, masking=100.0)),
+        ((30.0, 20.0), Marker(masking=0.0)),
+    ],
+    ids=["clear", "half", "mostly_hidden", "below_frame", "outside"],
+)
+def test_marker(position: Position, expected: Marker) -> None:
+    """Test the place of a body on the pictures and the share hidden by the relief.
+
+    The masking compares the box of the body, 11 degrees high here, with the
+    skyline toward it; a body the pictures would not draw has no place, and
+    its centre may lie outside them while part of it reaches in.
+    """
+    assert marker(FRAME, _relief(), position, 11.0) == expected
+
+
+def test_marker_tilt() -> None:
+    """Test that the marker keeps the tilt it is given."""
+    assert marker(FRAME, _relief(), (180.0, 30.0), 8.0, 12.5).tilt == 12.5
+
+
+@pytest.mark.parametrize(
+    ("sun", "moon", "tilt", "expected"),
+    [
+        ((270.0, -10.0), (250.0, 15.0), None, 49.4),
+        ((90.0, -10.0), (110.0, 15.0), None, -49.4),
+        ((180.0, 50.0), (90.0, 20.0), None, -46.5),
+        ((180.0, 50.0), (270.0, 20.0), None, 46.5),
+        ((270.0, -10.0), (250.0, 15.0), 30.0, 29.1),
+    ],
+    ids=["evening_crescent", "morning_crescent", "waxing", "waning", "moon_astro"],
+)
+def test_phase_image_tilt(
+    sun: Position, moon: Position, tilt: float | None, expected: float
+) -> None:
+    """Test the rotation of a phase image lit on the right while waxing, on the left while waning.
+
+    The moon waxes east of the sun: an evening crescent turns its lit side
+    down toward the set sun, a morning crescent too, from the other side,
+    and a moon below the sun up toward it. A Moon Astro tilt is turned like
+    the drawn moon by the azimuth stretch.
+    """
+    assert phase_image_tilt(sun, moon, tilt, 45.0) == pytest.approx(expected, abs=0.1)
+
+
+@pytest.mark.parametrize(
     ("frame", "track", "data"),
     [
         (
@@ -397,6 +496,20 @@ def test_hour_dots() -> None:
         "vector-effect": "non-scaling-stroke",
         "d": "M400 600h0M1400 500h0",
     }
+
+
+def test_hour_dots_hidden() -> None:
+    """Test a course drawn without the dots of its hours."""
+    root = _draw(
+        Scene(
+            sun=None,
+            course=_course(track=[(100.0, 10.0), (200.0, 20.0)], hours=[(100.0, 10.0)]),
+        ),
+        style=Style(show_hour_dots=False),
+    )
+    assert [
+        path.get("stroke-dasharray") for path in root.iterfind(f"./{SVG}g/{SVG}path")
+    ] == ["5 5"]
 
 
 @pytest.mark.parametrize(
@@ -449,18 +562,22 @@ def test_label_bands() -> None:
         )
     ) is not None
     bands = BAND.findall(_find(labels, "./style").text or "")
-    assert [(bound, rules) for bound, _, rules in bands] == [
-        (bound, "") for bound in BOUNDS
-    ]
-    root = math.sqrt(1.2)
+    bounds = [float(bound) for bound, _, _ in bands]
+    assert (len(bands), bands[0][0], bands[-1][0]) == (47, "2764.4", "293")
+    assert 900 in bounds
+    assert all(rules == "" for _, _, rules in bands)
+    assert [wider / narrower for wider, narrower in itertools.pairwise(bounds)] == (
+        pytest.approx([1.05] * 46, rel=0.001)
+    )
+    root = math.sqrt(1.05)
     assert [
         float(size) * middle / FRAME.size[0]
         for size, middle in zip(
             [labels.get("font-size", ""), *(size for _, size, _ in bands)],
-            [float(BOUNDS[0]) * root, *(float(bound) / root for bound in BOUNDS)],
+            [bounds[0] * root, *(bound / root for bound in bounds)],
             strict=True,
         )
-    ] == pytest.approx([14] * 14, rel=0.01)
+    ] == pytest.approx([14] * 48, rel=0.01)
     assert [
         (text.get("x"), text.get("y"), text.get("dy"))
         for text in labels.iterfind(f"./{SVG}text")
@@ -471,11 +588,11 @@ def test_label_bands() -> None:
     ("azimuth", "elevation", "placement"),
     [
         (120.0, 6.0, ("600", "middle", "600", "640")),
-        (61.0, 6.0, ("10", "start", "2.3", "640")),
-        (59.68, 6.0, ("5.7", "start", "2.3", "640")),
-        (299.0, 6.0, ("2390", "end", "2397.7", "640")),
-        (300.5, 6.0, ("2394.3", "end", "2397.7", "640")),
-        (120.0, 69.9, ("600", "middle", "600", "25.7")),
+        (61.0, 6.0, ("10", "start", "2.4", "640")),
+        (59.68, 6.0, ("5.9", "start", "2.4", "640")),
+        (299.0, 6.0, ("2390", "end", "2397.6", "640")),
+        (300.5, 6.0, ("2394.1", "end", "2397.6", "640")),
+        (120.0, 69.9, ("600", "middle", "600", "26.7")),
         (120.0, -12.0, ("600", "middle", "600", "760")),
         (58.2, 6.0, None),
         (30.0, 6.0, None),
@@ -536,19 +653,25 @@ def test_label_rules_cascade() -> None:
         )
     ) is not None
     assert _rules(labels) == {
-        "434": ".tm0{translate:-113px 0px;text-anchor:start}",
-        "361.7": ".tm0{translate:-109.6px 0px}",
-        "301.4": ".tm0{translate:-105.6px 0px}",
+        "432.9": ".tm0{translate:-114.1px 0px;text-anchor:start}",
+        "412.3": ".tm0{translate:-113.3px 0px}",
+        "392.7": ".tm0{translate:-112.5px 0px}",
+        "374": ".tm0{translate:-111.6px 0px}",
+        "356.2": ".tm0{translate:-110.7px 0px}",
+        "339.2": ".tm0{translate:-109.7px 0px}",
+        "323": ".tm0{translate:-108.7px 0px}",
+        "307.7": ".tm0{translate:-107.6px 0px}",
+        "293": ".tm0{translate:-106.5px 0px}",
     }
 
 
 @pytest.mark.parametrize(
     ("sun", "base", "lift"),
     [
-        ((120.0, 6.0), "585", ("900", "-27.5")),
-        ((122.0, 20.0), "640", ("900", "-222.5")),
-        ((120.0, -2.0), "640", ("900", "-2.5")),
-        ((140.0, 6.0), "640", ("434", "-82.5")),
+        ((120.0, 6.0), "615", ("900", "-12.5")),
+        ((122.0, 20.0), "640", ("740.4", "-177.5")),
+        ((120.0, 3.0), "640", ("900", "-7.5")),
+        ((140.0, 6.0), "640", ("307.7", "-37.5")),
         ((120.0, 45.0), "640", None),
         ((120.0, -12.0), "640", None),
         ((160.0, 6.0), "640", None),
@@ -580,6 +703,34 @@ def test_label_avoids_sun(
             ]: f".ar0{{translate:0px {lift[1]}px}}.tm0{{translate:0px {lift[1]}px}}"
         }
     )
+
+
+def test_label_avoids_sun_not_drawn() -> None:
+    """Test that a label keeps clear of a sun not drawn, as an icon takes its place."""
+    assert (
+        labels := _labels(
+            Scene(sun=(120.0, 6.0), course=_course(crossings=[_crossing(5, 42, True)])),
+            Style(show_sun=False),
+        )
+    ) is not None
+    assert {text.get("y") for text in labels.iterfind(f"./{SVG}text")} == {"615"}
+
+
+@pytest.mark.parametrize(
+    ("body_size", "lift"),
+    [(2.5, ("392.7", "-18.8")), (7.5, ("526.2", "-56.2")), (10.0, ("671.6", "-75"))],
+)
+def test_label_avoids_larger_sun(body_size: float, lift: tuple[str, str]) -> None:
+    """Test that the reach of the sun avoided by the labels follows its size."""
+    assert (
+        labels := _labels(
+            Scene(sun=(135.0, 6.0), course=_course(crossings=[_crossing(5, 42, True)])),
+            Style(body_size=body_size),
+        )
+    ) is not None
+    assert _rules(labels) == {
+        lift[0]: f".ar0{{translate:0px {lift[1]}px}}.tm0{{translate:0px {lift[1]}px}}"
+    }
 
 
 @pytest.mark.parametrize(
@@ -663,13 +814,17 @@ def test_relief_width(width: int, factor: str) -> None:
         {"relief_width": 0.9},
         {"relief_width": 11},
         {"relief_width": float("nan")},
+        {"body_size": 1.9},
+        {"body_size": 10.1},
+        {"body_size": float("nan")},
     ],
 )
 def test_style_invalid(options: dict[str, Any]) -> None:
-    """Test that an unknown scheme or an invalid colour is rejected.
+    """Test that an unknown scheme, an invalid colour or a number out of range is rejected.
 
     CUSTOM only chooses a colour: the style needs the colour itself; the
-    weight level stays from 1 to 10.
+    weight level stays from 1 to 10 and the size of the bodies from 2 to 10
+    degrees.
     """
     with pytest.raises(ValueError):
         Style(**options)
@@ -689,6 +844,7 @@ def test_style_invalid(options: dict[str, Any]) -> None:
                 "course_custom_color": [255, 128, 0],
                 "ridge_times_color": "custom",
                 "show_course": False,
+                "show_hour_dots": False,
                 "show_ridge_times": False,
                 "time_format": "12h",
             },
@@ -699,10 +855,16 @@ def test_style_invalid(options: dict[str, Any]) -> None:
                 course_color=(255, 128, 0),
                 ridge_times_color=(3, 169, 244),
                 show_course=False,
+                show_hour_dots=False,
                 show_ridge_times=False,
                 hour_24=False,
             ),
             id="options",
+        ),
+        pytest.param(
+            {"show_sun": False, "show_moon": False, "body_size": 7.5},
+            Style(show_sun=False, show_moon=False, body_size=7.5),
+            id="bodies",
         ),
     ],
 )
@@ -741,7 +903,12 @@ def test_hidden_elements(style: Style, course: bool, texts: list[str]) -> None:
     assert _find(root, "./g/g").get("class") == "mk"
 
 
-def test_snapshot(snapshot: SnapshotAssertion) -> None:
+@pytest.mark.parametrize(
+    "options",
+    [{}, {"body_size": 7.5}],
+    ids=["default_size", "size"],
+)
+def test_snapshot(snapshot: SnapshotAssertion, options: dict[str, Any]) -> None:
     """Test a small complete document against its snapshot."""
     frame = Frame(
         azimuth_min=90.0,
@@ -764,6 +931,7 @@ def test_snapshot(snapshot: SnapshotAssertion) -> None:
                 course_color=ColorChoice.PRIMARY,
                 ridge_times_color=(200, 80, 40),
                 hour_24=False,
+                **options,
             ),
             scene=Scene(
                 sun=(150.0, 15.0),

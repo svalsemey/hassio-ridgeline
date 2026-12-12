@@ -12,7 +12,6 @@ otherwise locate the observer. The source statuses hold no value, and tile
 names, which give the location to the degree, are left out.
 """
 
-from collections.abc import Mapping
 from dataclasses import fields
 from typing import Any, Final
 
@@ -28,10 +27,13 @@ from .coordinator import RidgelineConfigEntry, RidgelineSky, number_state
 from .models import Relief
 
 # Decimal places kept for the location in the entry data.
-_LOCATION_DECIMALS: Final[Mapping[str, int]] = {CONF_LATITUDE: 1, CONF_LONGITUDE: 1}
+_LOCATION_DECIMALS: Final = {CONF_LATITUDE: 1, CONF_LONGITUDE: 1}
 # Fields of the sky left out: the course is summarized, the zone is in the
-# sections added by Home Assistant.
-_SKY_OMITTED: Final = frozenset({"course", "moon_course", "zone"})
+# sections added by Home Assistant, and the markers, derived from the
+# positions, the frame and the options, would give the positions precisely.
+_SKY_OMITTED: Final = frozenset(
+    {"course", "moon_course", "zone", "sun_marker", "moon_marker"}
+)
 
 
 def _rounded(value: object) -> object:

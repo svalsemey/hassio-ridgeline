@@ -71,7 +71,11 @@
           "relief_color": "Relief color",
           "relief_custom_color": "Custom relief color",
           "relief_width": "Relief line width",
+          "show_sun": "Show the sun",
+          "show_moon": "Show the moon",
+          "body_size": "Size of the sun and the moon",
           "show_course": "Show the sun course",
+          "show_hour_dots": "Show the hour dots",
           "course_color": "Sun course color",
           "course_custom_color": "Custom sun course color",
           "show_ridge_times": "Show the ridge times",
@@ -84,7 +88,11 @@
           "relief_color": "Color of the relief lines.",
           "relief_custom_color": "Color of your choice for the relief lines.",
           "relief_width": "Thickness of the relief lines, from 1 (finest) to 10 (boldest); the near lines stay bolder than the distant ones.",
-          "show_course": "Draws the path of the sun across the day, with a dot at each full hour.",
+          "show_sun": "Draws the sun on the pictures. Turn this option off to lay your own icon over them, placed with the sun position sensors.",
+          "show_moon": "Draws the moon on the pictures, its lit part turned toward the sun. Turn this option off to lay your own icon over them, placed with the moon position sensors.",
+          "body_size": "Diameter of the sun and the moon on the pictures, in degrees. In the sky, both look about 0.5° wide: the default of 5° makes them easier to see and to tap on a dashboard. The masking sensors use this size even when the sun or the moon is not drawn.",
+          "show_course": "Draws the path of the sun across the day.",
+          "show_hour_dots": "Marks each full hour on the sun course with a dot.",
           "course_color": "Color of the sun course and of its hour dots.",
           "course_custom_color": "Color of your choice for the sun course and its hour dots.",
           "show_ridge_times": "Writes the times at which the sun rises above and sets behind the relief, above the points where it crosses the ridge.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "The elevation tiles could not be downloaded ({error}). Check that Home Assistant can reach s3.amazonaws.com, then try again.",
+      "invalid_body_size": "Enter a size of the sun and the moon from 2 to 10°.",
       "invalid_observer_height": "Enter an observer height from 0 to 500 m.",
       "invalid_relief_width": "Enter a relief line width from 1 to 10.",
       "moon_incomplete": "The moon needs both its azimuth and its elevation.",
@@ -124,7 +133,11 @@
           "relief_color": "Relief color",
           "relief_custom_color": "Custom relief color",
           "relief_width": "Relief line width",
+          "show_sun": "Show the sun",
+          "show_moon": "Show the moon",
+          "body_size": "Size of the sun and the moon",
           "show_course": "Show the sun course",
+          "show_hour_dots": "Show the hour dots",
           "course_color": "Sun course color",
           "course_custom_color": "Custom sun course color",
           "show_ridge_times": "Show the ridge times",
@@ -142,7 +155,11 @@
           "relief_color": "Color of the relief lines.",
           "relief_custom_color": "Color of your choice for the relief lines.",
           "relief_width": "Thickness of the relief lines, from 1 (finest) to 10 (boldest); the near lines stay bolder than the distant ones.",
-          "show_course": "Draws the path of the sun across the day, with a dot at each full hour.",
+          "show_sun": "Draws the sun on the pictures. Turn this option off to lay your own icon over them, placed with the sun position sensors.",
+          "show_moon": "Draws the moon on the pictures, its lit part turned toward the sun. Turn this option off to lay your own icon over them, placed with the moon position sensors.",
+          "body_size": "Diameter of the sun and the moon on the pictures, in degrees. In the sky, both look about 0.5° wide: the default of 5° makes them easier to see and to tap on a dashboard. The masking sensors use this size even when the sun or the moon is not drawn.",
+          "show_course": "Draws the path of the sun across the day.",
+          "show_hour_dots": "Marks each full hour on the sun course with a dot.",
           "course_color": "Color of the sun course and of its hour dots.",
           "course_custom_color": "Color of your choice for the sun course and its hour dots.",
           "show_ridge_times": "Writes the times at which the sun rises above and sets behind the relief, above the points where it crosses the ridge.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Enter a size of the sun and the moon from 2 to 10°.",
       "invalid_frame": "This frame cannot be drawn: enter the azimuths in whole degrees, and a top edge elevation above the bottom edge elevation.",
       "invalid_relief_width": "Enter a relief line width from 1 to 10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Ground altitude"
       },
+      "moon_masking": {
+        "name": "Moon masking"
+      },
       "moon_ridge_elevation": {
         "name": "Ridge elevation toward the moon"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Moon ridge set"
+      },
+      "moon_tilt": {
+        "name": "Moon tilt"
+      },
+      "moon_x_position": {
+        "name": "Moon X position"
+      },
+      "moon_y_position": {
+        "name": "Moon Y position"
       },
       "observer_altitude": {
         "name": "Observer altitude"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Sun ridge set"
       },
+      "sun_masking": {
+        "name": "Sun masking"
+      },
       "sun_ridge_elevation": {
         "name": "Ridge elevation toward the sun"
+      },
+      "sun_x_position": {
+        "name": "Sun X position"
+      },
+      "sun_y_position": {
+        "name": "Sun Y position"
       }
     }
   },

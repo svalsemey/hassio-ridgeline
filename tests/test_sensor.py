@@ -14,6 +14,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity_registry import RegistryEntryDisabler
 from homeassistant.util import dt as dt_util
 
 from .conftest import (
@@ -32,6 +33,18 @@ SUN_RIDGE = "sensor.ridgeline_ridge_elevation_toward_the_sun"
 MOON_RIDGE = "sensor.ridgeline_ridge_elevation_toward_the_moon"
 GROUND = "sensor.ridgeline_ground_altitude"
 OBSERVER = "sensor.ridgeline_observer_altitude"
+# Position, masking and tilt sensors of the icons laid over the pictures, by
+# body and field of its marker.
+MARKERS = {
+    ("sun", "x"): "sensor.ridgeline_sun_x_position",
+    ("sun", "y"): "sensor.ridgeline_sun_y_position",
+    ("sun", "masking"): "sensor.ridgeline_sun_masking",
+    ("moon", "x"): "sensor.ridgeline_moon_x_position",
+    ("moon", "y"): "sensor.ridgeline_moon_y_position",
+    ("moon", "masking"): "sensor.ridgeline_moon_masking",
+    ("moon", "tilt"): "sensor.ridgeline_moon_tilt",
+}
+SUN_MARKERS = {entity_id for (body, _), entity_id in MARKERS.items() if body == "sun"}
 
 
 @pytest.fixture(name="platforms")
@@ -40,7 +53,7 @@ def platforms_fixture() -> list[Platform]:
     return [Platform.SENSOR]
 
 
-@pytest.mark.usefixtures("init_integration")
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "init_integration")
 async def test_entities(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
@@ -49,6 +62,48 @@ async def test_entities(
 ) -> None:
     """Test the sensor entities and their states."""
     await snapshot_platform(hass, entity_registry, snapshot, mock_config_entry.entry_id)
+
+
+@pytest.mark.usefixtures("init_integration")
+async def test_marker_sensors_disabled(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Test that the sensors placing icons over the pictures are disabled by default."""
+    for entity_id in MARKERS.values():
+        assert (registry_entry := entity_registry.async_get(entity_id)) is not None
+        assert registry_entry.disabled_by is RegistryEntryDisabler.INTEGRATION
+        assert hass.states.get(entity_id) is None
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "init_integration")
+async def test_marker_values(
+    hass: HomeAssistant,
+    frozen_time: FrozenDateTimeFactory,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test that the marker sensors follow the places of the bodies on the pictures.
+
+    The default frame spans the azimuths 60 to 300 and the elevations -6 to
+    70; a body outside it has no place, but its masking remains.
+    """
+    sky = mock_config_entry.runtime_data.data
+    assert {
+        key: hass.states.get(entity_id).state for key, entity_id in MARKERS.items()
+    } == {
+        (body, field): str(getattr(getattr(sky, f"{body}_marker"), field))
+        for body, field in MARKERS
+    }
+    assert (sky.sun_marker.x, sky.sun_marker.y) == (31.25, 46.05)
+
+    await async_set_sources(hass, frozen_time, {"sensor.sun_azimuth": "30.0"})
+
+    assert {
+        entity_id: hass.states.get(entity_id).state for entity_id in SUN_MARKERS
+    } == {
+        MARKERS["sun", "x"]: STATE_UNKNOWN,
+        MARKERS["sun", "y"]: STATE_UNKNOWN,
+        MARKERS["sun", "masking"]: "0.0",
+    }
 
 
 @pytest.mark.usefixtures("init_integration")
@@ -139,7 +194,7 @@ async def test_entry_without_moon(
         for registry_entry in er.async_entries_for_config_entry(
             entity_registry, entry.entry_id
         )
-    } == {RIDGE_RISE, RIDGE_SET, SUN_RIDGE, GROUND, OBSERVER}
+    } == {RIDGE_RISE, RIDGE_SET, SUN_RIDGE, GROUND, OBSERVER, *SUN_MARKERS}
 
 
 async def test_moon_sources_removed(
@@ -159,5 +214,5 @@ async def test_moon_sources_removed(
         for registry_entry in er.async_entries_for_config_entry(
             entity_registry, init_integration.entry_id
         )
-    } == {RIDGE_RISE, RIDGE_SET, SUN_RIDGE, GROUND, OBSERVER}
+    } == {RIDGE_RISE, RIDGE_SET, SUN_RIDGE, GROUND, OBSERVER, *SUN_MARKERS}
     assert hass.states.get(MOON_RIDGE) is None

@@ -71,7 +71,11 @@
           "relief_color": "Rölyef rengi",
           "relief_custom_color": "Özel rölyef rengi",
           "relief_width": "Rölyef çizgi kalınlığı",
+          "show_sun": "Güneşi göster",
+          "show_moon": "Ayı göster",
+          "body_size": "Güneşin ve Ayın boyutu",
           "show_course": "Güneş yolunu göster",
+          "show_hour_dots": "Saat noktalarını göster",
           "course_color": "Güneş yolunun rengi",
           "course_custom_color": "Güneş yolunun özel rengi",
           "show_ridge_times": "Sırt saatlerini göster",
@@ -84,7 +88,11 @@
           "relief_color": "Rölyef çizgilerinin rengi.",
           "relief_custom_color": "Rölyef çizgileri için seçtiğiniz renk.",
           "relief_width": "Rölyef çizgilerinin kalınlığı, 1 (en ince) ile 10 (en kalın) arasında; yakın çizgiler uzaktakilerden daha kalın kalır.",
-          "show_course": "Güneşin gün boyunca izlediği yolu, her tam saatte bir noktayla çizer.",
+          "show_sun": "Güneşi görüntülere çizer. Görüntülerin üzerine, Güneş konum sensörleriyle yerleştirilen kendi simgenizi koymak için bu seçeneği kapatın.",
+          "show_moon": "Ayı, aydınlık kısmı Güneş'e dönük olarak görüntülere çizer. Görüntülerin üzerine, Ay konum sensörleriyle yerleştirilen kendi simgenizi koymak için bu seçeneği kapatın.",
+          "body_size": "Güneşin ve Ayın görüntülerdeki çapı, derece cinsinden. Gökyüzünde ikisi de yaklaşık 0,5° genişliğinde görünür: varsayılan 5° boyutu, onları panoda daha kolay görülür ve dokunulur hale getirir. Örtülme sensörleri, Güneş veya Ay çizilmediğinde de bu boyutu kullanır.",
+          "show_course": "Güneşin gün boyunca izlediği yolu çizer.",
+          "show_hour_dots": "Güneş yolunda her tam saati bir noktayla işaretler.",
           "course_color": "Güneş yolunun ve saat noktalarının rengi.",
           "course_custom_color": "Güneş yolu ve saat noktaları için seçtiğiniz renk.",
           "show_ridge_times": "Güneşin rölyefin üzerinden doğduğu ve arkasına battığı saatleri, sırtı geçtiği noktaların üzerine yazar.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Yükselti paftaları indirilemedi ({error}). Home Assistant'ın s3.amazonaws.com adresine erişebildiğini kontrol edin ve tekrar deneyin.",
+      "invalid_body_size": "2 ile 10° arasında bir Güneş ve Ay boyutu girin.",
       "invalid_observer_height": "0 ile 500 m arasında bir gözlemci yüksekliği girin.",
       "invalid_relief_width": "1 ile 10 arasında bir rölyef çizgi kalınlığı girin.",
       "moon_incomplete": "Ay için hem azimut hem de yükseklik gerekir.",
@@ -124,7 +133,11 @@
           "relief_color": "Rölyef rengi",
           "relief_custom_color": "Özel rölyef rengi",
           "relief_width": "Rölyef çizgi kalınlığı",
+          "show_sun": "Güneşi göster",
+          "show_moon": "Ayı göster",
+          "body_size": "Güneşin ve Ayın boyutu",
           "show_course": "Güneş yolunu göster",
+          "show_hour_dots": "Saat noktalarını göster",
           "course_color": "Güneş yolunun rengi",
           "course_custom_color": "Güneş yolunun özel rengi",
           "show_ridge_times": "Sırt saatlerini göster",
@@ -142,7 +155,11 @@
           "relief_color": "Rölyef çizgilerinin rengi.",
           "relief_custom_color": "Rölyef çizgileri için seçtiğiniz renk.",
           "relief_width": "Rölyef çizgilerinin kalınlığı, 1 (en ince) ile 10 (en kalın) arasında; yakın çizgiler uzaktakilerden daha kalın kalır.",
-          "show_course": "Güneşin gün boyunca izlediği yolu, her tam saatte bir noktayla çizer.",
+          "show_sun": "Güneşi görüntülere çizer. Görüntülerin üzerine, Güneş konum sensörleriyle yerleştirilen kendi simgenizi koymak için bu seçeneği kapatın.",
+          "show_moon": "Ayı, aydınlık kısmı Güneş'e dönük olarak görüntülere çizer. Görüntülerin üzerine, Ay konum sensörleriyle yerleştirilen kendi simgenizi koymak için bu seçeneği kapatın.",
+          "body_size": "Güneşin ve Ayın görüntülerdeki çapı, derece cinsinden. Gökyüzünde ikisi de yaklaşık 0,5° genişliğinde görünür: varsayılan 5° boyutu, onları panoda daha kolay görülür ve dokunulur hale getirir. Örtülme sensörleri, Güneş veya Ay çizilmediğinde de bu boyutu kullanır.",
+          "show_course": "Güneşin gün boyunca izlediği yolu çizer.",
+          "show_hour_dots": "Güneş yolunda her tam saati bir noktayla işaretler.",
           "course_color": "Güneş yolunun ve saat noktalarının rengi.",
           "course_custom_color": "Güneş yolu ve saat noktaları için seçtiğiniz renk.",
           "show_ridge_times": "Güneşin rölyefin üzerinden doğduğu ve arkasına battığı saatleri, sırtı geçtiği noktaların üzerine yazar.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "2 ile 10° arasında bir Güneş ve Ay boyutu girin.",
       "invalid_frame": "Bu çerçeve çizilemiyor: azimutları tam derece olarak girin ve üst kenar yüksekliğini alt kenar yüksekliğinden büyük tutun.",
       "invalid_relief_width": "1 ile 10 arasında bir rölyef çizgi kalınlığı girin."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Zemin rakımı"
       },
+      "moon_masking": {
+        "name": "Ayın örtülmesi"
+      },
       "moon_ridge_elevation": {
         "name": "Ay yönünde sırt yüksekliği"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Ay'ın sırta batışı"
+      },
+      "moon_tilt": {
+        "name": "Ay eğimi"
+      },
+      "moon_x_position": {
+        "name": "Ay X konumu"
+      },
+      "moon_y_position": {
+        "name": "Ay Y konumu"
       },
       "observer_altitude": {
         "name": "Gözlemci rakımı"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Güneş'in sırta batışı"
       },
+      "sun_masking": {
+        "name": "Güneşin örtülmesi"
+      },
       "sun_ridge_elevation": {
         "name": "Güneş yönünde sırt yüksekliği"
+      },
+      "sun_x_position": {
+        "name": "Güneş X konumu"
+      },
+      "sun_y_position": {
+        "name": "Güneş Y konumu"
       }
     }
   },

@@ -71,7 +71,11 @@
           "relief_color": "Cor do relevo",
           "relief_custom_color": "Cor personalizada do relevo",
           "relief_width": "Espessura das linhas do relevo",
+          "show_sun": "Mostrar o sol",
+          "show_moon": "Mostrar a lua",
+          "body_size": "Tamanho do sol e da lua",
           "show_course": "Mostrar a trajetória do sol",
+          "show_hour_dots": "Mostrar os pontos horários",
           "course_color": "Cor da trajetória do sol",
           "course_custom_color": "Cor personalizada da trajetória do sol",
           "show_ridge_times": "Mostrar as horas sobre a crista",
@@ -84,7 +88,11 @@
           "relief_color": "Cor das linhas do relevo.",
           "relief_custom_color": "Cor à sua escolha para as linhas do relevo.",
           "relief_width": "Espessura das linhas do relevo, de 1 (a mais fina) a 10 (a mais grossa); as linhas próximas continuam mais grossas do que as distantes.",
-          "show_course": "Desenha o percurso do sol ao longo do dia, com um ponto em cada hora certa.",
+          "show_sun": "Desenha o sol nas imagens. Desative esta opção para colocar o seu próprio ícone por cima, posicionado com os sensores de posição do sol.",
+          "show_moon": "Desenha a lua nas imagens, com a parte iluminada voltada para o sol. Desative esta opção para colocar o seu próprio ícone por cima, posicionado com os sensores de posição da lua.",
+          "body_size": "Diâmetro do sol e da lua nas imagens, em graus. No céu, ambos medem cerca de 0,5°: o tamanho predefinido de 5° torna-os mais fáceis de ver e de tocar num painel. Os sensores de ocultação utilizam este tamanho mesmo quando o sol ou a lua não são desenhados.",
+          "show_course": "Desenha o percurso do sol ao longo do dia.",
+          "show_hour_dots": "Marca com um ponto cada hora certa na trajetória do sol.",
           "course_color": "Cor da trajetória do sol e dos seus pontos horários.",
           "course_custom_color": "Cor à sua escolha para a trajetória do sol e os seus pontos horários.",
           "show_ridge_times": "Escreve as horas a que o sol nasce sobre o relevo e se põe atrás dele, por cima dos pontos onde atravessa a crista.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Não foi possível descarregar as quadrículas de altitude ({error}). Verifique se o Home Assistant consegue aceder a s3.amazonaws.com e tente novamente.",
+      "invalid_body_size": "Introduza um tamanho do sol e da lua entre 2 e 10°.",
       "invalid_observer_height": "Introduza uma altura do observador entre 0 e 500 m.",
       "invalid_relief_width": "Introduza uma espessura das linhas do relevo entre 1 e 10.",
       "moon_incomplete": "A lua precisa tanto do azimute como da elevação.",
@@ -124,7 +133,11 @@
           "relief_color": "Cor do relevo",
           "relief_custom_color": "Cor personalizada do relevo",
           "relief_width": "Espessura das linhas do relevo",
+          "show_sun": "Mostrar o sol",
+          "show_moon": "Mostrar a lua",
+          "body_size": "Tamanho do sol e da lua",
           "show_course": "Mostrar a trajetória do sol",
+          "show_hour_dots": "Mostrar os pontos horários",
           "course_color": "Cor da trajetória do sol",
           "course_custom_color": "Cor personalizada da trajetória do sol",
           "show_ridge_times": "Mostrar as horas sobre a crista",
@@ -142,7 +155,11 @@
           "relief_color": "Cor das linhas do relevo.",
           "relief_custom_color": "Cor à sua escolha para as linhas do relevo.",
           "relief_width": "Espessura das linhas do relevo, de 1 (a mais fina) a 10 (a mais grossa); as linhas próximas continuam mais grossas do que as distantes.",
-          "show_course": "Desenha o percurso do sol ao longo do dia, com um ponto em cada hora certa.",
+          "show_sun": "Desenha o sol nas imagens. Desative esta opção para colocar o seu próprio ícone por cima, posicionado com os sensores de posição do sol.",
+          "show_moon": "Desenha a lua nas imagens, com a parte iluminada voltada para o sol. Desative esta opção para colocar o seu próprio ícone por cima, posicionado com os sensores de posição da lua.",
+          "body_size": "Diâmetro do sol e da lua nas imagens, em graus. No céu, ambos medem cerca de 0,5°: o tamanho predefinido de 5° torna-os mais fáceis de ver e de tocar num painel. Os sensores de ocultação utilizam este tamanho mesmo quando o sol ou a lua não são desenhados.",
+          "show_course": "Desenha o percurso do sol ao longo do dia.",
+          "show_hour_dots": "Marca com um ponto cada hora certa na trajetória do sol.",
           "course_color": "Cor da trajetória do sol e dos seus pontos horários.",
           "course_custom_color": "Cor à sua escolha para a trajetória do sol e os seus pontos horários.",
           "show_ridge_times": "Escreve as horas a que o sol nasce sobre o relevo e se põe atrás dele, por cima dos pontos onde atravessa a crista.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Introduza um tamanho do sol e da lua entre 2 e 10°.",
       "invalid_frame": "Não é possível desenhar este enquadramento: introduza os azimutes em graus inteiros e uma elevação da margem superior acima da elevação da margem inferior.",
       "invalid_relief_width": "Introduza uma espessura das linhas do relevo entre 1 e 10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Altitude do terreno"
       },
+      "moon_masking": {
+        "name": "Ocultação da lua"
+      },
       "moon_ridge_elevation": {
         "name": "Elevação da crista na direção da lua"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Pôr da lua sobre a crista"
+      },
+      "moon_tilt": {
+        "name": "Inclinação da lua"
+      },
+      "moon_x_position": {
+        "name": "Posição X da lua"
+      },
+      "moon_y_position": {
+        "name": "Posição Y da lua"
       },
       "observer_altitude": {
         "name": "Altitude do observador"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Pôr do sol sobre a crista"
       },
+      "sun_masking": {
+        "name": "Ocultação do sol"
+      },
       "sun_ridge_elevation": {
         "name": "Elevação da crista na direção do sol"
+      },
+      "sun_x_position": {
+        "name": "Posição X do sol"
+      },
+      "sun_y_position": {
+        "name": "Posição Y do sol"
       }
     }
   },

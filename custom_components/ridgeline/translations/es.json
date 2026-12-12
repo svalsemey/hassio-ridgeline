@@ -71,7 +71,11 @@
           "relief_color": "Color del relieve",
           "relief_custom_color": "Color personalizado del relieve",
           "relief_width": "Grosor de las líneas del relieve",
+          "show_sun": "Mostrar el sol",
+          "show_moon": "Mostrar la luna",
+          "body_size": "Tamaño del sol y de la luna",
           "show_course": "Mostrar la trayectoria del sol",
+          "show_hour_dots": "Mostrar los puntos horarios",
           "course_color": "Color de la trayectoria del sol",
           "course_custom_color": "Color personalizado de la trayectoria del sol",
           "show_ridge_times": "Mostrar las horas sobre la cresta",
@@ -84,7 +88,11 @@
           "relief_color": "Color de las líneas del relieve.",
           "relief_custom_color": "Color que elijas para las líneas del relieve.",
           "relief_width": "Grosor de las líneas del relieve, de 1 (la más fina) a 10 (la más gruesa); las líneas cercanas siguen siendo más gruesas que las lejanas.",
-          "show_course": "Dibuja el recorrido del sol a lo largo del día, con un punto en cada hora en punto.",
+          "show_sun": "Dibuja el sol en las imágenes. Desactiva esta opción para colocar tu propio icono encima, situado con los sensores de posición del sol.",
+          "show_moon": "Dibuja la luna en las imágenes, con su parte iluminada orientada hacia el sol. Desactiva esta opción para colocar tu propio icono encima, situado con los sensores de posición de la luna.",
+          "body_size": "Diámetro del sol y de la luna en las imágenes, en grados. En el cielo, ambos miden unos 0,5°: el tamaño predeterminado de 5° los hace más fáciles de ver y de tocar en un panel. Los sensores de ocultación usan este tamaño aunque el sol o la luna no se dibujen.",
+          "show_course": "Dibuja el recorrido del sol a lo largo del día.",
+          "show_hour_dots": "Marca con un punto cada hora en punto en la trayectoria del sol.",
           "course_color": "Color de la trayectoria del sol y de sus puntos horarios.",
           "course_custom_color": "Color que elijas para la trayectoria del sol y sus puntos horarios.",
           "show_ridge_times": "Escribe las horas a las que el sol sale sobre el relieve y se pone tras él, encima de los puntos donde cruza la cresta.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "No se pudieron descargar las teselas de altitud ({error}). Comprueba que Home Assistant puede acceder a s3.amazonaws.com y vuelve a intentarlo.",
+      "invalid_body_size": "Introduce un tamaño del sol y de la luna entre 2 y 10°.",
       "invalid_observer_height": "Introduce una altura del observador entre 0 y 500 m.",
       "invalid_relief_width": "Introduce un grosor de las líneas del relieve entre 1 y 10.",
       "moon_incomplete": "La luna necesita tanto su acimut como su elevación.",
@@ -124,7 +133,11 @@
           "relief_color": "Color del relieve",
           "relief_custom_color": "Color personalizado del relieve",
           "relief_width": "Grosor de las líneas del relieve",
+          "show_sun": "Mostrar el sol",
+          "show_moon": "Mostrar la luna",
+          "body_size": "Tamaño del sol y de la luna",
           "show_course": "Mostrar la trayectoria del sol",
+          "show_hour_dots": "Mostrar los puntos horarios",
           "course_color": "Color de la trayectoria del sol",
           "course_custom_color": "Color personalizado de la trayectoria del sol",
           "show_ridge_times": "Mostrar las horas sobre la cresta",
@@ -142,7 +155,11 @@
           "relief_color": "Color de las líneas del relieve.",
           "relief_custom_color": "Color que elijas para las líneas del relieve.",
           "relief_width": "Grosor de las líneas del relieve, de 1 (la más fina) a 10 (la más gruesa); las líneas cercanas siguen siendo más gruesas que las lejanas.",
-          "show_course": "Dibuja el recorrido del sol a lo largo del día, con un punto en cada hora en punto.",
+          "show_sun": "Dibuja el sol en las imágenes. Desactiva esta opción para colocar tu propio icono encima, situado con los sensores de posición del sol.",
+          "show_moon": "Dibuja la luna en las imágenes, con su parte iluminada orientada hacia el sol. Desactiva esta opción para colocar tu propio icono encima, situado con los sensores de posición de la luna.",
+          "body_size": "Diámetro del sol y de la luna en las imágenes, en grados. En el cielo, ambos miden unos 0,5°: el tamaño predeterminado de 5° los hace más fáciles de ver y de tocar en un panel. Los sensores de ocultación usan este tamaño aunque el sol o la luna no se dibujen.",
+          "show_course": "Dibuja el recorrido del sol a lo largo del día.",
+          "show_hour_dots": "Marca con un punto cada hora en punto en la trayectoria del sol.",
           "course_color": "Color de la trayectoria del sol y de sus puntos horarios.",
           "course_custom_color": "Color que elijas para la trayectoria del sol y sus puntos horarios.",
           "show_ridge_times": "Escribe las horas a las que el sol sale sobre el relieve y se pone tras él, encima de los puntos donde cruza la cresta.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Introduce un tamaño del sol y de la luna entre 2 y 10°.",
       "invalid_frame": "Este encuadre no se puede dibujar: introduce los acimuts en grados enteros y una elevación del borde superior mayor que la del borde inferior.",
       "invalid_relief_width": "Introduce un grosor de las líneas del relieve entre 1 y 10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Altitud del terreno"
       },
+      "moon_masking": {
+        "name": "Ocultación de la luna"
+      },
       "moon_ridge_elevation": {
         "name": "Elevación de la cresta hacia la luna"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Puesta de la luna sobre la cresta"
+      },
+      "moon_tilt": {
+        "name": "Inclinación de la luna"
+      },
+      "moon_x_position": {
+        "name": "Posición X de la luna"
+      },
+      "moon_y_position": {
+        "name": "Posición Y de la luna"
       },
       "observer_altitude": {
         "name": "Altitud del observador"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Puesta del sol sobre la cresta"
       },
+      "sun_masking": {
+        "name": "Ocultación del sol"
+      },
       "sun_ridge_elevation": {
         "name": "Elevación de la cresta hacia el sol"
+      },
+      "sun_x_position": {
+        "name": "Posición X del sol"
+      },
+      "sun_y_position": {
+        "name": "Posición Y del sol"
       }
     }
   },

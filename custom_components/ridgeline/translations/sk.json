@@ -71,7 +71,11 @@
           "relief_color": "Farba reliéfu",
           "relief_custom_color": "Vlastná farba reliéfu",
           "relief_width": "Hrúbka čiar reliéfu",
+          "show_sun": "Zobraziť Slnko",
+          "show_moon": "Zobraziť Mesiac",
+          "body_size": "Veľkosť Slnka a Mesiaca",
           "show_course": "Zobraziť dráhu Slnka",
+          "show_hour_dots": "Zobraziť hodinové bodky",
           "course_color": "Farba dráhy Slnka",
           "course_custom_color": "Vlastná farba dráhy Slnka",
           "show_ridge_times": "Zobraziť časy nad hrebeňom",
@@ -84,7 +88,11 @@
           "relief_color": "Farba čiar reliéfu.",
           "relief_custom_color": "Farba podľa vášho výberu pre čiary reliéfu.",
           "relief_width": "Hrúbka čiar reliéfu, od 1 (najtenšia) po 10 (najhrubšia); blízke čiary zostávajú hrubšie ako vzdialené.",
-          "show_course": "Vykreslí cestu Slnka počas dňa s bodkou v každú celú hodinu.",
+          "show_sun": "Vykreslí Slnko na obrázky. Vypnite túto možnosť, ak chcete na obrázky položiť vlastnú ikonu umiestnenú pomocou snímačov polohy Slnka.",
+          "show_moon": "Vykreslí Mesiac na obrázky s osvetlenou časťou natočenou k Slnku. Vypnite túto možnosť, ak chcete na obrázky položiť vlastnú ikonu umiestnenú pomocou snímačov polohy Mesiaca.",
+          "body_size": "Priemer Slnka a Mesiaca na obrázkoch v stupňoch. Na oblohe majú oba priemer približne 0,5°: s predvolenou veľkosťou 5° sú na ovládacom paneli lepšie viditeľné a ľahšie sa na ne ťuká. Snímače zakrytia používajú túto veľkosť, aj keď sa Slnko alebo Mesiac nevykresľuje.",
+          "show_course": "Vykreslí cestu Slnka počas dňa.",
+          "show_hour_dots": "Označí na dráhe Slnka každú celú hodinu bodkou.",
           "course_color": "Farba dráhy Slnka a jej hodinových bodiek.",
           "course_custom_color": "Farba podľa vášho výberu pre dráhu Slnka a jej hodinové bodky.",
           "show_ridge_times": "Vypíše časy, keď Slnko vychádza nad reliéf a zapadá zaň, nad miesta, kde prechádza cez hrebeň.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Dlaždice výškových údajov sa nepodarilo stiahnuť ({error}). Skontrolujte, či Home Assistant dosiahne na s3.amazonaws.com, a skúste to znova.",
+      "invalid_body_size": "Zadajte veľkosť Slnka a Mesiaca od 2 do 10°.",
       "invalid_observer_height": "Zadajte výšku pozorovateľa od 0 do 500 m.",
       "invalid_relief_width": "Zadajte hrúbku čiar reliéfu od 1 do 10.",
       "moon_incomplete": "Mesiac vyžaduje azimut aj výšku.",
@@ -124,7 +133,11 @@
           "relief_color": "Farba reliéfu",
           "relief_custom_color": "Vlastná farba reliéfu",
           "relief_width": "Hrúbka čiar reliéfu",
+          "show_sun": "Zobraziť Slnko",
+          "show_moon": "Zobraziť Mesiac",
+          "body_size": "Veľkosť Slnka a Mesiaca",
           "show_course": "Zobraziť dráhu Slnka",
+          "show_hour_dots": "Zobraziť hodinové bodky",
           "course_color": "Farba dráhy Slnka",
           "course_custom_color": "Vlastná farba dráhy Slnka",
           "show_ridge_times": "Zobraziť časy nad hrebeňom",
@@ -142,7 +155,11 @@
           "relief_color": "Farba čiar reliéfu.",
           "relief_custom_color": "Farba podľa vášho výberu pre čiary reliéfu.",
           "relief_width": "Hrúbka čiar reliéfu, od 1 (najtenšia) po 10 (najhrubšia); blízke čiary zostávajú hrubšie ako vzdialené.",
-          "show_course": "Vykreslí cestu Slnka počas dňa s bodkou v každú celú hodinu.",
+          "show_sun": "Vykreslí Slnko na obrázky. Vypnite túto možnosť, ak chcete na obrázky položiť vlastnú ikonu umiestnenú pomocou snímačov polohy Slnka.",
+          "show_moon": "Vykreslí Mesiac na obrázky s osvetlenou časťou natočenou k Slnku. Vypnite túto možnosť, ak chcete na obrázky položiť vlastnú ikonu umiestnenú pomocou snímačov polohy Mesiaca.",
+          "body_size": "Priemer Slnka a Mesiaca na obrázkoch v stupňoch. Na oblohe majú oba priemer približne 0,5°: s predvolenou veľkosťou 5° sú na ovládacom paneli lepšie viditeľné a ľahšie sa na ne ťuká. Snímače zakrytia používajú túto veľkosť, aj keď sa Slnko alebo Mesiac nevykresľuje.",
+          "show_course": "Vykreslí cestu Slnka počas dňa.",
+          "show_hour_dots": "Označí na dráhe Slnka každú celú hodinu bodkou.",
           "course_color": "Farba dráhy Slnka a jej hodinových bodiek.",
           "course_custom_color": "Farba podľa vášho výberu pre dráhu Slnka a jej hodinové bodky.",
           "show_ridge_times": "Vypíše časy, keď Slnko vychádza nad reliéf a zapadá zaň, nad miesta, kde prechádza cez hrebeň.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Zadajte veľkosť Slnka a Mesiaca od 2 do 10°.",
       "invalid_frame": "Tento výrez nie je možné vykresliť: zadajte azimuty v celých stupňoch a výšku horného okraja vyššiu ako výšku dolného okraja.",
       "invalid_relief_width": "Zadajte hrúbku čiar reliéfu od 1 do 10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Nadmorská výška terénu"
       },
+      "moon_masking": {
+        "name": "Zakrytie Mesiaca"
+      },
       "moon_ridge_elevation": {
         "name": "Výška hrebeňa v smere Mesiaca"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Západ Mesiaca za hrebeň"
+      },
+      "moon_tilt": {
+        "name": "Náklon Mesiaca"
+      },
+      "moon_x_position": {
+        "name": "Poloha X Mesiaca"
+      },
+      "moon_y_position": {
+        "name": "Poloha Y Mesiaca"
       },
       "observer_altitude": {
         "name": "Nadmorská výška pozorovateľa"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Západ Slnka za hrebeň"
       },
+      "sun_masking": {
+        "name": "Zakrytie Slnka"
+      },
       "sun_ridge_elevation": {
         "name": "Výška hrebeňa v smere Slnka"
+      },
+      "sun_x_position": {
+        "name": "Poloha X Slnka"
+      },
+      "sun_y_position": {
+        "name": "Poloha Y Slnka"
       }
     }
   },

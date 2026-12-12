@@ -71,7 +71,11 @@
           "relief_color": "Culoarea reliefului",
           "relief_custom_color": "Culoare personalizată a reliefului",
           "relief_width": "Grosimea liniilor reliefului",
+          "show_sun": "Afișează soarele",
+          "show_moon": "Afișează luna",
+          "body_size": "Dimensiunea soarelui și a lunii",
           "show_course": "Afișează traiectoria soarelui",
+          "show_hour_dots": "Afișează punctele orare",
           "course_color": "Culoarea traiectoriei soarelui",
           "course_custom_color": "Culoare personalizată a traiectoriei soarelui",
           "show_ridge_times": "Afișează orele pe creastă",
@@ -84,7 +88,11 @@
           "relief_color": "Culoarea liniilor reliefului.",
           "relief_custom_color": "Culoarea aleasă de tine pentru liniile reliefului.",
           "relief_width": "Grosimea liniilor reliefului, de la 1 (cea mai subțire) la 10 (cea mai groasă); liniile apropiate rămân mai groase decât cele îndepărtate.",
-          "show_course": "Desenează drumul soarelui de-a lungul zilei, cu un punct la fiecare oră fixă.",
+          "show_sun": "Desenează soarele pe imagini. Dezactivează această opțiune pentru a așeza propria pictogramă peste ele, plasată cu senzorii de poziție ai soarelui.",
+          "show_moon": "Desenează luna pe imagini, cu partea luminată orientată spre soare. Dezactivează această opțiune pentru a așeza propria pictogramă peste ele, plasată cu senzorii de poziție ai lunii.",
+          "body_size": "Diametrul soarelui și al lunii pe imagini, în grade. Pe cer, ambele par să aibă aproximativ 0,5°: dimensiunea implicită de 5° le face mai ușor de văzut și de atins într-un tablou de bord. Senzorii de acoperire folosesc această dimensiune chiar și atunci când soarele sau luna nu sunt desenate.",
+          "show_course": "Desenează drumul soarelui de-a lungul zilei.",
+          "show_hour_dots": "Marchează cu un punct fiecare oră fixă pe traiectoria soarelui.",
           "course_color": "Culoarea traiectoriei soarelui și a punctelor ei orare.",
           "course_custom_color": "Culoarea aleasă de tine pentru traiectoria soarelui și punctele ei orare.",
           "show_ridge_times": "Scrie orele la care soarele răsare deasupra reliefului și apune în spatele lui, deasupra punctelor în care traversează creasta.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Plăcile de altitudine nu au putut fi descărcate ({error}). Verifică dacă Home Assistant poate accesa s3.amazonaws.com, apoi încearcă din nou.",
+      "invalid_body_size": "Introdu o dimensiune a soarelui și a lunii între 2 și 10°.",
       "invalid_observer_height": "Introdu o înălțime a observatorului între 0 și 500 m.",
       "invalid_relief_width": "Introdu o grosime a liniilor reliefului între 1 și 10.",
       "moon_incomplete": "Luna are nevoie atât de azimut, cât și de elevație.",
@@ -124,7 +133,11 @@
           "relief_color": "Culoarea reliefului",
           "relief_custom_color": "Culoare personalizată a reliefului",
           "relief_width": "Grosimea liniilor reliefului",
+          "show_sun": "Afișează soarele",
+          "show_moon": "Afișează luna",
+          "body_size": "Dimensiunea soarelui și a lunii",
           "show_course": "Afișează traiectoria soarelui",
+          "show_hour_dots": "Afișează punctele orare",
           "course_color": "Culoarea traiectoriei soarelui",
           "course_custom_color": "Culoare personalizată a traiectoriei soarelui",
           "show_ridge_times": "Afișează orele pe creastă",
@@ -142,7 +155,11 @@
           "relief_color": "Culoarea liniilor reliefului.",
           "relief_custom_color": "Culoarea aleasă de tine pentru liniile reliefului.",
           "relief_width": "Grosimea liniilor reliefului, de la 1 (cea mai subțire) la 10 (cea mai groasă); liniile apropiate rămân mai groase decât cele îndepărtate.",
-          "show_course": "Desenează drumul soarelui de-a lungul zilei, cu un punct la fiecare oră fixă.",
+          "show_sun": "Desenează soarele pe imagini. Dezactivează această opțiune pentru a așeza propria pictogramă peste ele, plasată cu senzorii de poziție ai soarelui.",
+          "show_moon": "Desenează luna pe imagini, cu partea luminată orientată spre soare. Dezactivează această opțiune pentru a așeza propria pictogramă peste ele, plasată cu senzorii de poziție ai lunii.",
+          "body_size": "Diametrul soarelui și al lunii pe imagini, în grade. Pe cer, ambele par să aibă aproximativ 0,5°: dimensiunea implicită de 5° le face mai ușor de văzut și de atins într-un tablou de bord. Senzorii de acoperire folosesc această dimensiune chiar și atunci când soarele sau luna nu sunt desenate.",
+          "show_course": "Desenează drumul soarelui de-a lungul zilei.",
+          "show_hour_dots": "Marchează cu un punct fiecare oră fixă pe traiectoria soarelui.",
           "course_color": "Culoarea traiectoriei soarelui și a punctelor ei orare.",
           "course_custom_color": "Culoarea aleasă de tine pentru traiectoria soarelui și punctele ei orare.",
           "show_ridge_times": "Scrie orele la care soarele răsare deasupra reliefului și apune în spatele lui, deasupra punctelor în care traversează creasta.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Introdu o dimensiune a soarelui și a lunii între 2 și 10°.",
       "invalid_frame": "Această încadrare nu poate fi desenată: introdu azimuturile în grade întregi și o elevație a marginii de sus mai mare decât cea a marginii de jos.",
       "invalid_relief_width": "Introdu o grosime a liniilor reliefului între 1 și 10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Altitudinea terenului"
       },
+      "moon_masking": {
+        "name": "Acoperirea lunii"
+      },
       "moon_ridge_elevation": {
         "name": "Elevația crestei spre lună"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Apusul lunii pe creastă"
+      },
+      "moon_tilt": {
+        "name": "Înclinarea lunii"
+      },
+      "moon_x_position": {
+        "name": "Poziția X a lunii"
+      },
+      "moon_y_position": {
+        "name": "Poziția Y a lunii"
       },
       "observer_altitude": {
         "name": "Altitudinea observatorului"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Apusul soarelui pe creastă"
       },
+      "sun_masking": {
+        "name": "Acoperirea soarelui"
+      },
       "sun_ridge_elevation": {
         "name": "Elevația crestei spre soare"
+      },
+      "sun_x_position": {
+        "name": "Poziția X a soarelui"
+      },
+      "sun_y_position": {
+        "name": "Poziția Y a soarelui"
       }
     }
   },

@@ -71,7 +71,11 @@
           "relief_color": "Barva reliéfu",
           "relief_custom_color": "Vlastní barva reliéfu",
           "relief_width": "Tloušťka čar reliéfu",
+          "show_sun": "Zobrazit Slunce",
+          "show_moon": "Zobrazit Měsíc",
+          "body_size": "Velikost Slunce a Měsíce",
           "show_course": "Zobrazit dráhu Slunce",
+          "show_hour_dots": "Zobrazit hodinové tečky",
           "course_color": "Barva dráhy Slunce",
           "course_custom_color": "Vlastní barva dráhy Slunce",
           "show_ridge_times": "Zobrazit časy nad hřebenem",
@@ -84,7 +88,11 @@
           "relief_color": "Barva čar reliéfu.",
           "relief_custom_color": "Barva podle vašeho výběru pro čáry reliéfu.",
           "relief_width": "Tloušťka čar reliéfu, od 1 (nejtenčí) do 10 (nejsilnější); blízké čáry zůstávají silnější než vzdálené.",
-          "show_course": "Vykreslí cestu Slunce během dne s tečkou v každou celou hodinu.",
+          "show_sun": "Vykreslí Slunce na obrázky. Vypněte tuto možnost, chcete-li přes obrázky položit vlastní ikonu umístěnou pomocí senzorů polohy Slunce.",
+          "show_moon": "Vykreslí Měsíc na obrázky s osvětlenou částí natočenou ke Slunci. Vypněte tuto možnost, chcete-li přes obrázky položit vlastní ikonu umístěnou pomocí senzorů polohy Měsíce.",
+          "body_size": "Průměr Slunce a Měsíce na obrázcích ve stupních. Na obloze mají oba průměr přibližně 0,5°: s výchozí velikostí 5° jsou na ovládacím panelu lépe vidět a snáze se na ně klepne. Senzory zakrytí tuto velikost používají, i když se Slunce nebo Měsíc nevykresluje.",
+          "show_course": "Vykreslí cestu Slunce během dne.",
+          "show_hour_dots": "Označí na dráze Slunce každou celou hodinu tečkou.",
           "course_color": "Barva dráhy Slunce a jejích hodinových teček.",
           "course_custom_color": "Barva podle vašeho výběru pro dráhu Slunce a její hodinové tečky.",
           "show_ridge_times": "Vypíše časy, kdy Slunce vychází nad reliéf a zapadá za něj, nad místa, kde překračuje hřeben.",
@@ -99,6 +107,7 @@
     },
     "error": {
       "download_failed": "Dlaždice výškových dat se nepodařilo stáhnout ({error}). Zkontrolujte, zda Home Assistant dosáhne na s3.amazonaws.com, a zkuste to znovu.",
+      "invalid_body_size": "Zadejte velikost Slunce a Měsíce od 2 do 10°.",
       "invalid_observer_height": "Zadejte výšku pozorovatele od 0 do 500 m.",
       "invalid_relief_width": "Zadejte tloušťku čar reliéfu od 1 do 10.",
       "moon_incomplete": "Měsíc vyžaduje azimut i výšku.",
@@ -124,7 +133,11 @@
           "relief_color": "Barva reliéfu",
           "relief_custom_color": "Vlastní barva reliéfu",
           "relief_width": "Tloušťka čar reliéfu",
+          "show_sun": "Zobrazit Slunce",
+          "show_moon": "Zobrazit Měsíc",
+          "body_size": "Velikost Slunce a Měsíce",
           "show_course": "Zobrazit dráhu Slunce",
+          "show_hour_dots": "Zobrazit hodinové tečky",
           "course_color": "Barva dráhy Slunce",
           "course_custom_color": "Vlastní barva dráhy Slunce",
           "show_ridge_times": "Zobrazit časy nad hřebenem",
@@ -142,7 +155,11 @@
           "relief_color": "Barva čar reliéfu.",
           "relief_custom_color": "Barva podle vašeho výběru pro čáry reliéfu.",
           "relief_width": "Tloušťka čar reliéfu, od 1 (nejtenčí) do 10 (nejsilnější); blízké čáry zůstávají silnější než vzdálené.",
-          "show_course": "Vykreslí cestu Slunce během dne s tečkou v každou celou hodinu.",
+          "show_sun": "Vykreslí Slunce na obrázky. Vypněte tuto možnost, chcete-li přes obrázky položit vlastní ikonu umístěnou pomocí senzorů polohy Slunce.",
+          "show_moon": "Vykreslí Měsíc na obrázky s osvětlenou částí natočenou ke Slunci. Vypněte tuto možnost, chcete-li přes obrázky položit vlastní ikonu umístěnou pomocí senzorů polohy Měsíce.",
+          "body_size": "Průměr Slunce a Měsíce na obrázcích ve stupních. Na obloze mají oba průměr přibližně 0,5°: s výchozí velikostí 5° jsou na ovládacím panelu lépe vidět a snáze se na ně klepne. Senzory zakrytí tuto velikost používají, i když se Slunce nebo Měsíc nevykresluje.",
+          "show_course": "Vykreslí cestu Slunce během dne.",
+          "show_hour_dots": "Označí na dráze Slunce každou celou hodinu tečkou.",
           "course_color": "Barva dráhy Slunce a jejích hodinových teček.",
           "course_custom_color": "Barva podle vašeho výběru pro dráhu Slunce a její hodinové tečky.",
           "show_ridge_times": "Vypíše časy, kdy Slunce vychází nad reliéf a zapadá za něj, nad místa, kde překračuje hřeben.",
@@ -154,6 +171,7 @@
       }
     },
     "error": {
+      "invalid_body_size": "Zadejte velikost Slunce a Měsíce od 2 do 10°.",
       "invalid_frame": "Tento výřez nelze vykreslit: zadejte azimuty v celých stupních a výšku horního okraje vyšší než výšku dolního okraje.",
       "invalid_relief_width": "Zadejte tloušťku čar reliéfu od 1 do 10."
     }
@@ -182,6 +200,9 @@
       "ground_altitude": {
         "name": "Nadmořská výška terénu"
       },
+      "moon_masking": {
+        "name": "Zakrytí Měsíce"
+      },
       "moon_ridge_elevation": {
         "name": "Výška hřebene ve směru Měsíce"
       },
@@ -190,6 +211,15 @@
       },
       "moon_ridge_set": {
         "name": "Západ Měsíce za hřeben"
+      },
+      "moon_tilt": {
+        "name": "Náklon Měsíce"
+      },
+      "moon_x_position": {
+        "name": "Poloha X Měsíce"
+      },
+      "moon_y_position": {
+        "name": "Poloha Y Měsíce"
       },
       "observer_altitude": {
         "name": "Nadmořská výška pozorovatele"
@@ -200,8 +230,17 @@
       "ridge_set": {
         "name": "Západ Slunce za hřeben"
       },
+      "sun_masking": {
+        "name": "Zakrytí Slunce"
+      },
       "sun_ridge_elevation": {
         "name": "Výška hřebene ve směru Slunce"
+      },
+      "sun_x_position": {
+        "name": "Poloha X Slunce"
+      },
+      "sun_y_position": {
+        "name": "Poloha Y Slunce"
       }
     }
   },
