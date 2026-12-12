@@ -19,6 +19,7 @@ from custom_components.ridgeline.terrain import (
     fine_count,
     ray_distances,
     ray_grid,
+    site_ground,
     store_tile,
     tile_keys,
     tile_name,
@@ -31,6 +32,7 @@ import pytest
 from .synthetic import (
     SITE,
     TEST_RADIUS,
+    VOID_SITE,
     coastal_tile,
     synthetic_tile,
     synthetic_tile_gz,
@@ -286,6 +288,21 @@ def test_ray_grid_extra_tile(tile_path: Path) -> None:
         ray_grid(SITE, {KEY: tile_path}, 1, TEST_RADIUS).angles,
         equal_nan=True,
     )
+
+
+@pytest.mark.parametrize(
+    ("site", "tiles", "expected"),
+    [
+        pytest.param(SITE, True, 500, id="data"),
+        pytest.param(VOID_SITE, True, None, id="void"),
+        pytest.param(SITE, False, None, id="no_tile"),
+    ],
+)
+def test_site_ground(
+    tile_path: Path, site: Site, tiles: bool, expected: float | None
+) -> None:
+    """Test the ground altitude at a site, None over a void or outside the tiles."""
+    assert site_ground(site, {KEY: tile_path} if tiles else {}) == expected
 
 
 def test_ray_grid_without_data() -> None:

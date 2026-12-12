@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Observer and sources",
-        "description": "Ridgeline draws the relief seen from this location, with the sun and the moon given by the source entities. The elevation tiles within {radius_km} km (up to {max_tiles} files of about 26 MB each once unpacked) are downloaded once after this step and kept in the cache folder of Home Assistant.",
+        "title": "Observer location",
+        "description": "Ridgeline draws the relief seen from this location. The elevation tiles within {radius_km} km (up to {max_tiles} files of about 26 MB each once unpacked) are downloaded once after this step and kept in the cache folder of Home Assistant; the altitude of the ground at the location is then read from them.",
         "data": {
-          "location": "Observer location",
-          "observer_height": "Observer height",
-          "sun_azimuth_entity": "Sun azimuth",
-          "sun_elevation_entity": "Sun elevation",
-          "moon_azimuth_entity": "Moon azimuth",
-          "moon_elevation_entity": "Moon elevation",
-          "moon_tilt_entity": "Moon tilt"
+          "location": "Observer location"
         },
         "data_description": {
-          "location": "Point from which the panorama is seen; the Home Assistant location by default.",
-          "observer_height": "Height of the eyes above the ground at this location, for example 5 m on a first-floor balcony.",
-          "sun_azimuth_entity": "Entity giving the sun azimuth in degrees, clockwise from north, such as the solar azimuth sensor of the Sun integration, disabled by default: enable it on the Sun device page first.",
-          "sun_elevation_entity": "Entity giving the apparent sun elevation in degrees above the horizon, such as the solar elevation sensor of the Sun integration, disabled by default: enable it on the Sun device page first.",
-          "moon_azimuth_entity": "Optional entity giving the moon azimuth in degrees, clockwise from north. Requires the moon elevation.",
-          "moon_elevation_entity": "Optional entity giving the apparent moon elevation in degrees above the horizon. Requires the moon azimuth.",
-          "moon_tilt_entity": "Optional entity giving the tilt of the moon phase picture in degrees, such as the tilt sensor of Moon Astro. Without it, the orientation of the bright limb is computed from the sun and moon positions. Requires the moon azimuth and elevation."
+          "location": "Point from which the panorama is seen; the Home Assistant location by default."
         }
       },
       "reconfigure": {
-        "title": "Change the observer or the sources",
-        "description": "A new location downloads its elevation tiles (up to {max_tiles} files), and a new location or observer height computes the relief again. The entities are kept.",
+        "title": "Change the observer location",
+        "description": "A new location downloads its elevation tiles (up to {max_tiles} files) and computes the relief again. The next steps show the observer height and the source entities, which are kept unless you change them.",
         "data": {
-          "location": "Observer location",
-          "observer_height": "Observer height",
-          "sun_azimuth_entity": "Sun azimuth",
-          "sun_elevation_entity": "Sun elevation",
-          "moon_azimuth_entity": "Moon azimuth",
-          "moon_elevation_entity": "Moon elevation",
-          "moon_tilt_entity": "Moon tilt"
+          "location": "Observer location"
         },
         "data_description": {
-          "location": "Point from which the panorama is seen.",
-          "observer_height": "Height of the eyes above the ground at this location, for example 5 m on a first-floor balcony.",
-          "sun_azimuth_entity": "Entity giving the sun azimuth in degrees, clockwise from north, such as the solar azimuth sensor of the Sun integration, disabled by default: enable it on the Sun device page first.",
-          "sun_elevation_entity": "Entity giving the apparent sun elevation in degrees above the horizon, such as the solar elevation sensor of the Sun integration, disabled by default: enable it on the Sun device page first.",
-          "moon_azimuth_entity": "Optional entity giving the moon azimuth in degrees, clockwise from north. Requires the moon elevation; clear both to remove the moon.",
-          "moon_elevation_entity": "Optional entity giving the apparent moon elevation in degrees above the horizon. Requires the moon azimuth.",
-          "moon_tilt_entity": "Optional entity giving the tilt of the moon phase picture in degrees, such as the tilt sensor of Moon Astro. Without it, the orientation of the bright limb is computed from the sun and moon positions. Requires the moon azimuth and elevation."
+          "location": "Point from which the panorama is seen."
         }
       },
       "download": {
         "title": "Elevation data"
+      },
+      "observer": {
+        "title": "Observer height",
+        "description": "The elevation data puts the ground at this location at **{ground} m** above sea level. Enter the height of your eyes above this ground. If this altitude differs by more than a few tens of meters from the known altitude of the place, away from a summit or a cliff, the location is probably wrong: close this dialog and start again.",
+        "data": {
+          "observer_height": "Observer height"
+        },
+        "data_description": {
+          "observer_height": "Height of the eyes above the ground at this location, for example 5 m on a first-floor balcony."
+        }
+      },
+      "observer_without_data": {
+        "title": "Observer height",
+        "description": "The elevation data has no value at this location: the relief stands on the elevation set in the general settings of Home Assistant, **{ground} m**. Enter the height of your eyes above this ground.",
+        "data": {
+          "observer_height": "Observer height"
+        },
+        "data_description": {
+          "observer_height": "Height of the eyes above the ground at this location, for example 5 m on a first-floor balcony."
+        }
+      },
+      "sources": {
+        "title": "Sun and moon",
+        "description": "The sun and the moon are placed on the panorama by entities giving their azimuth and their elevation in degrees.\n\nThe moon is optional: leave its three fields empty to draw the sun alone. Its azimuth and its elevation go together, and its tilt requires both. The [Moon Astro]({moon_astro_url}) integration provides these sensors; if it is not installed yet, the moon can be added later by reconfiguring the Ridgeline entry.",
+        "data": {
+          "sun_azimuth_entity": "Sun azimuth",
+          "sun_elevation_entity": "Sun elevation",
+          "moon_azimuth_entity": "Moon azimuth",
+          "moon_elevation_entity": "Moon elevation",
+          "moon_tilt_entity": "Moon tilt"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entity giving the sun azimuth in degrees, clockwise from north, such as the solar azimuth sensor of the Sun integration, disabled by default: enable it on the Sun device page first.",
+          "sun_elevation_entity": "Entity giving the apparent sun elevation in degrees above the horizon, such as the solar elevation sensor of the Sun integration, disabled by default: enable it on the Sun device page first.",
+          "moon_azimuth_entity": "Entity giving the moon azimuth in degrees, clockwise from north.",
+          "moon_elevation_entity": "Entity giving the apparent moon elevation in degrees above the horizon.",
+          "moon_tilt_entity": "Entity giving the tilt of the moon phase picture in degrees, such as the tilt sensor of Moon Astro. Without it, the orientation of the bright limb is computed from the sun and moon positions."
+        }
       },
       "appearance": {
         "title": "Appearance",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "The elevation tiles could not be downloaded ({error}). Check that Home Assistant can reach s3.amazonaws.com, then try again.",
+      "invalid_observer_height": "Enter an observer height from 0 to 500 m.",
       "invalid_relief_width": "Enter a relief line width from 1 to 10.",
-      "invalid_site": "The observer location or height is out of range.",
       "moon_incomplete": "The moon needs both its azimuth and its elevation.",
       "tilt_without_moon": "The moon tilt requires the moon azimuth and elevation.",
       "too_many_tiles": "This location needs more than {max_tiles} elevation tiles: regions close to the poles are not supported."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Ground altitude"
+      },
       "moon_ridge_elevation": {
         "name": "Ridge elevation toward the moon"
+      },
+      "observer_altitude": {
+        "name": "Observer altitude"
       },
       "ridge_rise": {
         "name": "Ridge rise"

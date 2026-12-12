@@ -26,8 +26,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "default": "mdi:altimeter"
+      },
       "moon_ridge_elevation": {
         "default": "mdi:angle-acute"
+      },
+      "observer_altitude": {
+        "default": "mdi:human-male-height"
       },
       "ridge_rise": {
         "default": "mdi:weather-sunset-up"

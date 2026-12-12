@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Havainnoija ja lähteet",
-        "description": "Ridgeline piirtää tästä sijainnista nähtävän maaston sekä lähde-entiteettien antamat auringon ja kuun. Korkeusruudut {radius_km} km:n säteeltä (enintään {max_tiles} tiedostoa, kukin purettuna noin 26 MB) ladataan kerran tämän vaiheen jälkeen ja säilytetään Home Assistantin välimuistikansiossa.",
+        "title": "Havainnoijan sijainti",
+        "description": "Ridgeline piirtää tästä sijainnista nähtävän maaston. Korkeusruudut {radius_km} km:n säteeltä (enintään {max_tiles} tiedostoa, kukin purettuna noin 26 MB) ladataan kerran tämän vaiheen jälkeen ja säilytetään Home Assistantin välimuistikansiossa. Niistä luetaan sitten maanpinnan korkeus sijainnissa.",
         "data": {
-          "location": "Havainnoijan sijainti",
-          "observer_height": "Havainnoijan korkeus",
-          "sun_azimuth_entity": "Auringon atsimuutti",
-          "sun_elevation_entity": "Auringon korkeuskulma",
-          "moon_azimuth_entity": "Kuun atsimuutti",
-          "moon_elevation_entity": "Kuun korkeuskulma",
-          "moon_tilt_entity": "Kuun kallistus"
+          "location": "Havainnoijan sijainti"
         },
         "data_description": {
-          "location": "Piste, josta panoraama nähdään; oletuksena Home Assistantin sijainti.",
-          "observer_height": "Silmien korkeus maanpinnasta tässä sijainnissa, esimerkiksi 5 m toisen kerroksen parvekkeella.",
-          "sun_azimuth_entity": "Entiteetti, joka antaa auringon atsimuutin asteina myötäpäivään pohjoisesta, kuten Aurinko-integraation Auringon atsimuutti -sensori, joka on oletuksena poissa käytöstä: ota se ensin käyttöön Aurinko-laitteen sivulla.",
-          "sun_elevation_entity": "Entiteetti, joka antaa auringon näennäisen korkeuskulman asteina horisontin yläpuolella, kuten Aurinko-integraation Auringon korkeuskulma -sensori, joka on oletuksena poissa käytöstä: ota se ensin käyttöön Aurinko-laitteen sivulla.",
-          "moon_azimuth_entity": "Valinnainen entiteetti, joka antaa kuun atsimuutin asteina myötäpäivään pohjoisesta. Edellyttää kuun korkeuskulmaa.",
-          "moon_elevation_entity": "Valinnainen entiteetti, joka antaa kuun näennäisen korkeuskulman asteina horisontin yläpuolella. Edellyttää kuun atsimuuttia.",
-          "moon_tilt_entity": "Valinnainen entiteetti, joka antaa kuun vaihekuvan kallistuksen asteina, kuten Moon Astron kallistussensori. Ilman sitä valaistun reunan suunta lasketaan auringon ja kuun sijainneista. Edellyttää kuun atsimuuttia ja korkeuskulmaa."
+          "location": "Piste, josta panoraama nähdään; oletuksena Home Assistantin sijainti."
         }
       },
       "reconfigure": {
-        "title": "Muuta havainnoijaa tai lähteitä",
-        "description": "Uudelle sijainnille ladataan sen korkeusruudut (enintään {max_tiles} tiedostoa), ja maasto lasketaan uudelleen, kun sijainti tai havainnoijan korkeus muuttuu. Entiteetit säilyvät.",
+        "title": "Muuta havainnoijan sijaintia",
+        "description": "Uudelle sijainnille ladataan sen korkeusruudut (enintään {max_tiles} tiedostoa), ja maasto lasketaan uudelleen. Seuraavat vaiheet näyttävät havainnoijan korkeuden ja lähde-entiteetit, jotka säilyvät, ellet muuta niitä.",
         "data": {
-          "location": "Havainnoijan sijainti",
-          "observer_height": "Havainnoijan korkeus",
-          "sun_azimuth_entity": "Auringon atsimuutti",
-          "sun_elevation_entity": "Auringon korkeuskulma",
-          "moon_azimuth_entity": "Kuun atsimuutti",
-          "moon_elevation_entity": "Kuun korkeuskulma",
-          "moon_tilt_entity": "Kuun kallistus"
+          "location": "Havainnoijan sijainti"
         },
         "data_description": {
-          "location": "Piste, josta panoraama nähdään.",
-          "observer_height": "Silmien korkeus maanpinnasta tässä sijainnissa, esimerkiksi 5 m toisen kerroksen parvekkeella.",
-          "sun_azimuth_entity": "Entiteetti, joka antaa auringon atsimuutin asteina myötäpäivään pohjoisesta, kuten Aurinko-integraation Auringon atsimuutti -sensori, joka on oletuksena poissa käytöstä: ota se ensin käyttöön Aurinko-laitteen sivulla.",
-          "sun_elevation_entity": "Entiteetti, joka antaa auringon näennäisen korkeuskulman asteina horisontin yläpuolella, kuten Aurinko-integraation Auringon korkeuskulma -sensori, joka on oletuksena poissa käytöstä: ota se ensin käyttöön Aurinko-laitteen sivulla.",
-          "moon_azimuth_entity": "Valinnainen entiteetti, joka antaa kuun atsimuutin asteina myötäpäivään pohjoisesta. Edellyttää kuun korkeuskulmaa; tyhjennä molemmat kentät poistaaksesi kuun.",
-          "moon_elevation_entity": "Valinnainen entiteetti, joka antaa kuun näennäisen korkeuskulman asteina horisontin yläpuolella. Edellyttää kuun atsimuuttia.",
-          "moon_tilt_entity": "Valinnainen entiteetti, joka antaa kuun vaihekuvan kallistuksen asteina, kuten Moon Astron kallistussensori. Ilman sitä valaistun reunan suunta lasketaan auringon ja kuun sijainneista. Edellyttää kuun atsimuuttia ja korkeuskulmaa."
+          "location": "Piste, josta panoraama nähdään."
         }
       },
       "download": {
         "title": "Korkeusaineisto"
+      },
+      "observer": {
+        "title": "Havainnoijan korkeus",
+        "description": "Korkeustietojen mukaan maanpinta on tässä sijainnissa **{ground} m** merenpinnan yläpuolella. Anna silmiesi korkeus tämän maanpinnan yläpuolella. Jos tämä korkeus poikkeaa paikan tunnetusta korkeudesta yli muutamalla kymmenellä metrillä muualla kuin huipulla tai jyrkänteellä, sijainti on todennäköisesti väärä: sulje tämä ikkuna ja aloita alusta.",
+        "data": {
+          "observer_height": "Havainnoijan korkeus"
+        },
+        "data_description": {
+          "observer_height": "Silmien korkeus maanpinnasta tässä sijainnissa, esimerkiksi 5 m toisen kerroksen parvekkeella."
+        }
+      },
+      "observer_without_data": {
+        "title": "Havainnoijan korkeus",
+        "description": "Korkeustiedoissa ei ole arvoa tälle sijainnille: maasto perustuu Home Assistantin yleisissä asetuksissa määritettyyn korkeuteen, **{ground} m**. Anna silmiesi korkeus tämän maanpinnan yläpuolella.",
+        "data": {
+          "observer_height": "Havainnoijan korkeus"
+        },
+        "data_description": {
+          "observer_height": "Silmien korkeus maanpinnasta tässä sijainnissa, esimerkiksi 5 m toisen kerroksen parvekkeella."
+        }
+      },
+      "sources": {
+        "title": "Aurinko ja kuu",
+        "description": "Aurinko ja kuu sijoitetaan panoraamaan entiteeteillä, jotka antavat niiden atsimuutin ja korkeuskulman asteina.\n\nKuu on valinnainen: jätä sen kolme kenttää tyhjiksi, niin vain aurinko piirretään. Sen atsimuutti ja korkeuskulma kuuluvat yhteen, ja sen kallistus edellyttää molempia. [Moon Astro]({moon_astro_url}) -integraatio tarjoaa nämä sensorit; jos se ei ole vielä asennettuna, kuun voi lisätä myöhemmin määrittämällä Ridgeline-merkinnän uudelleen.",
+        "data": {
+          "sun_azimuth_entity": "Auringon atsimuutti",
+          "sun_elevation_entity": "Auringon korkeuskulma",
+          "moon_azimuth_entity": "Kuun atsimuutti",
+          "moon_elevation_entity": "Kuun korkeuskulma",
+          "moon_tilt_entity": "Kuun kallistus"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entiteetti, joka antaa auringon atsimuutin asteina myötäpäivään pohjoisesta, kuten Aurinko-integraation Auringon atsimuutti -sensori, joka on oletuksena poissa käytöstä: ota se ensin käyttöön Aurinko-laitteen sivulla.",
+          "sun_elevation_entity": "Entiteetti, joka antaa auringon näennäisen korkeuskulman asteina horisontin yläpuolella, kuten Aurinko-integraation Auringon korkeuskulma -sensori, joka on oletuksena poissa käytöstä: ota se ensin käyttöön Aurinko-laitteen sivulla.",
+          "moon_azimuth_entity": "Entiteetti, joka antaa kuun atsimuutin asteina myötäpäivään pohjoisesta.",
+          "moon_elevation_entity": "Entiteetti, joka antaa kuun näennäisen korkeuskulman asteina horisontin yläpuolella.",
+          "moon_tilt_entity": "Entiteetti, joka antaa kuun vaihekuvan kallistuksen asteina, kuten Moon Astron kallistussensori. Ilman sitä valaistun reunan suunta lasketaan auringon ja kuun sijainneista."
+        }
       },
       "appearance": {
         "title": "Ulkoasu",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "Korkeusruutujen lataus epäonnistui ({error}). Tarkista, että Home Assistant saa yhteyden osoitteeseen s3.amazonaws.com, ja yritä uudelleen.",
+      "invalid_observer_height": "Anna havainnoijan korkeus väliltä 0–500 m.",
       "invalid_relief_width": "Anna maaston viivojen paksuus väliltä 1–10.",
-      "invalid_site": "Havainnoijan sijainti tai korkeus on sallitun alueen ulkopuolella.",
       "moon_incomplete": "Kuu tarvitsee sekä atsimuutin että korkeuskulman.",
       "tilt_without_moon": "Kuun kallistus edellyttää kuun atsimuuttia ja korkeuskulmaa.",
       "too_many_tiles": "Tämä sijainti tarvitsee yli {max_tiles} korkeusruutua: napojen lähellä olevia alueita ei tueta."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Maanpinnan korkeus"
+      },
       "moon_ridge_elevation": {
         "name": "Harjanteen korkeuskulma kuun suunnassa"
+      },
+      "observer_altitude": {
+        "name": "Havainnoijan korkeus merenpinnasta"
       },
       "ridge_rise": {
         "name": "Nousu harjanteen takaa"

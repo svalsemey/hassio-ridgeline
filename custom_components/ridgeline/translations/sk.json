@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Pozorovateľ a zdroje",
-        "description": "Ridgeline vykresľuje reliéf viditeľný z tohto miesta spolu so Slnkom a Mesiacom, ktorých polohu udávajú zdrojové entity. Dlaždice výškových údajov v okruhu {radius_km} km (až {max_tiles} súborov, každý po rozbalení približne 26 MB) sa po tomto kroku jednorazovo stiahnu a uložia do priečinka vyrovnávacej pamäte Home Assistant.",
+        "title": "Poloha pozorovateľa",
+        "description": "Ridgeline vykresľuje reliéf viditeľný z tohto miesta. Dlaždice výškových údajov v okruhu {radius_km} km (až {max_tiles} súborov, každý po rozbalení približne 26 MB) sa po tomto kroku jednorazovo stiahnu a uložia do priečinka vyrovnávacej pamäte Home Assistant. Z nich sa potom zistí nadmorská výška terénu v tomto mieste.",
         "data": {
-          "location": "Poloha pozorovateľa",
-          "observer_height": "Výška pozorovateľa",
-          "sun_azimuth_entity": "Azimut Slnka",
-          "sun_elevation_entity": "Výška Slnka",
-          "moon_azimuth_entity": "Azimut Mesiaca",
-          "moon_elevation_entity": "Výška Mesiaca",
-          "moon_tilt_entity": "Náklon Mesiaca"
+          "location": "Poloha pozorovateľa"
         },
         "data_description": {
-          "location": "Bod, z ktorého sa panoráma pozoruje; predvolene poloha Home Assistant.",
-          "observer_height": "Výška očí nad zemou na tomto mieste, napríklad 5 m na balkóne na prvom poschodí.",
-          "sun_azimuth_entity": "Entita udávajúca azimut Slnka v stupňoch, meraný od severu v smere hodinových ručičiek, napríklad snímač slnečného azimutu integrácie Slnko, ktorý je predvolene zakázaný: najprv ho povoľte na stránke zariadenia Slnko.",
-          "sun_elevation_entity": "Entita udávajúca zdanlivú výšku Slnka nad obzorom v stupňoch, napríklad snímač solárnej výšky integrácie Slnko, ktorý je predvolene zakázaný: najprv ho povoľte na stránke zariadenia Slnko.",
-          "moon_azimuth_entity": "Voliteľná entita udávajúca azimut Mesiaca v stupňoch, meraný od severu v smere hodinových ručičiek. Vyžaduje výšku Mesiaca.",
-          "moon_elevation_entity": "Voliteľná entita udávajúca zdanlivú výšku Mesiaca nad obzorom v stupňoch. Vyžaduje azimut Mesiaca.",
-          "moon_tilt_entity": "Voliteľná entita udávajúca náklon obrázka fázy Mesiaca v stupňoch, napríklad snímač náklonu z integrácie Moon Astro. Bez nej sa orientácia osvetleného okraja kotúča vypočíta z polôh Slnka a Mesiaca. Vyžaduje azimut a výšku Mesiaca."
+          "location": "Bod, z ktorého sa panoráma pozoruje; predvolene poloha Home Assistant."
         }
       },
       "reconfigure": {
-        "title": "Zmena pozorovateľa alebo zdrojov",
-        "description": "Pri zmene miesta sa stiahnu jeho dlaždice výškových údajov (až {max_tiles} súborov) a pri zmene miesta alebo výšky pozorovateľa sa reliéf vypočíta znova. Entity zostanú zachované.",
+        "title": "Zmena polohy pozorovateľa",
+        "description": "Pri zmene miesta sa stiahnu jeho dlaždice výškových údajov (až {max_tiles} súborov) a reliéf sa vypočíta znova. Ďalšie kroky zobrazia výšku pozorovateľa a zdrojové entity, ktoré zostanú zachované, ak ich nezmeníte.",
         "data": {
-          "location": "Poloha pozorovateľa",
-          "observer_height": "Výška pozorovateľa",
-          "sun_azimuth_entity": "Azimut Slnka",
-          "sun_elevation_entity": "Výška Slnka",
-          "moon_azimuth_entity": "Azimut Mesiaca",
-          "moon_elevation_entity": "Výška Mesiaca",
-          "moon_tilt_entity": "Náklon Mesiaca"
+          "location": "Poloha pozorovateľa"
         },
         "data_description": {
-          "location": "Bod, z ktorého sa panoráma pozoruje.",
-          "observer_height": "Výška očí nad zemou na tomto mieste, napríklad 5 m na balkóne na prvom poschodí.",
-          "sun_azimuth_entity": "Entita udávajúca azimut Slnka v stupňoch, meraný od severu v smere hodinových ručičiek, napríklad snímač slnečného azimutu integrácie Slnko, ktorý je predvolene zakázaný: najprv ho povoľte na stránke zariadenia Slnko.",
-          "sun_elevation_entity": "Entita udávajúca zdanlivú výšku Slnka nad obzorom v stupňoch, napríklad snímač solárnej výšky integrácie Slnko, ktorý je predvolene zakázaný: najprv ho povoľte na stránke zariadenia Slnko.",
-          "moon_azimuth_entity": "Voliteľná entita udávajúca azimut Mesiaca v stupňoch, meraný od severu v smere hodinových ručičiek. Vyžaduje výšku Mesiaca; vymazaním oboch polí Mesiac odstránite.",
-          "moon_elevation_entity": "Voliteľná entita udávajúca zdanlivú výšku Mesiaca nad obzorom v stupňoch. Vyžaduje azimut Mesiaca.",
-          "moon_tilt_entity": "Voliteľná entita udávajúca náklon obrázka fázy Mesiaca v stupňoch, napríklad snímač náklonu z integrácie Moon Astro. Bez nej sa orientácia osvetleného okraja kotúča vypočíta z polôh Slnka a Mesiaca. Vyžaduje azimut a výšku Mesiaca."
+          "location": "Bod, z ktorého sa panoráma pozoruje."
         }
       },
       "download": {
         "title": "Výškové údaje"
+      },
+      "observer": {
+        "title": "Výška pozorovateľa",
+        "description": "Podľa výškových údajov leží terén v tomto mieste vo výške **{ground} m** nad morom. Zadajte výšku svojich očí nad týmto terénom. Ak sa táto výška líši o viac ako niekoľko desiatok metrov od známej nadmorskej výšky miesta a nejde o vrchol ani útes, poloha je pravdepodobne nesprávna: zatvorte toto okno a začnite odznova.",
+        "data": {
+          "observer_height": "Výška pozorovateľa"
+        },
+        "data_description": {
+          "observer_height": "Výška očí nad zemou na tomto mieste, napríklad 5 m na balkóne na prvom poschodí."
+        }
+      },
+      "observer_without_data": {
+        "title": "Výška pozorovateľa",
+        "description": "Výškové údaje nemajú v tomto mieste žiadnu hodnotu: reliéf vychádza z nadmorskej výšky nastavenej vo všeobecných nastaveniach Home Assistant, **{ground} m**. Zadajte výšku svojich očí nad týmto terénom.",
+        "data": {
+          "observer_height": "Výška pozorovateľa"
+        },
+        "data_description": {
+          "observer_height": "Výška očí nad zemou na tomto mieste, napríklad 5 m na balkóne na prvom poschodí."
+        }
+      },
+      "sources": {
+        "title": "Slnko a Mesiac",
+        "description": "Slnko a Mesiac sa do panorámy umiestnia podľa entít, ktoré udávajú ich azimut a výšku v stupňoch.\n\nMesiac je voliteľný: ak necháte jeho tri polia prázdne, vykreslí sa iba Slnko. Jeho azimut a výška patria k sebe a náklon vyžaduje oboje. Tieto snímače poskytuje integrácia [Moon Astro]({moon_astro_url}); ak ešte nie je nainštalovaná, Mesiac môžete pridať neskôr opätovnou konfiguráciou položky Ridgeline.",
+        "data": {
+          "sun_azimuth_entity": "Azimut Slnka",
+          "sun_elevation_entity": "Výška Slnka",
+          "moon_azimuth_entity": "Azimut Mesiaca",
+          "moon_elevation_entity": "Výška Mesiaca",
+          "moon_tilt_entity": "Náklon Mesiaca"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entita udávajúca azimut Slnka v stupňoch, meraný od severu v smere hodinových ručičiek, napríklad snímač slnečného azimutu integrácie Slnko, ktorý je predvolene zakázaný: najprv ho povoľte na stránke zariadenia Slnko.",
+          "sun_elevation_entity": "Entita udávajúca zdanlivú výšku Slnka nad obzorom v stupňoch, napríklad snímač solárnej výšky integrácie Slnko, ktorý je predvolene zakázaný: najprv ho povoľte na stránke zariadenia Slnko.",
+          "moon_azimuth_entity": "Entita udávajúca azimut Mesiaca v stupňoch, meraný od severu v smere hodinových ručičiek.",
+          "moon_elevation_entity": "Entita udávajúca zdanlivú výšku Mesiaca nad obzorom v stupňoch.",
+          "moon_tilt_entity": "Entita udávajúca náklon obrázka fázy Mesiaca v stupňoch, napríklad snímač náklonu z integrácie Moon Astro. Bez nej sa orientácia osvetleného okraja kotúča vypočíta z polôh Slnka a Mesiaca."
+        }
       },
       "appearance": {
         "title": "Vzhľad",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "Dlaždice výškových údajov sa nepodarilo stiahnuť ({error}). Skontrolujte, či Home Assistant dosiahne na s3.amazonaws.com, a skúste to znova.",
+      "invalid_observer_height": "Zadajte výšku pozorovateľa od 0 do 500 m.",
       "invalid_relief_width": "Zadajte hrúbku čiar reliéfu od 1 do 10.",
-      "invalid_site": "Poloha alebo výška pozorovateľa je mimo povoleného rozsahu.",
       "moon_incomplete": "Mesiac vyžaduje azimut aj výšku.",
       "tilt_without_moon": "Náklon Mesiaca vyžaduje azimut a výšku Mesiaca.",
       "too_many_tiles": "Toto miesto vyžaduje viac ako {max_tiles} dlaždíc výškových údajov: oblasti blízko pólov nie sú podporované."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Nadmorská výška terénu"
+      },
       "moon_ridge_elevation": {
         "name": "Výška hrebeňa v smere Mesiaca"
+      },
+      "observer_altitude": {
+        "name": "Nadmorská výška pozorovateľa"
       },
       "ridge_rise": {
         "name": "Východ nad hrebeňom"

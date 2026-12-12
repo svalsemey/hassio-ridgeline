@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "관측자 및 소스",
-        "description": "Ridgeline은 이 위치에서 보이는 지형을 그리고, 소스 엔티티가 제공하는 태양과 달을 함께 표시합니다. 반경 {radius_km} km 이내의 표고 타일(최대 {max_tiles}개 파일, 압축 해제 후 각각 약 26 MB)은 이 단계 후에 한 번만 다운로드되어 Home Assistant의 캐시 폴더에 보관됩니다.",
+        "title": "관측자 위치",
+        "description": "Ridgeline은 이 위치에서 보이는 지형을 그립니다. 반경 {radius_km} km 이내의 표고 타일(최대 {max_tiles}개 파일, 압축 해제 후 각각 약 26 MB)은 이 단계 후에 한 번만 다운로드되어 Home Assistant의 캐시 폴더에 보관되며, 이후 이 타일에서 해당 위치의 지면 고도를 읽습니다.",
         "data": {
-          "location": "관측자 위치",
-          "observer_height": "관측자 높이",
-          "sun_azimuth_entity": "태양 방위각",
-          "sun_elevation_entity": "태양 고도각",
-          "moon_azimuth_entity": "달 방위각",
-          "moon_elevation_entity": "달 고도각",
-          "moon_tilt_entity": "달 기울기"
+          "location": "관측자 위치"
         },
         "data_description": {
-          "location": "파노라마를 바라보는 지점입니다. 기본값은 Home Assistant 위치입니다.",
-          "observer_height": "이 위치에서 지면으로부터 눈까지의 높이입니다. 예를 들어 2층 발코니라면 5 m입니다.",
-          "sun_azimuth_entity": "태양 방위각을 북쪽에서 시계 방향으로 잰 도 단위로 제공하는 엔티티입니다. 예를 들어 태양 통합 구성 요소의 태양 방위각 센서가 있으며, 기본적으로 비활성화되어 있으므로 먼저 태양 기기 페이지에서 활성화하세요.",
-          "sun_elevation_entity": "지평선 위 태양의 겉보기 고도각을 도 단위로 제공하는 엔티티입니다. 예를 들어 태양 통합 구성 요소의 태양 고도 센서가 있으며, 기본적으로 비활성화되어 있으므로 먼저 태양 기기 페이지에서 활성화하세요.",
-          "moon_azimuth_entity": "달 방위각을 북쪽에서 시계 방향으로 잰 도 단위로 제공하는 선택적 엔티티입니다. 달 고도각이 필요합니다.",
-          "moon_elevation_entity": "지평선 위 달의 겉보기 고도각을 도 단위로 제공하는 선택적 엔티티입니다. 달 방위각이 필요합니다.",
-          "moon_tilt_entity": "달 위상 이미지의 기울기를 도 단위로 제공하는 선택적 엔티티입니다(예: Moon Astro의 기울기 센서). 없으면 밝은 가장자리의 방향을 태양과 달의 위치로부터 계산합니다. 달 방위각과 고도각이 필요합니다."
+          "location": "파노라마를 바라보는 지점입니다. 기본값은 Home Assistant 위치입니다."
         }
       },
       "reconfigure": {
-        "title": "관측자 또는 소스 변경",
-        "description": "위치를 바꾸면 새 위치의 표고 타일(최대 {max_tiles}개 파일)을 다운로드하고, 위치나 관측자 높이를 바꾸면 지형을 다시 계산합니다. 엔티티는 유지됩니다.",
+        "title": "관측자 위치 변경",
+        "description": "위치를 바꾸면 새 위치의 표고 타일(최대 {max_tiles}개 파일)을 다운로드하고 지형을 다시 계산합니다. 다음 단계에서는 관측자 높이와 소스 엔티티를 보여 주며, 변경하지 않으면 그대로 유지됩니다.",
         "data": {
-          "location": "관측자 위치",
-          "observer_height": "관측자 높이",
-          "sun_azimuth_entity": "태양 방위각",
-          "sun_elevation_entity": "태양 고도각",
-          "moon_azimuth_entity": "달 방위각",
-          "moon_elevation_entity": "달 고도각",
-          "moon_tilt_entity": "달 기울기"
+          "location": "관측자 위치"
         },
         "data_description": {
-          "location": "파노라마를 바라보는 지점입니다.",
-          "observer_height": "이 위치에서 지면으로부터 눈까지의 높이입니다. 예를 들어 2층 발코니라면 5 m입니다.",
-          "sun_azimuth_entity": "태양 방위각을 북쪽에서 시계 방향으로 잰 도 단위로 제공하는 엔티티입니다. 예를 들어 태양 통합 구성 요소의 태양 방위각 센서가 있으며, 기본적으로 비활성화되어 있으므로 먼저 태양 기기 페이지에서 활성화하세요.",
-          "sun_elevation_entity": "지평선 위 태양의 겉보기 고도각을 도 단위로 제공하는 엔티티입니다. 예를 들어 태양 통합 구성 요소의 태양 고도 센서가 있으며, 기본적으로 비활성화되어 있으므로 먼저 태양 기기 페이지에서 활성화하세요.",
-          "moon_azimuth_entity": "달 방위각을 북쪽에서 시계 방향으로 잰 도 단위로 제공하는 선택적 엔티티입니다. 달 고도각이 필요하며, 달을 제거하려면 둘 다 비우세요.",
-          "moon_elevation_entity": "지평선 위 달의 겉보기 고도각을 도 단위로 제공하는 선택적 엔티티입니다. 달 방위각이 필요합니다.",
-          "moon_tilt_entity": "달 위상 이미지의 기울기를 도 단위로 제공하는 선택적 엔티티입니다(예: Moon Astro의 기울기 센서). 없으면 밝은 가장자리의 방향을 태양과 달의 위치로부터 계산합니다. 달 방위각과 고도각이 필요합니다."
+          "location": "파노라마를 바라보는 지점입니다."
         }
       },
       "download": {
         "title": "표고 데이터"
+      },
+      "observer": {
+        "title": "관측자 높이",
+        "description": "표고 데이터에 따르면 이 위치의 지면은 해발 **{ground} m**입니다. 이 지면 위로 눈의 높이를 입력하세요. 산봉우리나 절벽이 아닌 곳에서 이 고도가 해당 장소의 알려진 고도와 수십 미터 이상 차이 나면 위치가 잘못되었을 가능성이 큽니다. 이 대화 상자를 닫고 처음부터 다시 시작하세요.",
+        "data": {
+          "observer_height": "관측자 높이"
+        },
+        "data_description": {
+          "observer_height": "이 위치에서 지면으로부터 눈까지의 높이입니다. 예를 들어 2층 발코니라면 5 m입니다."
+        }
+      },
+      "observer_without_data": {
+        "title": "관측자 높이",
+        "description": "이 위치에는 표고 데이터 값이 없습니다. 지형은 Home Assistant 일반 설정에 지정된 고도인 **{ground} m**를 기준으로 합니다. 이 지면 위로 눈의 높이를 입력하세요.",
+        "data": {
+          "observer_height": "관측자 높이"
+        },
+        "data_description": {
+          "observer_height": "이 위치에서 지면으로부터 눈까지의 높이입니다. 예를 들어 2층 발코니라면 5 m입니다."
+        }
+      },
+      "sources": {
+        "title": "태양과 달",
+        "description": "태양과 달은 방위각과 고도각을 도 단위로 제공하는 엔티티를 통해 파노라마에 배치됩니다.\n\n달은 선택 사항입니다. 태양만 그리려면 달의 세 필드를 비워 두세요. 달의 방위각과 고도각은 함께 지정해야 하며, 기울기에는 둘 다 필요합니다. 이 센서들은 [Moon Astro]({moon_astro_url}) 통합 구성요소가 제공합니다. 아직 설치하지 않았다면 나중에 Ridgeline 항목을 다시 구성하여 달을 추가할 수 있습니다.",
+        "data": {
+          "sun_azimuth_entity": "태양 방위각",
+          "sun_elevation_entity": "태양 고도각",
+          "moon_azimuth_entity": "달 방위각",
+          "moon_elevation_entity": "달 고도각",
+          "moon_tilt_entity": "달 기울기"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "태양 방위각을 북쪽에서 시계 방향으로 잰 도 단위로 제공하는 엔티티입니다. 예를 들어 태양 통합 구성 요소의 태양 방위각 센서가 있으며, 기본적으로 비활성화되어 있으므로 먼저 태양 기기 페이지에서 활성화하세요.",
+          "sun_elevation_entity": "지평선 위 태양의 겉보기 고도각을 도 단위로 제공하는 엔티티입니다. 예를 들어 태양 통합 구성 요소의 태양 고도 센서가 있으며, 기본적으로 비활성화되어 있으므로 먼저 태양 기기 페이지에서 활성화하세요.",
+          "moon_azimuth_entity": "달 방위각을 북쪽에서 시계 방향으로 잰 도 단위로 제공하는 엔티티입니다.",
+          "moon_elevation_entity": "지평선 위 달의 겉보기 고도각을 도 단위로 제공하는 엔티티입니다.",
+          "moon_tilt_entity": "달 위상 이미지의 기울기를 도 단위로 제공하는 엔티티입니다(예: Moon Astro의 기울기 센서). 없으면 밝은 가장자리의 방향을 태양과 달의 위치로부터 계산합니다."
+        }
       },
       "appearance": {
         "title": "모양",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "표고 타일을 다운로드할 수 없습니다({error}). Home Assistant가 s3.amazonaws.com에 접근할 수 있는지 확인한 후 다시 시도하세요.",
+      "invalid_observer_height": "관측자 높이를 0에서 500 m 사이로 입력하세요.",
       "invalid_relief_width": "지형 선 두께를 1에서 10 사이로 입력하세요.",
-      "invalid_site": "관측자 위치 또는 높이가 허용 범위를 벗어났습니다.",
       "moon_incomplete": "달에는 방위각과 고도각이 모두 필요합니다.",
       "tilt_without_moon": "달 기울기에는 달 방위각과 고도각이 필요합니다.",
       "too_many_tiles": "이 위치에는 {max_tiles}개가 넘는 표고 타일이 필요합니다. 극지방에 가까운 지역은 지원되지 않습니다."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "지면 고도"
+      },
       "moon_ridge_elevation": {
         "name": "달 방향 능선 고도각"
+      },
+      "observer_altitude": {
+        "name": "관측자 고도"
       },
       "ridge_rise": {
         "name": "능선 일출"

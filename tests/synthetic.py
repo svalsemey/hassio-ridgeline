@@ -9,12 +9,13 @@ The terrain is a function of the distance and azimuth from SITE:
 - a ring of ridges between 8 and 20 km whose distance and height change with
   the azimuth, and a higher ring at 25 km re-emerging behind the lower parts
   of the first one (silhouettes);
-- a void patch about 5 km south-east of the site.
+- a void patch about 5 km south-east of the site, centred on VOID_SITE.
 
 coastal_tile gives a coast instead: flat land west of a straight shore,
 seabed east of it, as the skadi tiles describe the sea.
 """
 
+from dataclasses import replace
 from functools import cache
 import gzip
 import math
@@ -40,6 +41,16 @@ TEST_RADIUS: Final = 30_000
 # Metres per degree of latitude, and of longitude at the site.
 _NORTH_M: Final = math.radians(EARTH_RADIUS_M)
 _EAST_M: Final = _NORTH_M * math.cos(math.radians(SITE.latitude))
+# East and north offsets (m) of the centre of the void patch from SITE.
+_VOID_EAST_M: Final = 4000
+_VOID_NORTH_M: Final = -3000
+# Site at the centre of the void patch, where the elevation data has no
+# value.
+VOID_SITE: Final = replace(
+    SITE,
+    latitude=SITE.latitude + _VOID_NORTH_M / _NORTH_M,
+    longitude=SITE.longitude + _VOID_EAST_M / _EAST_M,
+)
 
 
 @cache
@@ -60,7 +71,7 @@ def synthetic_tile(key: TileKey) -> bytes:
         * (1 + 0.3 * np.cos(3 * azimuth))
         * np.exp(-(((distance - 25000) / 3000) ** 2))
     )
-    heights[np.hypot(east - 4000, north + 3000) < 300] = TILE_VOID
+    heights[np.hypot(east - _VOID_EAST_M, north - _VOID_NORTH_M) < 300] = TILE_VOID
     return np.rint(heights).astype(">i2").tobytes()
 
 

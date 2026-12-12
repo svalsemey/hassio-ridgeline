@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Opazovalec in viri",
-        "description": "Ridgeline izriše relief, viden s te lokacije, skupaj s Soncem in Luno, katerih položaj podajajo izvorne entitete. Ploščice višinskih podatkov v polmeru {radius_km} km (do {max_tiles} datotek, vsaka po razpakiranju približno 26 MB) se po tem koraku enkrat prenesejo in shranijo v mapo predpomnilnika Home Assistant.",
+        "title": "Lokacija opazovalca",
+        "description": "Ridgeline izriše relief, viden s te lokacije. Ploščice višinskih podatkov v polmeru {radius_km} km (do {max_tiles} datotek, vsaka po razpakiranju približno 26 MB) se po tem koraku enkrat prenesejo in shranijo v mapo predpomnilnika Home Assistant. Iz njih se nato prebere nadmorska višina tal na lokaciji.",
         "data": {
-          "location": "Lokacija opazovalca",
-          "observer_height": "Višina opazovalca",
-          "sun_azimuth_entity": "Azimut Sonca",
-          "sun_elevation_entity": "Višina Sonca",
-          "moon_azimuth_entity": "Azimut Lune",
-          "moon_elevation_entity": "Višina Lune",
-          "moon_tilt_entity": "Nagib Lune"
+          "location": "Lokacija opazovalca"
         },
         "data_description": {
-          "location": "Točka, s katere je vidna panorama; privzeto lokacija Home Assistant.",
-          "observer_height": "Višina oči nad tlemi na tej lokaciji, na primer 5 m na balkonu v prvem nadstropju.",
-          "sun_azimuth_entity": "Entiteta, ki podaja azimut Sonca v stopinjah, merjen od severa v smeri urinega kazalca, na primer senzor solarnega azimuta integracije Sonce, ki je privzeto onemogočen: najprej ga omogočite na strani naprave Sonce.",
-          "sun_elevation_entity": "Entiteta, ki podaja navidezno višino Sonca nad obzorjem v stopinjah, na primer senzor solarne višine integracije Sonce, ki je privzeto onemogočen: najprej ga omogočite na strani naprave Sonce.",
-          "moon_azimuth_entity": "Neobvezna entiteta, ki podaja azimut Lune v stopinjah, merjen od severa v smeri urinega kazalca. Zahteva višino Lune.",
-          "moon_elevation_entity": "Neobvezna entiteta, ki podaja navidezno višino Lune nad obzorjem v stopinjah. Zahteva azimut Lune.",
-          "moon_tilt_entity": "Neobvezna entiteta, ki podaja nagib slike faze Lune v stopinjah, na primer senzor nagiba iz integracije Moon Astro. Brez nje se usmerjenost osvetljenega roba izračuna iz položajev Sonca in Lune. Zahteva azimut in višino Lune."
+          "location": "Točka, s katere je vidna panorama; privzeto lokacija Home Assistant."
         }
       },
       "reconfigure": {
-        "title": "Sprememba opazovalca ali virov",
-        "description": "Ob spremembi lokacije se prenesejo njene ploščice višinskih podatkov (do {max_tiles} datotek), ob spremembi lokacije ali višine opazovalca pa se relief izračuna znova. Entitete se ohranijo.",
+        "title": "Sprememba lokacije opazovalca",
+        "description": "Ob spremembi lokacije se prenesejo njene ploščice višinskih podatkov (do {max_tiles} datotek) in relief se izračuna znova. Naslednji koraki prikažejo višino opazovalca in izvorne entitete, ki se ohranijo, če jih ne spremenite.",
         "data": {
-          "location": "Lokacija opazovalca",
-          "observer_height": "Višina opazovalca",
-          "sun_azimuth_entity": "Azimut Sonca",
-          "sun_elevation_entity": "Višina Sonca",
-          "moon_azimuth_entity": "Azimut Lune",
-          "moon_elevation_entity": "Višina Lune",
-          "moon_tilt_entity": "Nagib Lune"
+          "location": "Lokacija opazovalca"
         },
         "data_description": {
-          "location": "Točka, s katere je vidna panorama.",
-          "observer_height": "Višina oči nad tlemi na tej lokaciji, na primer 5 m na balkonu v prvem nadstropju.",
-          "sun_azimuth_entity": "Entiteta, ki podaja azimut Sonca v stopinjah, merjen od severa v smeri urinega kazalca, na primer senzor solarnega azimuta integracije Sonce, ki je privzeto onemogočen: najprej ga omogočite na strani naprave Sonce.",
-          "sun_elevation_entity": "Entiteta, ki podaja navidezno višino Sonca nad obzorjem v stopinjah, na primer senzor solarne višine integracije Sonce, ki je privzeto onemogočen: najprej ga omogočite na strani naprave Sonce.",
-          "moon_azimuth_entity": "Neobvezna entiteta, ki podaja azimut Lune v stopinjah, merjen od severa v smeri urinega kazalca. Zahteva višino Lune; izpraznite obe polji, da odstranite Luno.",
-          "moon_elevation_entity": "Neobvezna entiteta, ki podaja navidezno višino Lune nad obzorjem v stopinjah. Zahteva azimut Lune.",
-          "moon_tilt_entity": "Neobvezna entiteta, ki podaja nagib slike faze Lune v stopinjah, na primer senzor nagiba iz integracije Moon Astro. Brez nje se usmerjenost osvetljenega roba izračuna iz položajev Sonca in Lune. Zahteva azimut in višino Lune."
+          "location": "Točka, s katere je vidna panorama."
         }
       },
       "download": {
         "title": "Višinski podatki"
+      },
+      "observer": {
+        "title": "Višina opazovalca",
+        "description": "Po višinskih podatkih so tla na tej lokaciji na nadmorski višini **{ground} m**. Vnesite višino svojih oči nad temi tlemi. Če se ta višina zunaj vrha ali pečine od znane nadmorske višine kraja razlikuje za več kot nekaj deset metrov, je lokacija verjetno napačna: zaprite to okno in začnite znova.",
+        "data": {
+          "observer_height": "Višina opazovalca"
+        },
+        "data_description": {
+          "observer_height": "Višina oči nad tlemi na tej lokaciji, na primer 5 m na balkonu v prvem nadstropju."
+        }
+      },
+      "observer_without_data": {
+        "title": "Višina opazovalca",
+        "description": "Višinski podatki na tej lokaciji nimajo vrednosti: relief temelji na nadmorski višini, nastavljeni v splošnih nastavitvah Home Assistant, **{ground} m**. Vnesite višino svojih oči nad temi tlemi.",
+        "data": {
+          "observer_height": "Višina opazovalca"
+        },
+        "data_description": {
+          "observer_height": "Višina oči nad tlemi na tej lokaciji, na primer 5 m na balkonu v prvem nadstropju."
+        }
+      },
+      "sources": {
+        "title": "Sonce in Luna",
+        "description": "Sonce in Luna se v panorami postavita s pomočjo entitet, ki podajajo njun azimut in višino v stopinjah.\n\nLuna je neobvezna: če pustite njena tri polja prazna, se izriše samo Sonce. Njen azimut in višina gresta skupaj, nagib pa zahteva oboje. Te senzorje zagotavlja integracija [Moon Astro]({moon_astro_url}); če še ni nameščena, lahko Luno dodate pozneje s ponovno konfiguracijo vnosa Ridgeline.",
+        "data": {
+          "sun_azimuth_entity": "Azimut Sonca",
+          "sun_elevation_entity": "Višina Sonca",
+          "moon_azimuth_entity": "Azimut Lune",
+          "moon_elevation_entity": "Višina Lune",
+          "moon_tilt_entity": "Nagib Lune"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entiteta, ki podaja azimut Sonca v stopinjah, merjen od severa v smeri urinega kazalca, na primer senzor solarnega azimuta integracije Sonce, ki je privzeto onemogočen: najprej ga omogočite na strani naprave Sonce.",
+          "sun_elevation_entity": "Entiteta, ki podaja navidezno višino Sonca nad obzorjem v stopinjah, na primer senzor solarne višine integracije Sonce, ki je privzeto onemogočen: najprej ga omogočite na strani naprave Sonce.",
+          "moon_azimuth_entity": "Entiteta, ki podaja azimut Lune v stopinjah, merjen od severa v smeri urinega kazalca.",
+          "moon_elevation_entity": "Entiteta, ki podaja navidezno višino Lune nad obzorjem v stopinjah.",
+          "moon_tilt_entity": "Entiteta, ki podaja nagib slike faze Lune v stopinjah, na primer senzor nagiba iz integracije Moon Astro. Brez nje se usmerjenost osvetljenega roba izračuna iz položajev Sonca in Lune."
+        }
       },
       "appearance": {
         "title": "Videz",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "Ploščic višinskih podatkov ni bilo mogoče prenesti ({error}). Preverite, ali lahko Home Assistant doseže s3.amazonaws.com, in poskusite znova.",
+      "invalid_observer_height": "Vnesite višino opazovalca od 0 do 500 m.",
       "invalid_relief_width": "Vnesite debelino črt reliefa od 1 do 10.",
-      "invalid_site": "Lokacija ali višina opazovalca je zunaj dovoljenega obsega.",
       "moon_incomplete": "Luna potrebuje tako azimut kot višino.",
       "tilt_without_moon": "Nagib Lune zahteva azimut in višino Lune.",
       "too_many_tiles": "Ta lokacija zahteva več kot {max_tiles} ploščic višinskih podatkov: območja blizu polov niso podprta."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Nadmorska višina tal"
+      },
       "moon_ridge_elevation": {
         "name": "Višina grebena v smeri Lune"
+      },
+      "observer_altitude": {
+        "name": "Nadmorska višina opazovalca"
       },
       "ridge_rise": {
         "name": "Vzhod nad grebenom"

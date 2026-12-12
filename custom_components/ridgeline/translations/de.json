@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Beobachter und Quellen",
-        "description": "Ridgeline zeichnet das von diesem Standort aus sichtbare Relief, mit Sonne und Mond aus den Quell-Entitäten. Die Höhenkacheln im Umkreis von {radius_km} km (bis zu {max_tiles} Dateien, entpackt je etwa 26 MB) werden nach diesem Schritt einmalig heruntergeladen und im Cache-Ordner von Home Assistant gespeichert.",
+        "title": "Beobachterstandort",
+        "description": "Ridgeline zeichnet das von diesem Standort aus sichtbare Relief. Die Höhenkacheln im Umkreis von {radius_km} km (bis zu {max_tiles} Dateien, entpackt je etwa 26 MB) werden nach diesem Schritt einmalig heruntergeladen und im Cache-Ordner von Home Assistant gespeichert; anschließend wird aus ihnen die Geländehöhe am Standort gelesen.",
         "data": {
-          "location": "Beobachterstandort",
-          "observer_height": "Beobachterhöhe",
-          "sun_azimuth_entity": "Sonnenazimut",
-          "sun_elevation_entity": "Sonnenhöhe",
-          "moon_azimuth_entity": "Mondazimut",
-          "moon_elevation_entity": "Mondhöhe",
-          "moon_tilt_entity": "Mondneigung"
+          "location": "Beobachterstandort"
         },
         "data_description": {
-          "location": "Punkt, von dem aus das Panorama gesehen wird; standardmäßig der Standort von Home Assistant.",
-          "observer_height": "Augenhöhe über dem Boden an diesem Standort, zum Beispiel 5 m auf einem Balkon im ersten Stock.",
-          "sun_azimuth_entity": "Entität, die den Sonnenazimut in Grad im Uhrzeigersinn ab Norden liefert, etwa der Sensor „Solarer Azimut“ der Integration Sonne, der standardmäßig deaktiviert ist: Aktiviere ihn zuerst auf der Seite des Geräts Sonne.",
-          "sun_elevation_entity": "Entität, die die scheinbare Sonnenhöhe in Grad über dem Horizont liefert, etwa der Sensor „Solare Elevation“ der Integration Sonne, der standardmäßig deaktiviert ist: Aktiviere ihn zuerst auf der Seite des Geräts Sonne.",
-          "moon_azimuth_entity": "Optionale Entität, die den Mondazimut in Grad im Uhrzeigersinn ab Norden liefert. Erfordert die Mondhöhe.",
-          "moon_elevation_entity": "Optionale Entität, die die scheinbare Mondhöhe in Grad über dem Horizont liefert. Erfordert den Mondazimut.",
-          "moon_tilt_entity": "Optionale Entität, die die Neigung des Mondphasenbilds in Grad liefert, etwa der Sensor „Neigung“ von Moon Astro. Ohne sie wird die Ausrichtung des beleuchteten Rands aus den Positionen von Sonne und Mond berechnet. Erfordert Mondazimut und Mondhöhe."
+          "location": "Punkt, von dem aus das Panorama gesehen wird; standardmäßig der Standort von Home Assistant."
         }
       },
       "reconfigure": {
-        "title": "Beobachter oder Quellen ändern",
-        "description": "Bei einem neuen Standort werden dessen Höhenkacheln heruntergeladen (bis zu {max_tiles} Dateien), bei einem neuen Standort oder einer neuen Beobachterhöhe wird das Relief neu berechnet. Die Entitäten bleiben erhalten.",
+        "title": "Beobachterstandort ändern",
+        "description": "Bei einem neuen Standort werden dessen Höhenkacheln heruntergeladen (bis zu {max_tiles} Dateien), und das Relief wird neu berechnet. Die nächsten Schritte zeigen die Beobachterhöhe und die Quell-Entitäten, die erhalten bleiben, sofern du sie nicht änderst.",
         "data": {
-          "location": "Beobachterstandort",
-          "observer_height": "Beobachterhöhe",
-          "sun_azimuth_entity": "Sonnenazimut",
-          "sun_elevation_entity": "Sonnenhöhe",
-          "moon_azimuth_entity": "Mondazimut",
-          "moon_elevation_entity": "Mondhöhe",
-          "moon_tilt_entity": "Mondneigung"
+          "location": "Beobachterstandort"
         },
         "data_description": {
-          "location": "Punkt, von dem aus das Panorama gesehen wird.",
-          "observer_height": "Augenhöhe über dem Boden an diesem Standort, zum Beispiel 5 m auf einem Balkon im ersten Stock.",
-          "sun_azimuth_entity": "Entität, die den Sonnenazimut in Grad im Uhrzeigersinn ab Norden liefert, etwa der Sensor „Solarer Azimut“ der Integration Sonne, der standardmäßig deaktiviert ist: Aktiviere ihn zuerst auf der Seite des Geräts Sonne.",
-          "sun_elevation_entity": "Entität, die die scheinbare Sonnenhöhe in Grad über dem Horizont liefert, etwa der Sensor „Solare Elevation“ der Integration Sonne, der standardmäßig deaktiviert ist: Aktiviere ihn zuerst auf der Seite des Geräts Sonne.",
-          "moon_azimuth_entity": "Optionale Entität, die den Mondazimut in Grad im Uhrzeigersinn ab Norden liefert. Erfordert die Mondhöhe; leere beide Felder, um den Mond zu entfernen.",
-          "moon_elevation_entity": "Optionale Entität, die die scheinbare Mondhöhe in Grad über dem Horizont liefert. Erfordert den Mondazimut.",
-          "moon_tilt_entity": "Optionale Entität, die die Neigung des Mondphasenbilds in Grad liefert, etwa der Sensor „Neigung“ von Moon Astro. Ohne sie wird die Ausrichtung des beleuchteten Rands aus den Positionen von Sonne und Mond berechnet. Erfordert Mondazimut und Mondhöhe."
+          "location": "Punkt, von dem aus das Panorama gesehen wird."
         }
       },
       "download": {
         "title": "Höhendaten"
+      },
+      "observer": {
+        "title": "Beobachterhöhe",
+        "description": "Laut den Höhendaten liegt das Gelände an diesem Standort **{ground} m** über dem Meeresspiegel. Gib die Höhe deiner Augen über diesem Gelände ein. Weicht diese Höhe abseits von Gipfeln und Felswänden um mehr als einige Dutzend Meter von der bekannten Höhe des Ortes ab, ist der Standort wahrscheinlich falsch: Schließe diesen Dialog und beginne von vorn.",
+        "data": {
+          "observer_height": "Beobachterhöhe"
+        },
+        "data_description": {
+          "observer_height": "Augenhöhe über dem Boden an diesem Standort, zum Beispiel 5 m auf einem Balkon im ersten Stock."
+        }
+      },
+      "observer_without_data": {
+        "title": "Beobachterhöhe",
+        "description": "Die Höhendaten enthalten an diesem Standort keinen Wert: Das Relief steht auf der in den allgemeinen Einstellungen von Home Assistant festgelegten Höhe von **{ground} m**. Gib die Höhe deiner Augen über diesem Gelände ein.",
+        "data": {
+          "observer_height": "Beobachterhöhe"
+        },
+        "data_description": {
+          "observer_height": "Augenhöhe über dem Boden an diesem Standort, zum Beispiel 5 m auf einem Balkon im ersten Stock."
+        }
+      },
+      "sources": {
+        "title": "Sonne und Mond",
+        "description": "Sonne und Mond werden anhand von Entitäten, die ihren Azimut und ihre Höhe in Grad liefern, im Panorama platziert.\n\nDer Mond ist optional: Lass seine drei Felder leer, um nur die Sonne zu zeichnen. Sein Azimut und seine Höhe gehören zusammen, und seine Neigung erfordert beide. Die Integration [Moon Astro]({moon_astro_url}) stellt diese Sensoren bereit; ist sie noch nicht installiert, kann der Mond später durch eine Neukonfiguration des Ridgeline-Eintrags hinzugefügt werden.",
+        "data": {
+          "sun_azimuth_entity": "Sonnenazimut",
+          "sun_elevation_entity": "Sonnenhöhe",
+          "moon_azimuth_entity": "Mondazimut",
+          "moon_elevation_entity": "Mondhöhe",
+          "moon_tilt_entity": "Mondneigung"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entität, die den Sonnenazimut in Grad im Uhrzeigersinn ab Norden liefert, etwa der Sensor „Solarer Azimut“ der Integration Sonne, der standardmäßig deaktiviert ist: Aktiviere ihn zuerst auf der Seite des Geräts Sonne.",
+          "sun_elevation_entity": "Entität, die die scheinbare Sonnenhöhe in Grad über dem Horizont liefert, etwa der Sensor „Solare Elevation“ der Integration Sonne, der standardmäßig deaktiviert ist: Aktiviere ihn zuerst auf der Seite des Geräts Sonne.",
+          "moon_azimuth_entity": "Entität, die den Mondazimut in Grad im Uhrzeigersinn ab Norden liefert.",
+          "moon_elevation_entity": "Entität, die die scheinbare Mondhöhe in Grad über dem Horizont liefert.",
+          "moon_tilt_entity": "Entität, die die Neigung des Mondphasenbilds in Grad liefert, etwa der Sensor „Neigung“ von Moon Astro. Ohne sie wird die Ausrichtung des beleuchteten Rands aus den Positionen von Sonne und Mond berechnet."
+        }
       },
       "appearance": {
         "title": "Darstellung",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "Die Höhenkacheln konnten nicht heruntergeladen werden ({error}). Prüfe, ob Home Assistant s3.amazonaws.com erreichen kann, und versuche es erneut.",
+      "invalid_observer_height": "Gib eine Beobachterhöhe von 0 bis 500 m ein.",
       "invalid_relief_width": "Gib eine Strichstärke des Reliefs von 1 bis 10 ein.",
-      "invalid_site": "Standort oder Höhe des Beobachters liegen außerhalb des zulässigen Bereichs.",
       "moon_incomplete": "Für den Mond werden sowohl der Azimut als auch die Höhe benötigt.",
       "tilt_without_moon": "Die Mondneigung erfordert Mondazimut und Mondhöhe.",
       "too_many_tiles": "Dieser Standort benötigt mehr als {max_tiles} Höhenkacheln: Regionen nahe den Polen werden nicht unterstützt."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Geländehöhe"
+      },
       "moon_ridge_elevation": {
         "name": "Kammhöhe Richtung Mond"
+      },
+      "observer_altitude": {
+        "name": "Meereshöhe des Beobachters"
       },
       "ridge_rise": {
         "name": "Aufgang am Kamm"

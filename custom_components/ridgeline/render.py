@@ -104,10 +104,12 @@ _EDGE_INSET_EM: Final = 0.2
 _ARROW_RISE_EM: Final = 0.25
 _TIME_RISE_EM: Final = 1.25
 _LABEL_HEIGHT_EM: Final = _TIME_RISE_EM + 1
-# Ratio of the relief stroke widths of two consecutive weight levels: equal
-# ratios look like equal steps, from 0.28 times the computed widths at the
-# finest level to 1.44 times at the boldest.
+# Ratio of the relief stroke widths of two consecutive weight levels, equal
+# ratios looking like equal steps, and level drawing the stroke widths
+# computed with the relief: from 0.28 times these widths at the finest level
+# to 1.44 times at the boldest, 0.58 times at the default level.
 _RELIEF_WIDTH_STEP: Final = 1.2
+_REFERENCE_RELIEF_WIDTH: Final = 8
 # Named colours and lit moon of each colour scheme. An SVG image cannot read the CSS variables of the page, so the theme
 # colours are the primary and secondary text colours of the default theme of
 # the Home Assistant frontend; blue gray belongs to the integration.
@@ -334,7 +336,7 @@ def _style_sheet(style: Style) -> str:
             else _rules(style, style.color_scheme)
         )
         + ".l>path{stroke-width:calc(var(--w)*"
-        f"{_RELIEF_WIDTH_STEP ** (style.relief_width - DEFAULT_RELIEF_WIDTH):.3g}px)}}"
+        f"{_RELIEF_WIDTH_STEP ** (style.relief_width - _REFERENCE_RELIEF_WIDTH):.3g}px)}}"
         f"@media (max-width:{_SMALL_VIEWPORT_PX}px)"
         f"{{.mk{{scale:{_SMALL_MARKER_SCALE:g}}}}}</style>"
     )

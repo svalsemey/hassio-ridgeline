@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "観測者とソース",
-        "description": "Ridgeline は、この位置から見た地形を、ソースエンティティが示す太陽と月とともに描画します。半径 {radius_km} km 以内の標高タイル（最大 {max_tiles} ファイル、展開後はそれぞれ約 26 MB）は、このステップの後に一度だけダウンロードされ、Home Assistant のキャッシュフォルダーに保存されます。",
+        "title": "観測者の位置",
+        "description": "Ridgeline は、この位置から見た地形を描画します。半径 {radius_km} km 以内の標高タイル（最大 {max_tiles} ファイル、展開後はそれぞれ約 26 MB）は、このステップの後に一度だけダウンロードされ、Home Assistant のキャッシュフォルダーに保存されます。その後、この位置の地表の標高がタイルから読み取られます。",
         "data": {
-          "location": "観測者の位置",
-          "observer_height": "観測者の高さ",
-          "sun_azimuth_entity": "太陽の方位角",
-          "sun_elevation_entity": "太陽の高度角",
-          "moon_azimuth_entity": "月の方位角",
-          "moon_elevation_entity": "月の高度角",
-          "moon_tilt_entity": "月の傾き"
+          "location": "観測者の位置"
         },
         "data_description": {
-          "location": "パノラマを見る地点。既定では Home Assistant の位置です。",
-          "observer_height": "この位置における地面から目までの高さ。例えば 2 階のバルコニーなら 5 m です。",
-          "sun_azimuth_entity": "太陽の方位角を北から時計回りの度数で示すエンティティ。例えば太陽統合の「太陽の方位角」センサーですが、既定では無効になっているため、先に太陽デバイスのページで有効にしてください。",
-          "sun_elevation_entity": "地平線からの太陽の見かけの高度角を度数で示すエンティティ。例えば太陽統合の「太陽高度」センサーですが、既定では無効になっているため、先に太陽デバイスのページで有効にしてください。",
-          "moon_azimuth_entity": "月の方位角を北から時計回りの度数で示すエンティティ（任意）。月の高度角が必要です。",
-          "moon_elevation_entity": "地平線からの月の見かけの高度角を度数で示すエンティティ（任意）。月の方位角が必要です。",
-          "moon_tilt_entity": "月相画像の傾きを度数で示すエンティティ（任意）。例えば Moon Astro の傾きセンサーです。指定しない場合、明るい縁の向きは太陽と月の位置から計算されます。月の方位角と高度角が必要です。"
+          "location": "パノラマを見る地点。既定では Home Assistant の位置です。"
         }
       },
       "reconfigure": {
-        "title": "観測者またはソースの変更",
-        "description": "新しい位置ではその標高タイル（最大 {max_tiles} ファイル）がダウンロードされ、位置または観測者の高さを変更すると地形が再計算されます。エンティティは保持されます。",
+        "title": "観測者の位置の変更",
+        "description": "新しい位置ではその標高タイル（最大 {max_tiles} ファイル）がダウンロードされ、地形が再計算されます。次のステップでは観測者の高さとソースエンティティが表示され、変更しない限りそのまま保持されます。",
         "data": {
-          "location": "観測者の位置",
-          "observer_height": "観測者の高さ",
-          "sun_azimuth_entity": "太陽の方位角",
-          "sun_elevation_entity": "太陽の高度角",
-          "moon_azimuth_entity": "月の方位角",
-          "moon_elevation_entity": "月の高度角",
-          "moon_tilt_entity": "月の傾き"
+          "location": "観測者の位置"
         },
         "data_description": {
-          "location": "パノラマを見る地点。",
-          "observer_height": "この位置における地面から目までの高さ。例えば 2 階のバルコニーなら 5 m です。",
-          "sun_azimuth_entity": "太陽の方位角を北から時計回りの度数で示すエンティティ。例えば太陽統合の「太陽の方位角」センサーですが、既定では無効になっているため、先に太陽デバイスのページで有効にしてください。",
-          "sun_elevation_entity": "地平線からの太陽の見かけの高度角を度数で示すエンティティ。例えば太陽統合の「太陽高度」センサーですが、既定では無効になっているため、先に太陽デバイスのページで有効にしてください。",
-          "moon_azimuth_entity": "月の方位角を北から時計回りの度数で示すエンティティ（任意）。月の高度角が必要です。月を削除するには両方を空にしてください。",
-          "moon_elevation_entity": "地平線からの月の見かけの高度角を度数で示すエンティティ（任意）。月の方位角が必要です。",
-          "moon_tilt_entity": "月相画像の傾きを度数で示すエンティティ（任意）。例えば Moon Astro の傾きセンサーです。指定しない場合、明るい縁の向きは太陽と月の位置から計算されます。月の方位角と高度角が必要です。"
+          "location": "パノラマを見る地点。"
         }
       },
       "download": {
         "title": "標高データ"
+      },
+      "observer": {
+        "title": "観測者の高さ",
+        "description": "標高データによると、この位置の地表は海抜 **{ground} m** です。この地表からの目の高さを入力してください。山頂や崖から離れた場所で、この標高がその場所の既知の標高と数十メートル以上異なる場合は、位置が間違っている可能性があります。このダイアログを閉じて、最初からやり直してください。",
+        "data": {
+          "observer_height": "観測者の高さ"
+        },
+        "data_description": {
+          "observer_height": "この位置における地面から目までの高さ。例えば 2 階のバルコニーなら 5 m です。"
+        }
+      },
+      "observer_without_data": {
+        "title": "観測者の高さ",
+        "description": "この位置には標高データの値がありません。地形は Home Assistant の一般設定で設定された標高 **{ground} m** を基準にします。この地表からの目の高さを入力してください。",
+        "data": {
+          "observer_height": "観測者の高さ"
+        },
+        "data_description": {
+          "observer_height": "この位置における地面から目までの高さ。例えば 2 階のバルコニーなら 5 m です。"
+        }
+      },
+      "sources": {
+        "title": "太陽と月",
+        "description": "太陽と月は、方位角と高度角を度数で示すエンティティによってパノラマ上に配置されます。\n\n月は任意です。3 つの欄を空のままにすると、太陽だけが描画されます。月の方位角と高度角はセットで指定し、傾きには両方が必要です。これらのセンサーは [Moon Astro]({moon_astro_url}) インテグレーションで提供されます。まだインストールしていない場合は、後で Ridgeline のエントリーを再設定して月を追加できます。",
+        "data": {
+          "sun_azimuth_entity": "太陽の方位角",
+          "sun_elevation_entity": "太陽の高度角",
+          "moon_azimuth_entity": "月の方位角",
+          "moon_elevation_entity": "月の高度角",
+          "moon_tilt_entity": "月の傾き"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "太陽の方位角を北から時計回りの度数で示すエンティティ。例えば太陽統合の「太陽の方位角」センサーですが、既定では無効になっているため、先に太陽デバイスのページで有効にしてください。",
+          "sun_elevation_entity": "地平線からの太陽の見かけの高度角を度数で示すエンティティ。例えば太陽統合の「太陽高度」センサーですが、既定では無効になっているため、先に太陽デバイスのページで有効にしてください。",
+          "moon_azimuth_entity": "月の方位角を北から時計回りの度数で示すエンティティ。",
+          "moon_elevation_entity": "地平線からの月の見かけの高度角を度数で示すエンティティ。",
+          "moon_tilt_entity": "月相画像の傾きを度数で示すエンティティ。例えば Moon Astro の傾きセンサーです。指定しない場合、明るい縁の向きは太陽と月の位置から計算されます。"
+        }
       },
       "appearance": {
         "title": "外観",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "標高タイルをダウンロードできませんでした（{error}）。Home Assistant が s3.amazonaws.com に到達できることを確認してから、もう一度お試しください。",
+      "invalid_observer_height": "観測者の高さは 0 から 500 m の範囲で入力してください。",
       "invalid_relief_width": "地形の線の太さは 1 から 10 の範囲で入力してください。",
-      "invalid_site": "観測者の位置または高さが範囲外です。",
       "moon_incomplete": "月には方位角と高度角の両方が必要です。",
       "tilt_without_moon": "月の傾きには月の方位角と高度角が必要です。",
       "too_many_tiles": "この位置には {max_tiles} を超える標高タイルが必要です。極付近の地域はサポートされていません。"
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "地表の標高"
+      },
       "moon_ridge_elevation": {
         "name": "月方向の稜線の高度角"
+      },
+      "observer_altitude": {
+        "name": "観測者の標高"
       },
       "ridge_rise": {
         "name": "稜線の日の出"

@@ -60,7 +60,7 @@ from .const import (
     SOURCE_ENTITY_KEYS,
     STORAGE_VERSION,
 )
-from .downloader import RidgelineDownloadError, async_ensure_tiles
+from .downloader import RidgelineDownloadError, async_ensure_tiles, error_cause
 from .ephemeris import SUN_SEMI_DIAMETER_DEG, Crossing, DayCourse, clears, day_course
 from .models import Frame, Position, Relief, Site
 from .relief import compute_relief
@@ -413,12 +413,7 @@ class RidgelineCoordinator(DataUpdateCoordinator[RidgelineSky]):
             raise ConfigEntryNotReady(
                 translation_domain=DOMAIN,
                 translation_key="tiles_unavailable",
-                # The cause alone, without the message of the download error.
-                translation_placeholders={
-                    "error": err.error
-                    if isinstance(err, RidgelineDownloadError)
-                    else str(err)
-                },
+                translation_placeholders={"error": error_cause(err)},
             ) from err
 
     async def async_compute_relief(self) -> None:

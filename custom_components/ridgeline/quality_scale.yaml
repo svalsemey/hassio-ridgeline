@@ -80,10 +80,10 @@ rules:
     comment: Each entry has a single service device, created with the entry.
   entity-category:
     status: done
-    comment: Every entity is a primary entity, so none has a category.
+    comment: The ground and observer altitude sensors, constants of the configuration, are diagnostic entities; the others are primary entities.
   entity-device-class:
     status: done
-    comment: The ridge rise and set sensors are timestamps; no device class matches the other entities.
+    comment: The ridge rise and set sensors are timestamps and the ground and observer altitudes distances; no device class matches the other entities.
   entity-disabled-by-default:
     status: done
     comment: The relief and sky images, alternatives to the panorama, are disabled by default.

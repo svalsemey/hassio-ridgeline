@@ -115,11 +115,11 @@ DEFAULT_RIDGE_TIMES_COLOR: Final = ColorChoice.SECONDARY
 # First value offered for a custom colour: a blue legible on light and dark
 # cards.
 DEFAULT_CUSTOM_COLOR: Final = (3, 169, 244)
-# Weight levels of the relief lines: DEFAULT_RELIEF_WIDTH draws the stroke
-# widths computed with the relief, the other levels scale them.
+# Weight levels of the relief lines, each scaling the stroke widths computed
+# with the relief (see render.py).
 MIN_RELIEF_WIDTH: Final = 1
 MAX_RELIEF_WIDTH: Final = 10
-DEFAULT_RELIEF_WIDTH: Final = 8
+DEFAULT_RELIEF_WIDTH: Final = 5
 DEFAULT_SHOW_COURSE: Final = True
 DEFAULT_SHOW_RIDGE_TIMES: Final = True
 DEFAULT_TIME_FORMAT: Final = TimeFormat.H24

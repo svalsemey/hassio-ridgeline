@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Obserwator i źródła",
-        "description": "Ridgeline rysuje rzeźbę terenu widzianą z tego miejsca wraz ze Słońcem i Księżycem, których położenie podają encje źródłowe. Kafle danych wysokościowych w promieniu {radius_km} km (do {max_tiles} plików, po rozpakowaniu około 26 MB każdy) zostaną pobrane jednorazowo po tym kroku i zapisane w folderze pamięci podręcznej Home Assistant.",
+        "title": "Lokalizacja obserwatora",
+        "description": "Ridgeline rysuje rzeźbę terenu widzianą z tego miejsca. Kafle danych wysokościowych w promieniu {radius_km} km (do {max_tiles} plików, po rozpakowaniu około 26 MB każdy) zostaną pobrane jednorazowo po tym kroku i zapisane w folderze pamięci podręcznej Home Assistant; następnie zostanie z nich odczytana wysokość terenu w tym miejscu.",
         "data": {
-          "location": "Lokalizacja obserwatora",
-          "observer_height": "Wysokość obserwatora",
-          "sun_azimuth_entity": "Azymut Słońca",
-          "sun_elevation_entity": "Wysokość Słońca",
-          "moon_azimuth_entity": "Azymut Księżyca",
-          "moon_elevation_entity": "Wysokość Księżyca",
-          "moon_tilt_entity": "Nachylenie Księżyca"
+          "location": "Lokalizacja obserwatora"
         },
         "data_description": {
-          "location": "Punkt, z którego widać panoramę; domyślnie lokalizacja Home Assistant.",
-          "observer_height": "Wysokość oczu nad ziemią w tym miejscu, np. 5 m na balkonie na pierwszym piętrze.",
-          "sun_azimuth_entity": "Encja podająca azymut Słońca w stopniach, liczony od północy zgodnie z ruchem wskazówek zegara, np. sensor azymutu słonecznego z integracji Słońce, domyślnie wyłączony: najpierw włącz go na stronie urządzenia Słońce.",
-          "sun_elevation_entity": "Encja podająca pozorną wysokość Słońca nad horyzontem w stopniach, np. sensor wysokości Słońca z integracji Słońce, domyślnie wyłączony: najpierw włącz go na stronie urządzenia Słońce.",
-          "moon_azimuth_entity": "Opcjonalna encja podająca azymut Księżyca w stopniach, liczony od północy zgodnie z ruchem wskazówek zegara. Wymaga wysokości Księżyca.",
-          "moon_elevation_entity": "Opcjonalna encja podająca pozorną wysokość Księżyca nad horyzontem w stopniach. Wymaga azymutu Księżyca.",
-          "moon_tilt_entity": "Opcjonalna encja podająca nachylenie obrazu fazy Księżyca w stopniach, np. sensor nachylenia z integracji Moon Astro. Bez niej orientacja oświetlonego brzegu tarczy jest obliczana na podstawie położenia Słońca i Księżyca. Wymaga azymutu i wysokości Księżyca."
+          "location": "Punkt, z którego widać panoramę; domyślnie lokalizacja Home Assistant."
         }
       },
       "reconfigure": {
-        "title": "Zmiana obserwatora lub źródeł",
-        "description": "Nowa lokalizacja wymaga pobrania jej kafli danych wysokościowych (do {max_tiles} plików), a nowa lokalizacja lub wysokość obserwatora – ponownego obliczenia rzeźby terenu. Encje zostaną zachowane.",
+        "title": "Zmiana lokalizacji obserwatora",
+        "description": "Nowa lokalizacja wymaga pobrania jej kafli danych wysokościowych (do {max_tiles} plików) i ponownego obliczenia rzeźby terenu. Kolejne kroki pokazują wysokość obserwatora i encje źródłowe, które zostaną zachowane, jeśli ich nie zmienisz.",
         "data": {
-          "location": "Lokalizacja obserwatora",
-          "observer_height": "Wysokość obserwatora",
-          "sun_azimuth_entity": "Azymut Słońca",
-          "sun_elevation_entity": "Wysokość Słońca",
-          "moon_azimuth_entity": "Azymut Księżyca",
-          "moon_elevation_entity": "Wysokość Księżyca",
-          "moon_tilt_entity": "Nachylenie Księżyca"
+          "location": "Lokalizacja obserwatora"
         },
         "data_description": {
-          "location": "Punkt, z którego widać panoramę.",
-          "observer_height": "Wysokość oczu nad ziemią w tym miejscu, np. 5 m na balkonie na pierwszym piętrze.",
-          "sun_azimuth_entity": "Encja podająca azymut Słońca w stopniach, liczony od północy zgodnie z ruchem wskazówek zegara, np. sensor azymutu słonecznego z integracji Słońce, domyślnie wyłączony: najpierw włącz go na stronie urządzenia Słońce.",
-          "sun_elevation_entity": "Encja podająca pozorną wysokość Słońca nad horyzontem w stopniach, np. sensor wysokości Słońca z integracji Słońce, domyślnie wyłączony: najpierw włącz go na stronie urządzenia Słońce.",
-          "moon_azimuth_entity": "Opcjonalna encja podająca azymut Księżyca w stopniach, liczony od północy zgodnie z ruchem wskazówek zegara. Wymaga wysokości Księżyca; wyczyść oba pola, aby usunąć Księżyc.",
-          "moon_elevation_entity": "Opcjonalna encja podająca pozorną wysokość Księżyca nad horyzontem w stopniach. Wymaga azymutu Księżyca.",
-          "moon_tilt_entity": "Opcjonalna encja podająca nachylenie obrazu fazy Księżyca w stopniach, np. sensor nachylenia z integracji Moon Astro. Bez niej orientacja oświetlonego brzegu tarczy jest obliczana na podstawie położenia Słońca i Księżyca. Wymaga azymutu i wysokości Księżyca."
+          "location": "Punkt, z którego widać panoramę."
         }
       },
       "download": {
         "title": "Dane wysokościowe"
+      },
+      "observer": {
+        "title": "Wysokość obserwatora",
+        "description": "Według danych wysokościowych teren w tym miejscu leży na wysokości **{ground} m** n.p.m. Podaj wysokość swoich oczu nad tym terenem. Jeśli ta wysokość różni się o więcej niż kilkadziesiąt metrów od znanej wysokości miejsca, a nie jest to szczyt ani urwisko, lokalizacja jest prawdopodobnie błędna: zamknij to okno i zacznij od nowa.",
+        "data": {
+          "observer_height": "Wysokość obserwatora"
+        },
+        "data_description": {
+          "observer_height": "Wysokość oczu nad ziemią w tym miejscu, np. 5 m na balkonie na pierwszym piętrze."
+        }
+      },
+      "observer_without_data": {
+        "title": "Wysokość obserwatora",
+        "description": "Dane wysokościowe nie mają wartości w tym miejscu: rzeźba terenu opiera się na wysokości ustawionej w ustawieniach ogólnych Home Assistant, **{ground} m**. Podaj wysokość swoich oczu nad tym terenem.",
+        "data": {
+          "observer_height": "Wysokość obserwatora"
+        },
+        "data_description": {
+          "observer_height": "Wysokość oczu nad ziemią w tym miejscu, np. 5 m na balkonie na pierwszym piętrze."
+        }
+      },
+      "sources": {
+        "title": "Słońce i Księżyc",
+        "description": "Słońce i Księżyc są umieszczane na panoramie na podstawie encji podających ich azymut i wysokość w stopniach.\n\nKsiężyc jest opcjonalny: pozostaw jego trzy pola puste, aby narysować tylko Słońce. Jego azymut i wysokość idą w parze, a nachylenie wymaga obu. Te sensory zapewnia integracja [Moon Astro]({moon_astro_url}); jeśli nie jest jeszcze zainstalowana, Księżyc można dodać później, ponownie konfigurując wpis Ridgeline.",
+        "data": {
+          "sun_azimuth_entity": "Azymut Słońca",
+          "sun_elevation_entity": "Wysokość Słońca",
+          "moon_azimuth_entity": "Azymut Księżyca",
+          "moon_elevation_entity": "Wysokość Księżyca",
+          "moon_tilt_entity": "Nachylenie Księżyca"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Encja podająca azymut Słońca w stopniach, liczony od północy zgodnie z ruchem wskazówek zegara, np. sensor azymutu słonecznego z integracji Słońce, domyślnie wyłączony: najpierw włącz go na stronie urządzenia Słońce.",
+          "sun_elevation_entity": "Encja podająca pozorną wysokość Słońca nad horyzontem w stopniach, np. sensor wysokości Słońca z integracji Słońce, domyślnie wyłączony: najpierw włącz go na stronie urządzenia Słońce.",
+          "moon_azimuth_entity": "Encja podająca azymut Księżyca w stopniach, liczony od północy zgodnie z ruchem wskazówek zegara.",
+          "moon_elevation_entity": "Encja podająca pozorną wysokość Księżyca nad horyzontem w stopniach.",
+          "moon_tilt_entity": "Encja podająca nachylenie obrazu fazy Księżyca w stopniach, np. sensor nachylenia z integracji Moon Astro. Bez niej orientacja oświetlonego brzegu tarczy jest obliczana na podstawie położenia Słońca i Księżyca."
+        }
       },
       "appearance": {
         "title": "Wygląd",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "Nie udało się pobrać kafli danych wysokościowych ({error}). Sprawdź, czy Home Assistant ma dostęp do s3.amazonaws.com, i spróbuj ponownie.",
+      "invalid_observer_height": "Podaj wysokość obserwatora od 0 do 500 m.",
       "invalid_relief_width": "Podaj grubość linii rzeźby terenu od 1 do 10.",
-      "invalid_site": "Lokalizacja lub wysokość obserwatora wykracza poza dozwolony zakres.",
       "moon_incomplete": "Księżyc wymaga podania zarówno azymutu, jak i wysokości.",
       "tilt_without_moon": "Nachylenie Księżyca wymaga azymutu i wysokości Księżyca.",
       "too_many_tiles": "Ta lokalizacja wymaga więcej niż {max_tiles} kafli danych wysokościowych: regiony w pobliżu biegunów nie są obsługiwane."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Wysokość terenu"
+      },
       "moon_ridge_elevation": {
         "name": "Wysokość grzbietu w kierunku Księżyca"
+      },
+      "observer_altitude": {
+        "name": "Wysokość obserwatora nad poziomem morza"
       },
       "ridge_rise": {
         "name": "Wschód zza grzbietu"

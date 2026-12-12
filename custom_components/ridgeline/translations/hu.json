@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Megfigyelő és források",
-        "description": "A Ridgeline az erről a helyről látható domborzatot rajzolja meg, a forrásentitások által megadott Nappal és Holddal együtt. A {radius_km} km sugarú körzetbe eső magassági csempéket (legfeljebb {max_tiles} fájl, kicsomagolva egyenként körülbelül 26 MB) a rendszer e lépés után egyszer tölti le, és a Home Assistant gyorsítótár-mappájában tárolja.",
+        "title": "Megfigyelő helye",
+        "description": "A Ridgeline az erről a helyről látható domborzatot rajzolja meg. A {radius_km} km sugarú körzetbe eső magassági csempéket (legfeljebb {max_tiles} fájl, kicsomagolva egyenként körülbelül 26 MB) a rendszer e lépés után egyszer tölti le, és a Home Assistant gyorsítótár-mappájában tárolja; ezekből olvassa ki ezután a terep magasságát a helyen.",
         "data": {
-          "location": "Megfigyelő helye",
-          "observer_height": "Megfigyelő magassága",
-          "sun_azimuth_entity": "Nap azimutja",
-          "sun_elevation_entity": "Nap magassága",
-          "moon_azimuth_entity": "Hold azimutja",
-          "moon_elevation_entity": "Hold magassága",
-          "moon_tilt_entity": "Hold dőlésszöge"
+          "location": "Megfigyelő helye"
         },
         "data_description": {
-          "location": "A pont, ahonnan a panoráma látszik; alapértelmezés szerint a Home Assistant helye.",
-          "observer_height": "A szem magassága a talaj felett ezen a helyen, például 5 m egy első emeleti erkélyen.",
-          "sun_azimuth_entity": "Entitás, amely a Nap azimutját adja meg fokban, északtól az óramutató járásával megegyező irányban mérve, például a Nap integráció napazimut-érzékelője, amely alapértelmezés szerint le van tiltva: előbb engedélyezze a Nap eszköz oldalán.",
-          "sun_elevation_entity": "Entitás, amely a Nap látszólagos magasságát adja meg fokban a horizont felett, például a Nap integráció napeleváció-érzékelője, amely alapértelmezés szerint le van tiltva: előbb engedélyezze a Nap eszköz oldalán.",
-          "moon_azimuth_entity": "Opcionális entitás, amely a Hold azimutját adja meg fokban, északtól az óramutató járásával megegyező irányban mérve. A Hold magassága is szükséges hozzá.",
-          "moon_elevation_entity": "Opcionális entitás, amely a Hold látszólagos magasságát adja meg fokban a horizont felett. A Hold azimutja is szükséges hozzá.",
-          "moon_tilt_entity": "Opcionális entitás, amely a holdfázis-kép dőlésszögét adja meg fokban, például a Moon Astro integráció dőlésszög-érzékelője. Nélküle a rendszer a megvilágított perem irányát a Nap és a Hold helyzetéből számítja ki. A Hold azimutja és magassága is szükséges hozzá."
+          "location": "A pont, ahonnan a panoráma látszik; alapértelmezés szerint a Home Assistant helye."
         }
       },
       "reconfigure": {
-        "title": "A megfigyelő vagy a források módosítása",
-        "description": "Új hely megadásakor a rendszer letölti annak magassági csempéit (legfeljebb {max_tiles} fájl), új hely vagy megfigyelői magasság esetén pedig újraszámítja a domborzatot. Az entitások megmaradnak.",
+        "title": "A megfigyelő helyének módosítása",
+        "description": "Új hely megadásakor a rendszer letölti annak magassági csempéit (legfeljebb {max_tiles} fájl), és újraszámítja a domborzatot. A következő lépések a megfigyelő magasságát és a forrásentitásokat mutatják, amelyek megmaradnak, hacsak nem módosítja őket.",
         "data": {
-          "location": "Megfigyelő helye",
-          "observer_height": "Megfigyelő magassága",
-          "sun_azimuth_entity": "Nap azimutja",
-          "sun_elevation_entity": "Nap magassága",
-          "moon_azimuth_entity": "Hold azimutja",
-          "moon_elevation_entity": "Hold magassága",
-          "moon_tilt_entity": "Hold dőlésszöge"
+          "location": "Megfigyelő helye"
         },
         "data_description": {
-          "location": "A pont, ahonnan a panoráma látszik.",
-          "observer_height": "A szem magassága a talaj felett ezen a helyen, például 5 m egy első emeleti erkélyen.",
-          "sun_azimuth_entity": "Entitás, amely a Nap azimutját adja meg fokban, északtól az óramutató járásával megegyező irányban mérve, például a Nap integráció napazimut-érzékelője, amely alapértelmezés szerint le van tiltva: előbb engedélyezze a Nap eszköz oldalán.",
-          "sun_elevation_entity": "Entitás, amely a Nap látszólagos magasságát adja meg fokban a horizont felett, például a Nap integráció napeleváció-érzékelője, amely alapértelmezés szerint le van tiltva: előbb engedélyezze a Nap eszköz oldalán.",
-          "moon_azimuth_entity": "Opcionális entitás, amely a Hold azimutját adja meg fokban, északtól az óramutató járásával megegyező irányban mérve. A Hold magassága is szükséges hozzá; a Hold eltávolításához ürítse ki mindkét mezőt.",
-          "moon_elevation_entity": "Opcionális entitás, amely a Hold látszólagos magasságát adja meg fokban a horizont felett. A Hold azimutja is szükséges hozzá.",
-          "moon_tilt_entity": "Opcionális entitás, amely a holdfázis-kép dőlésszögét adja meg fokban, például a Moon Astro integráció dőlésszög-érzékelője. Nélküle a rendszer a megvilágított perem irányát a Nap és a Hold helyzetéből számítja ki. A Hold azimutja és magassága is szükséges hozzá."
+          "location": "A pont, ahonnan a panoráma látszik."
         }
       },
       "download": {
         "title": "Magassági adatok"
+      },
+      "observer": {
+        "title": "Megfigyelő magassága",
+        "description": "A magassági adatok szerint a terep ezen a helyen **{ground} m** magasan van a tengerszint felett. Adja meg, milyen magasan van a szeme e terep felett. Ha ez a magasság csúcson vagy sziklafalon kívül néhány tíz méternél jobban eltér a hely ismert magasságától, a hely valószínűleg hibás: zárja be ezt az ablakot, és kezdje újra.",
+        "data": {
+          "observer_height": "Megfigyelő magassága"
+        },
+        "data_description": {
+          "observer_height": "A szem magassága a talaj felett ezen a helyen, például 5 m egy első emeleti erkélyen."
+        }
+      },
+      "observer_without_data": {
+        "title": "Megfigyelő magassága",
+        "description": "A magassági adatoknak nincs értéke ezen a helyen: a domborzat a Home Assistant általános beállításaiban megadott magasságra épül, amely **{ground} m**. Adja meg, milyen magasan van a szeme e terep felett.",
+        "data": {
+          "observer_height": "Megfigyelő magassága"
+        },
+        "data_description": {
+          "observer_height": "A szem magassága a talaj felett ezen a helyen, például 5 m egy első emeleti erkélyen."
+        }
+      },
+      "sources": {
+        "title": "Nap és Hold",
+        "description": "A Napot és a Holdat olyan entitások helyezik el a panorámán, amelyek fokban adják meg az azimutjukat és a magasságukat.\n\nA Hold opcionális: hagyja üresen a három mezőjét, ha csak a Napot szeretné megrajzolni. Azimutja és magassága összetartozik, dőlésszögéhez pedig mindkettő szükséges. Ezeket az érzékelőket a [Moon Astro]({moon_astro_url}) integráció biztosítja; ha még nincs telepítve, a Hold később is hozzáadható a Ridgeline-bejegyzés újrakonfigurálásával.",
+        "data": {
+          "sun_azimuth_entity": "Nap azimutja",
+          "sun_elevation_entity": "Nap magassága",
+          "moon_azimuth_entity": "Hold azimutja",
+          "moon_elevation_entity": "Hold magassága",
+          "moon_tilt_entity": "Hold dőlésszöge"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entitás, amely a Nap azimutját adja meg fokban, északtól az óramutató járásával megegyező irányban mérve, például a Nap integráció napazimut-érzékelője, amely alapértelmezés szerint le van tiltva: előbb engedélyezze a Nap eszköz oldalán.",
+          "sun_elevation_entity": "Entitás, amely a Nap látszólagos magasságát adja meg fokban a horizont felett, például a Nap integráció napeleváció-érzékelője, amely alapértelmezés szerint le van tiltva: előbb engedélyezze a Nap eszköz oldalán.",
+          "moon_azimuth_entity": "Entitás, amely a Hold azimutját adja meg fokban, északtól az óramutató járásával megegyező irányban mérve.",
+          "moon_elevation_entity": "Entitás, amely a Hold látszólagos magasságát adja meg fokban a horizont felett.",
+          "moon_tilt_entity": "Entitás, amely a holdfázis-kép dőlésszögét adja meg fokban, például a Moon Astro integráció dőlésszög-érzékelője. Nélküle a rendszer a megvilágított perem irányát a Nap és a Hold helyzetéből számítja ki."
+        }
       },
       "appearance": {
         "title": "Megjelenés",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "A magassági csempéket nem sikerült letölteni ({error}). Ellenőrizze, hogy a Home Assistant eléri-e az s3.amazonaws.com címet, majd próbálja újra.",
+      "invalid_observer_height": "Adjon meg 0 és 500 m közötti megfigyelői magasságot.",
       "invalid_relief_width": "Adjon meg 1 és 10 közötti vonalvastagságot a domborzathoz.",
-      "invalid_site": "A megfigyelő helye vagy magassága kívül esik a megengedett tartományon.",
       "moon_incomplete": "A Holdhoz az azimut és a magasság is szükséges.",
       "tilt_without_moon": "A Hold dőlésszögéhez a Hold azimutja és magassága is szükséges.",
       "too_many_tiles": "Ehhez a helyhez több mint {max_tiles} magassági csempe kellene: a pólusokhoz közeli régiók nem támogatottak."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Terepmagasság"
+      },
       "moon_ridge_elevation": {
         "name": "Gerinc magassága a Hold irányában"
+      },
+      "observer_altitude": {
+        "name": "Megfigyelő tengerszint feletti magassága"
       },
       "ridge_rise": {
         "name": "Gerinc feletti felkelés"

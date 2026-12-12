@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Observateur et sources",
-        "description": "Ridgeline dessine le relief vu depuis cet emplacement, avec le soleil et la lune fournis par les entités sources. Les dalles d’altitude situées dans un rayon de {radius_km} km (jusqu’à {max_tiles} fichiers d’environ 26 Mo chacun une fois décompressés) sont téléchargées une seule fois après cette étape, puis conservées dans le dossier de cache de Home Assistant.",
+        "title": "Emplacement de l’observateur",
+        "description": "Ridgeline dessine le relief vu depuis cet emplacement. Les dalles d’altitude situées dans un rayon de {radius_km} km (jusqu’à {max_tiles} fichiers d’environ 26 Mo chacun une fois décompressés) sont téléchargées une seule fois après cette étape, puis conservées dans le dossier de cache de Home Assistant. L’altitude du sol à cet emplacement y est ensuite lue.",
         "data": {
-          "location": "Emplacement de l’observateur",
-          "observer_height": "Hauteur de l’observateur",
-          "sun_azimuth_entity": "Azimut du soleil",
-          "sun_elevation_entity": "Hauteur du soleil",
-          "moon_azimuth_entity": "Azimut de la lune",
-          "moon_elevation_entity": "Hauteur de la lune",
-          "moon_tilt_entity": "Inclinaison de la lune"
+          "location": "Emplacement de l’observateur"
         },
         "data_description": {
-          "location": "Point depuis lequel le panorama est vu ; par défaut, l’emplacement de Home Assistant.",
-          "observer_height": "Hauteur des yeux au-dessus du sol à cet emplacement, par exemple 5 m sur un balcon au premier étage.",
-          "sun_azimuth_entity": "Entité donnant l’azimut du soleil en degrés, compté depuis le nord dans le sens horaire, comme le capteur d’azimut solaire de l’intégration Soleil, désactivé par défaut : activez-le d’abord sur la page de l’appareil Soleil.",
-          "sun_elevation_entity": "Entité donnant la hauteur apparente du soleil en degrés au-dessus de l’horizon, comme le capteur d’élévation solaire de l’intégration Soleil, désactivé par défaut : activez-le d’abord sur la page de l’appareil Soleil.",
-          "moon_azimuth_entity": "Entité facultative donnant l’azimut de la lune en degrés, compté depuis le nord dans le sens horaire. Nécessite la hauteur de la lune.",
-          "moon_elevation_entity": "Entité facultative donnant la hauteur apparente de la lune en degrés au-dessus de l’horizon. Nécessite l’azimut de la lune.",
-          "moon_tilt_entity": "Entité facultative donnant l’inclinaison de l’image de la phase lunaire en degrés, comme le capteur d’inclinaison de Moon Astro. Sans elle, l’orientation du limbe éclairé est calculée à partir des positions du soleil et de la lune. Nécessite l’azimut et la hauteur de la lune."
+          "location": "Point depuis lequel le panorama est vu ; par défaut, l’emplacement de Home Assistant."
         }
       },
       "reconfigure": {
-        "title": "Modifier l’observateur ou les sources",
-        "description": "Un nouvel emplacement entraîne le téléchargement de ses dalles d’altitude (jusqu’à {max_tiles} fichiers), et un nouvel emplacement ou une nouvelle hauteur d’observateur entraîne un nouveau calcul du relief. Les entités sont conservées.",
+        "title": "Changer l’emplacement de l’observateur",
+        "description": "Un nouvel emplacement entraîne le téléchargement de ses dalles d’altitude (jusqu’à {max_tiles} fichiers) et un nouveau calcul du relief. Les étapes suivantes affichent la hauteur de l’observateur et les entités sources, conservées sauf si vous les modifiez.",
         "data": {
-          "location": "Emplacement de l’observateur",
-          "observer_height": "Hauteur de l’observateur",
-          "sun_azimuth_entity": "Azimut du soleil",
-          "sun_elevation_entity": "Hauteur du soleil",
-          "moon_azimuth_entity": "Azimut de la lune",
-          "moon_elevation_entity": "Hauteur de la lune",
-          "moon_tilt_entity": "Inclinaison de la lune"
+          "location": "Emplacement de l’observateur"
         },
         "data_description": {
-          "location": "Point depuis lequel le panorama est vu.",
-          "observer_height": "Hauteur des yeux au-dessus du sol à cet emplacement, par exemple 5 m sur un balcon au premier étage.",
-          "sun_azimuth_entity": "Entité donnant l’azimut du soleil en degrés, compté depuis le nord dans le sens horaire, comme le capteur d’azimut solaire de l’intégration Soleil, désactivé par défaut : activez-le d’abord sur la page de l’appareil Soleil.",
-          "sun_elevation_entity": "Entité donnant la hauteur apparente du soleil en degrés au-dessus de l’horizon, comme le capteur d’élévation solaire de l’intégration Soleil, désactivé par défaut : activez-le d’abord sur la page de l’appareil Soleil.",
-          "moon_azimuth_entity": "Entité facultative donnant l’azimut de la lune en degrés, compté depuis le nord dans le sens horaire. Nécessite la hauteur de la lune ; videz les deux champs pour retirer la lune.",
-          "moon_elevation_entity": "Entité facultative donnant la hauteur apparente de la lune en degrés au-dessus de l’horizon. Nécessite l’azimut de la lune.",
-          "moon_tilt_entity": "Entité facultative donnant l’inclinaison de l’image de la phase lunaire en degrés, comme le capteur d’inclinaison de Moon Astro. Sans elle, l’orientation du limbe éclairé est calculée à partir des positions du soleil et de la lune. Nécessite l’azimut et la hauteur de la lune."
+          "location": "Point depuis lequel le panorama est vu."
         }
       },
       "download": {
         "title": "Données d’altitude"
+      },
+      "observer": {
+        "title": "Hauteur de l’observateur",
+        "description": "D’après les données d’altitude, le sol se trouve à **{ground} m** au-dessus du niveau de la mer à cet emplacement. Saisissez la hauteur de vos yeux au-dessus de ce sol. Si cette altitude s’écarte de plus de quelques dizaines de mètres de l’altitude connue du lieu, hors d’un sommet ou d’une falaise, l’emplacement est probablement erroné : fermez cette fenêtre et recommencez.",
+        "data": {
+          "observer_height": "Hauteur de l’observateur"
+        },
+        "data_description": {
+          "observer_height": "Hauteur des yeux au-dessus du sol à cet emplacement, par exemple 5 m sur un balcon au premier étage."
+        }
+      },
+      "observer_without_data": {
+        "title": "Hauteur de l’observateur",
+        "description": "Les données d’altitude n’ont pas de valeur à cet emplacement : le relief repose sur l’altitude définie dans les paramètres généraux de Home Assistant, **{ground} m**. Saisissez la hauteur de vos yeux au-dessus de ce sol.",
+        "data": {
+          "observer_height": "Hauteur de l’observateur"
+        },
+        "data_description": {
+          "observer_height": "Hauteur des yeux au-dessus du sol à cet emplacement, par exemple 5 m sur un balcon au premier étage."
+        }
+      },
+      "sources": {
+        "title": "Soleil et lune",
+        "description": "Le soleil et la lune sont placés sur le panorama grâce à des entités donnant leur azimut et leur hauteur en degrés.\n\nLa lune est facultative : laissez ses trois champs vides pour ne dessiner que le soleil. Son azimut et sa hauteur vont ensemble, et son inclinaison nécessite les deux. L’intégration [Moon Astro]({moon_astro_url}) fournit ces capteurs ; si elle n’est pas encore installée, la lune pourra être ajoutée plus tard en reconfigurant l’entrée Ridgeline.",
+        "data": {
+          "sun_azimuth_entity": "Azimut du soleil",
+          "sun_elevation_entity": "Hauteur du soleil",
+          "moon_azimuth_entity": "Azimut de la lune",
+          "moon_elevation_entity": "Hauteur de la lune",
+          "moon_tilt_entity": "Inclinaison de la lune"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entité donnant l’azimut du soleil en degrés, compté depuis le nord dans le sens horaire, comme le capteur d’azimut solaire de l’intégration Soleil, désactivé par défaut : activez-le d’abord sur la page de l’appareil Soleil.",
+          "sun_elevation_entity": "Entité donnant la hauteur apparente du soleil en degrés au-dessus de l’horizon, comme le capteur d’élévation solaire de l’intégration Soleil, désactivé par défaut : activez-le d’abord sur la page de l’appareil Soleil.",
+          "moon_azimuth_entity": "Entité donnant l’azimut de la lune en degrés, compté depuis le nord dans le sens horaire.",
+          "moon_elevation_entity": "Entité donnant la hauteur apparente de la lune en degrés au-dessus de l’horizon.",
+          "moon_tilt_entity": "Entité donnant l’inclinaison de l’image de la phase lunaire en degrés, comme le capteur d’inclinaison de Moon Astro. Sans elle, l’orientation du limbe éclairé est calculée à partir des positions du soleil et de la lune."
+        }
       },
       "appearance": {
         "title": "Apparence",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "Les dalles d’altitude n’ont pas pu être téléchargées ({error}). Vérifiez que Home Assistant peut joindre s3.amazonaws.com, puis réessayez.",
+      "invalid_observer_height": "Saisissez une hauteur d’observateur comprise entre 0 et 500 m.",
       "invalid_relief_width": "Saisissez une épaisseur des traits du relief comprise entre 1 et 10.",
-      "invalid_site": "L’emplacement ou la hauteur de l’observateur sort des limites admises.",
       "moon_incomplete": "La lune nécessite à la fois son azimut et sa hauteur.",
       "tilt_without_moon": "L’inclinaison de la lune nécessite l’azimut et la hauteur de la lune.",
       "too_many_tiles": "Cet emplacement nécessite plus de {max_tiles} dalles d’altitude : les régions proches des pôles ne sont pas prises en charge."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Altitude du sol"
+      },
       "moon_ridge_elevation": {
         "name": "Hauteur de la crête vers la lune"
+      },
+      "observer_altitude": {
+        "name": "Altitude de l’observateur"
       },
       "ridge_rise": {
         "name": "Lever sur la crête"

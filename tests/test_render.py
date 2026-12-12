@@ -42,7 +42,7 @@ DARK = (
     ".m{fill:#ECEFF1;stroke:#ECEFF1}"
 )
 # Stroke rule of the relief at the default weight level, and markers rule.
-WIDTH_RULE = ".l>path{stroke-width:calc(var(--w)*1px)}"
+WIDTH_RULE = ".l>path{stroke-width:calc(var(--w)*0.579px)}"
 SMALL_RULES = "@media (max-width:900px){.mk{scale:1.5}}"
 # Rendered widths bounding the label bands, widest first.
 BOUNDS = [

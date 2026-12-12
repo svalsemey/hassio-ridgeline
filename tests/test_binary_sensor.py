@@ -1,8 +1,5 @@
 """Tests of the Ridgeline binary sensors."""
 
-from unittest.mock import patch
-
-from custom_components.ridgeline.const import DOMAIN
 from freezegun.api import FrozenDateTimeFactory
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
@@ -18,7 +15,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .conftest import SUN_ONLY_DATA, async_set_sources
+from .conftest import SUN_ONLY_DATA, async_set_sources, async_setup_other_entry
 
 SUN_VISIBLE = "binary_sensor.ridgeline_sun_visible"
 MOON_VISIBLE = "binary_sensor.ridgeline_moon_visible"
@@ -78,15 +75,7 @@ async def test_entry_without_moon(
     hass: HomeAssistant, entity_registry: er.EntityRegistry
 ) -> None:
     """Test that an entry without moon sources creates no moon binary sensor."""
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        title="Ridgeline",
-        data=SUN_ONLY_DATA,
-    )
-    entry.add_to_hass(hass)
-    with patch("custom_components.ridgeline._PLATFORMS", [Platform.BINARY_SENSOR]):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done(wait_background_tasks=True)
+    entry = await async_setup_other_entry(hass, SUN_ONLY_DATA, Platform.BINARY_SENSOR)
 
     assert [
         registry_entry.entity_id

@@ -50,6 +50,8 @@ TILE_URL: Final = (
 # A tile is named after the latitude and longitude of its south-west corner.
 type TileKey = tuple[int, int]
 type FloatArray = npt.NDArray[np.float64]
+# Samples of a tile file mapped read-only, rows from north to south.
+type _TileMap = np.memmap[tuple[int, int], np.dtype[np.int16]]
 
 # Intervals between samples along a tile side.
 _SPAN: Final = TILE_SIZE - 1
@@ -237,7 +239,7 @@ class RayGrid:
     voids: int
 
 
-def _open_tile(path: Path) -> np.memmap[tuple[int, int], np.dtype[np.int16]]:
+def _open_tile(path: Path) -> _TileMap:
     """Map a raw tile read-only, rejecting a file of the wrong size."""
     if path.stat().st_size != TILE_BYTES:
         raise TerrainError(f"{path.name} is not a {TILE_SIZE} x {TILE_SIZE} tile")
@@ -245,7 +247,7 @@ def _open_tile(path: Path) -> np.memmap[tuple[int, int], np.dtype[np.int16]]:
 
 
 def _sample(
-    tiles: Mapping[TileKey, np.memmap[tuple[int, int], np.dtype[np.int16]]],
+    tiles: Mapping[TileKey, _TileMap],
     latitudes: FloatArray,
     longitudes: FloatArray,
 ) -> FloatArray:
@@ -294,6 +296,27 @@ def _destinations(
     )
 
 
+def _ground(
+    maps: Mapping[TileKey, _TileMap],
+    site: Site,
+) -> float | None:
+    """Return the height of the elevation data at the site, None where it has none."""
+    height = float(
+        _sample(maps, np.array([site.latitude]), np.array([site.longitude]))[0]
+    )
+    return None if math.isnan(height) else height
+
+
+def site_ground(site: Site, tiles: Mapping[TileKey, Path]) -> float | None:
+    """Return the altitude (m) of the ground at the site in the elevation data.
+
+    The same bilinear height as the one the relief stands on: None over a
+    void or outside the tiles. Raises TerrainError for a tile file of the
+    wrong size.
+    """
+    return _ground({key: _open_tile(path) for key, path in tiles.items()}, site)
+
+
 def ray_grid(
     site: Site,
     tiles: Mapping[TileKey, Path],
@@ -303,8 +326,9 @@ def ray_grid(
     """Sample the terrain along the rays of the full turn, every step_deg.
 
     tiles maps the tiles the rays may cross to their raw files; samples in a
-    tile missing from the mapping are voids. The observer stands site.observer_height above the elevation
-    data at the site, or above site.fallback_ground where it has none.
+    tile missing from the mapping are voids. The observer stands
+    site.observer_height above the elevation data at the site, or above
+    site.fallback_ground where it has none.
     Samples below sea level are raised to it, as the tiles give the seabed
     under the sea surface; from a site below sea level they are raised to
     its ground only, so a basin such as the Dead Sea keeps its floor. The
@@ -315,11 +339,9 @@ def ray_grid(
     maps = {key: _open_tile(path) for key, path in tiles.items()}
     azimuths = np.arange(round(360 / step_deg), dtype=np.float64) * step_deg
     distances = ray_distances(radius)
-    site_height = float(
-        _sample(maps, np.array([site.latitude]), np.array([site.longitude]))[0]
+    ground = (
+        site.fallback_ground if (measured := _ground(maps, site)) is None else measured
     )
-    site_ground = None if math.isnan(site_height) else site_height
-    ground = site.fallback_ground if site_ground is None else site_ground
     altitude = ground + site.observer_height
     drop = altitude + distances**2 * (1 - TERRESTRIAL_REFRACTION) / (2 * EARTH_RADIUS_M)
     heights = np.empty((len(azimuths), len(distances)), dtype=np.float32)
@@ -341,7 +363,7 @@ def ray_grid(
         heights=heights,
         angles=angles,
         observer_altitude=altitude,
-        site_ground=site_ground,
+        site_ground=measured,
         voids=int(np.isnan(heights).sum()),
     )
 

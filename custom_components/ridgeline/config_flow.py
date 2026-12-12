@@ -1,27 +1,31 @@
 """Config and options flows of Ridgeline.
 
 Flows provided by this module:
- - user: pick the observer location (the Home Assistant location by default),
-   the height of the observer above the ground and the source entities, then
-   download the elevation tiles around the site behind a progress dialog;
-   once every tile is available, the appearance of the pictures is chosen
-   and the entry is created with it as its options.
- - reconfigure: change the same fields; the tiles of the new site are
-   downloaded the same way before the entry is updated and reloaded.
+ - user: one dialog per stage. The observer location comes first (the Home
+   Assistant location by default); the elevation tiles around it are then
+   downloaded behind a progress dialog, which ends by reading the altitude
+   of the ground at the location. The next dialog shows that altitude and
+   asks for the height of the observer above the ground, the following one
+   for the source entities of the sun and the moon. The appearance of the
+   pictures is chosen last, and the entry is created with it as its options.
+ - reconfigure: the same location, download, observer and source dialogs,
+   pre-filled with the entry data; the entry is updated and reloaded once
+   the sources are submitted.
  - options: frame of the panorama, the same appearance fields and the
    visibility margin; the entry reloads when they change.
 
-The moon sources are optional but go together: an azimuth needs an elevation,
-and the moon tilt needs both. The appearance fields of an element only show
-while it is drawn, and a custom colour only while it is chosen: Home
-Assistant leaves the hidden fields out of the submitted data, so the stored
-options never hold a stale colour.
+Where the elevation data has no value at the location, the observer dialog
+takes another description, giving the elevation of Home Assistant that the
+relief stands on instead. The moon sources are optional but go together: an
+azimuth needs an elevation, and the moon tilt needs both. The appearance
+fields of an element only show while it is drawn, and a custom colour only
+while it is chosen: Home Assistant leaves the hidden fields out of the
+submitted data, so the stored options never hold a stale colour.
 """
 
 import asyncio
 from collections.abc import Mapping
 from enum import StrEnum
-from pathlib import Path
 from typing import Any, Final, override
 
 import probatio
@@ -94,19 +98,23 @@ from .const import (
     MIN_RELIEF_WIDTH,
     MOON_ENTITY_KEYS,
     RADIUS_M,
+    SOURCE_ENTITY_KEYS,
     SUN_ENTITY_KEYS,
     ColorChoice,
     ColorScheme,
     TimeFormat,
 )
 from .coordinator import RidgelineConfigEntry
-from .downloader import RidgelineDownloadError, async_ensure_tiles
+from .downloader import RidgelineDownloadError, async_ensure_tiles, error_cause
 from .models import Frame, Site
 from .render import Style
-from .terrain import TerrainError, TileKey, tile_keys
+from .terrain import TerrainError, TileKey, site_ground, tile_keys
 
 # Title of the entries, which names their device and prefixes their entity ids.
 _TITLE: Final = "Ridgeline"
+# Integration publishing the azimuth, the elevation and the tilt of the moon,
+# linked from the description of the source dialog.
+_MOON_ASTRO_URL: Final = "https://github.com/svalsemey/hassio-moon-astro"
 
 # Azimuth and elevation sources may be sensors or numbers set by automations.
 _ANGLE_SOURCE: Final = EntitySelector(
@@ -164,11 +172,15 @@ def _color_fields(
     }
 
 
-SITE_SCHEMA: Final = probatio.Schema(
+LOCATION_SCHEMA: Final = probatio.Schema(
     {
         probatio.Required(CONF_LOCATION): LocationSelector(
             LocationSelectorConfig(radius=False)
-        ),
+        )
+    }
+)
+OBSERVER_SCHEMA: Final = probatio.Schema(
+    {
         probatio.Required(
             CONF_OBSERVER_HEIGHT, default=DEFAULT_OBSERVER_HEIGHT_M
         ): NumberSelector(
@@ -179,7 +191,11 @@ SITE_SCHEMA: Final = probatio.Schema(
                 unit_of_measurement=UnitOfLength.METERS,
                 mode=NumberSelectorMode.BOX,
             )
-        ),
+        )
+    }
+)
+SOURCES_SCHEMA: Final = probatio.Schema(
+    {
         **{probatio.Required(key): _ANGLE_SOURCE for key in SUN_ENTITY_KEYS},
         **{probatio.Optional(key): _ANGLE_SOURCE for key in MOON_ENTITY_KEYS},
     }
@@ -249,29 +265,9 @@ OPTIONS_SCHEMA: Final = probatio.Schema(
 )
 
 
-def _without(data: Mapping[str, Any], key: str) -> dict[str, Any]:
-    """Return a copy of data without a key."""
-    return {name: value for name, value in data.items() if name != key}
-
-
-def _entry_data(user_input: Mapping[str, Any]) -> dict[str, Any]:
-    """Return the entry data of a submitted site form."""
-    return {
-        **_without(user_input, CONF_LOCATION),
-        CONF_LATITUDE: user_input[CONF_LOCATION][CONF_LATITUDE],
-        CONF_LONGITUDE: user_input[CONF_LOCATION][CONF_LONGITUDE],
-    }
-
-
-def _form_values(data: Mapping[str, Any]) -> dict[str, Any]:
-    """Return the site form values of entry data."""
-    return {
-        **data,
-        CONF_LOCATION: {
-            CONF_LATITUDE: data[CONF_LATITUDE],
-            CONF_LONGITUDE: data[CONF_LONGITUDE],
-        },
-    }
+def _location(data: Mapping[str, Any]) -> dict[str, float]:
+    """Return the latitude and longitude of entry data or of a location field."""
+    return {key: data[key] for key in (CONF_LATITUDE, CONF_LONGITUDE)}
 
 
 def _appearance_error(user_input: Mapping[str, Any]) -> str | None:
@@ -311,108 +307,109 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         """Initialize the flow state."""
-        # Entry data of the submitted site and the tiles it needs.
+        # Entry data gathered by the dialogs submitted so far, starting from
+        # the data of the entry being reconfigured.
         self._data: dict[str, Any] = {}
+        # Tiles around the location, and the task downloading them then
+        # reading the ground altitude, None where the data has no value.
         self._tiles: list[TileKey] = []
-        self._download_task: asyncio.Task[dict[TileKey, Path]] | None = None
-        # Placeholders of the descriptions and errors; the download adds its
-        # error.
+        self._download_task: asyncio.Task[float | None] | None = None
+        self._ground: float | None = None
+        # Placeholders of the location dialog; the download adds its error.
         self._placeholders: dict[str, str] = {
             "max_tiles": str(MAX_TILES),
             "radius_km": str(RADIUS_M // 1000),
         }
 
-    def _show_site_form(
-        self, values: Mapping[str, Any], errors: dict[str, str]
-    ) -> ConfigFlowResult:
-        """Show the site form of the current flow pre-filled with values."""
+    def _site(self, observer_height: float = 0.0) -> Site:
+        """Return the site of the location, the observer on the ground by default.
+
+        The tiles and the ground altitude depend on the location alone. Raises
+        ValueError for coordinates or a height out of range.
+        """
+        return Site(**_location(self._data), observer_height=observer_height)
+
+    def _abort_if_location_configured(self) -> None:
+        """Abort the flow when another entry is at the submitted location.
+
+        The entry being reconfigured is not another entry.
+        """
+        self._async_abort_entries_match(_location(self._data))
+
+    def _show_location_form(self, errors: dict[str, str]) -> ConfigFlowResult:
+        """Show the location dialog of the flow, pre-filled with the location."""
         return self.async_show_form(
             step_id="reconfigure" if self.source == SOURCE_RECONFIGURE else "user",
-            data_schema=self.add_suggested_values_to_schema(SITE_SCHEMA, values),
+            data_schema=self.add_suggested_values_to_schema(
+                LOCATION_SCHEMA, {CONF_LOCATION: _location(self._data)}
+            ),
             errors=errors,
             description_placeholders=self._placeholders,
         )
 
-    def _abort_if_location_configured(self) -> None:
-        """Abort the flow when another entry is at the location of the submitted site.
-
-        The entry being reconfigured is not another entry.
-        """
-        self._async_abort_entries_match(
-            {key: self._data[key] for key in (CONF_LATITUDE, CONF_LONGITUDE)}
-        )
-
-    async def _async_handle_site(
-        self, user_input: dict[str, Any] | None, values: Mapping[str, Any]
+    async def _async_handle_location(
+        self, user_input: dict[str, Any] | None
     ) -> ConfigFlowResult:
-        """Validate a submitted site, then download its tiles.
+        """Validate a submitted location, then download its tiles.
 
-        Another entry at the same location aborts the flow. Inconsistent moon
-        sources, an observer height the site refuses (NaN through the API),
-        or a site needing too many tiles (polar regions), show the form again
-        with the submitted values.
+        Another entry at the same location aborts the flow. A location needing
+        too many tiles (polar regions) shows the dialog again; the selector
+        already checks the range of the coordinates.
         """
         errors: dict[str, str] = {}
         if user_input is not None:
-            self._data = _entry_data(user_input)
+            self._data |= _location(user_input[CONF_LOCATION])
             self._abort_if_location_configured()
-            if not (errors := _source_errors(self._data)):
-                try:
-                    self._tiles = tile_keys(
-                        Site(
-                            latitude=self._data[CONF_LATITUDE],
-                            longitude=self._data[CONF_LONGITUDE],
-                            observer_height=self._data[CONF_OBSERVER_HEIGHT],
-                        ),
-                        RADIUS_M,
-                    )
-                except ValueError:
-                    errors = {"base": "invalid_site"}
-                except TerrainError:
-                    errors = {"base": "too_many_tiles"}
-                else:
-                    return await self.async_step_download()
-            values = user_input
-        return self._show_site_form(values, errors)
+            try:
+                self._tiles = tile_keys(self._site(), RADIUS_M)
+            except TerrainError:
+                errors["base"] = "too_many_tiles"
+            else:
+                return await self.async_step_download()
+        return self._show_location_form(errors)
 
     @override
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Collect the site, pre-filled with the Home Assistant location."""
-        return await self._async_handle_site(
-            user_input,
-            _form_values(
-                {
-                    CONF_LATITUDE: self.hass.config.latitude,
-                    CONF_LONGITUDE: self.hass.config.longitude,
-                }
-            ),
-        )
+        """Collect the location, pre-filled with the Home Assistant location."""
+        if user_input is None:
+            self._data = {
+                CONF_LATITUDE: self.hass.config.latitude,
+                CONF_LONGITUDE: self.hass.config.longitude,
+            }
+        return await self._async_handle_location(user_input)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Change the site of the entry, pre-filled with its data."""
-        return await self._async_handle_site(
-            user_input, _form_values(self._get_reconfigure_entry().data)
+        """Change the location of the entry, pre-filled with its data."""
+        if user_input is None:
+            self._data = dict(self._get_reconfigure_entry().data)
+        return await self._async_handle_location(user_input)
+
+    async def _async_read_ground(self) -> float | None:
+        """Download the tiles of the location, then read the ground altitude there."""
+        tiles = await async_ensure_tiles(
+            self.hass, self._tiles, self.async_update_progress
         )
+        return await self.hass.async_add_executor_job(site_ground, self._site(), tiles)
 
     async def async_step_download(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Download the tiles of the site behind a progress dialog.
+        """Download the tiles of the location behind a progress dialog.
 
         The dialog shows the share of the downloads done; the flow manager
         calls this step again once the task completes. The tiles are cached,
-        so the entry setup finds them.
+        so the entry setup finds them. A tile that cannot be downloaded or
+        read shows the location dialog again with the cause.
         """
         if self._download_task is None:
             # A deferred start guarantees that the progress dialog is shown at
             # least once, even when every tile is already cached.
             self._download_task = self.hass.async_create_task(
-                async_ensure_tiles(self.hass, self._tiles, self.async_update_progress),
-                eager_start=False,
+                self._async_read_ground(), eager_start=False
             )
         if not self._download_task.done():
             return self.async_show_progress(
@@ -421,14 +418,12 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
                 progress_task=self._download_task,
             )
         try:
-            await self._download_task
-        except RidgelineDownloadError as err:
-            self._placeholders["error"] = err.error
+            self._ground = await self._download_task
+        except (RidgelineDownloadError, TerrainError, OSError) as err:
+            self._placeholders["error"] = error_cause(err)
             next_step_id = "download_failed"
         else:
-            next_step_id = (
-                "finish" if self.source == SOURCE_RECONFIGURE else "appearance"
-            )
+            next_step_id = "observer"
         finally:
             self._download_task = None
         return self.async_show_progress_done(next_step_id=next_step_id)
@@ -436,9 +431,76 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_download_failed(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Show the site form again with the download error."""
-        return self._show_site_form(
-            _form_values(self._data), {"base": "download_failed"}
+        """Show the location dialog again with the download error."""
+        return self._show_location_form({"base": "download_failed"})
+
+    async def async_step_observer(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show the ground altitude at the location and collect the observer height.
+
+        Without elevation data at the location, the dialog takes the step id
+        observer_without_data, whose description gives the elevation of Home
+        Assistant instead. An observer height the site refuses (NaN through
+        the API) shows the dialog again.
+        """
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                self._site(user_input[CONF_OBSERVER_HEIGHT])
+            except ValueError:
+                errors[CONF_OBSERVER_HEIGHT] = "invalid_observer_height"
+            else:
+                self._data |= user_input
+                return await self.async_step_sources()
+        step_id, ground = (
+            ("observer_without_data", self.hass.config.elevation)
+            if self._ground is None
+            else ("observer", round(self._ground))
+        )
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=self.add_suggested_values_to_schema(
+                OBSERVER_SCHEMA, user_input or self._data
+            ),
+            errors=errors,
+            description_placeholders={"ground": str(ground)},
+        )
+
+    # The observer dialog without elevation data submits to the same step.
+    async_step_observer_without_data = async_step_observer
+
+    async def async_step_sources(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Collect the source entities of the sun and the moon.
+
+        Inconsistent moon sources show the dialog again with the submitted
+        entities. A new entry goes on with its appearance; a reconfigured one
+        is updated and reloaded, its location checked again, as another flow
+        may have created an entry there meanwhile.
+        """
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if not (errors := _source_errors(user_input)):
+                self._data = {
+                    key: value
+                    for key, value in self._data.items()
+                    if key not in SOURCE_ENTITY_KEYS
+                } | user_input
+                if self.source != SOURCE_RECONFIGURE:
+                    return await self.async_step_appearance()
+                self._abort_if_location_configured()
+                return self.async_update_reload_and_abort(
+                    self._get_reconfigure_entry(), data=self._data
+                )
+        return self.async_show_form(
+            step_id="sources",
+            data_schema=self.add_suggested_values_to_schema(
+                SOURCES_SCHEMA, user_input or self._data
+            ),
+            errors=errors,
+            description_placeholders={"moon_astro_url": _MOON_ASTRO_URL},
         )
 
     async def async_step_appearance(
@@ -446,9 +508,9 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Collect the appearance of the pictures, then create the entry with it.
 
-        The location is checked again, before and after the form: another flow
-        may have created an entry there meanwhile. An appearance the renderer
-        refuses shows the form again with the submitted values.
+        The location is checked again, before and after the dialog: another
+        flow may have created an entry there meanwhile. An appearance the
+        renderer refuses shows the dialog again with the submitted values.
         """
         self._abort_if_location_configured()
         errors: dict[str, str] = {}
@@ -464,19 +526,6 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
                 APPEARANCE_SCHEMA, user_input or {}
             ),
             errors=errors,
-        )
-
-    async def async_step_finish(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Update and reload the reconfigured entry.
-
-        The location is checked again: another flow may have created an entry
-        there during the download.
-        """
-        self._abort_if_location_configured()
-        return self.async_update_reload_and_abort(
-            self._get_reconfigure_entry(), data=self._data
         )
 
     @staticmethod

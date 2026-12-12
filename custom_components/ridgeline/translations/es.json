@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Observador y fuentes",
-        "description": "Ridgeline dibuja el relieve visto desde esta ubicación, con el sol y la luna que proporcionan las entidades de origen. Las teselas de altitud situadas a menos de {radius_km} km (hasta {max_tiles} archivos de unos 26 MB cada uno una vez descomprimidos) se descargan una sola vez tras este paso y se guardan en la carpeta de caché de Home Assistant.",
+        "title": "Ubicación del observador",
+        "description": "Ridgeline dibuja el relieve visto desde esta ubicación. Las teselas de altitud situadas a menos de {radius_km} km (hasta {max_tiles} archivos de unos 26 MB cada uno una vez descomprimidos) se descargan una sola vez tras este paso y se guardan en la carpeta de caché de Home Assistant; después se lee en ellas la altitud del terreno en la ubicación.",
         "data": {
-          "location": "Ubicación del observador",
-          "observer_height": "Altura del observador",
-          "sun_azimuth_entity": "Acimut del sol",
-          "sun_elevation_entity": "Elevación del sol",
-          "moon_azimuth_entity": "Acimut de la luna",
-          "moon_elevation_entity": "Elevación de la luna",
-          "moon_tilt_entity": "Inclinación de la luna"
+          "location": "Ubicación del observador"
         },
         "data_description": {
-          "location": "Punto desde el que se ve el panorama; de forma predeterminada, la ubicación de Home Assistant.",
-          "observer_height": "Altura de los ojos sobre el suelo en esta ubicación, por ejemplo 5 m en un balcón de un primer piso.",
-          "sun_azimuth_entity": "Entidad que indica el acimut del sol en grados, en sentido horario desde el norte, como el sensor de acimut solar de la integración Sol, deshabilitado de forma predeterminada: habilítalo primero en la página del dispositivo Sol.",
-          "sun_elevation_entity": "Entidad que indica la elevación aparente del sol en grados sobre el horizonte, como el sensor de elevación solar de la integración Sol, deshabilitado de forma predeterminada: habilítalo primero en la página del dispositivo Sol.",
-          "moon_azimuth_entity": "Entidad opcional que indica el acimut de la luna en grados, en sentido horario desde el norte. Requiere la elevación de la luna.",
-          "moon_elevation_entity": "Entidad opcional que indica la elevación aparente de la luna en grados sobre el horizonte. Requiere el acimut de la luna.",
-          "moon_tilt_entity": "Entidad opcional que indica la inclinación de la imagen de la fase lunar en grados, como el sensor de inclinación de Moon Astro. Sin ella, la orientación del limbo iluminado se calcula a partir de las posiciones del sol y de la luna. Requiere el acimut y la elevación de la luna."
+          "location": "Punto desde el que se ve el panorama; de forma predeterminada, la ubicación de Home Assistant."
         }
       },
       "reconfigure": {
-        "title": "Cambiar el observador o las fuentes",
-        "description": "Al cambiar la ubicación se descargan sus teselas de altitud (hasta {max_tiles} archivos), y al cambiar la ubicación o la altura del observador se vuelve a calcular el relieve. Las entidades se conservan.",
+        "title": "Cambiar la ubicación del observador",
+        "description": "Al cambiar la ubicación se descargan sus teselas de altitud (hasta {max_tiles} archivos) y se vuelve a calcular el relieve. Los pasos siguientes muestran la altura del observador y las entidades de origen, que se conservan salvo que las cambies.",
         "data": {
-          "location": "Ubicación del observador",
-          "observer_height": "Altura del observador",
-          "sun_azimuth_entity": "Acimut del sol",
-          "sun_elevation_entity": "Elevación del sol",
-          "moon_azimuth_entity": "Acimut de la luna",
-          "moon_elevation_entity": "Elevación de la luna",
-          "moon_tilt_entity": "Inclinación de la luna"
+          "location": "Ubicación del observador"
         },
         "data_description": {
-          "location": "Punto desde el que se ve el panorama.",
-          "observer_height": "Altura de los ojos sobre el suelo en esta ubicación, por ejemplo 5 m en un balcón de un primer piso.",
-          "sun_azimuth_entity": "Entidad que indica el acimut del sol en grados, en sentido horario desde el norte, como el sensor de acimut solar de la integración Sol, deshabilitado de forma predeterminada: habilítalo primero en la página del dispositivo Sol.",
-          "sun_elevation_entity": "Entidad que indica la elevación aparente del sol en grados sobre el horizonte, como el sensor de elevación solar de la integración Sol, deshabilitado de forma predeterminada: habilítalo primero en la página del dispositivo Sol.",
-          "moon_azimuth_entity": "Entidad opcional que indica el acimut de la luna en grados, en sentido horario desde el norte. Requiere la elevación de la luna; vacía ambos campos para quitar la luna.",
-          "moon_elevation_entity": "Entidad opcional que indica la elevación aparente de la luna en grados sobre el horizonte. Requiere el acimut de la luna.",
-          "moon_tilt_entity": "Entidad opcional que indica la inclinación de la imagen de la fase lunar en grados, como el sensor de inclinación de Moon Astro. Sin ella, la orientación del limbo iluminado se calcula a partir de las posiciones del sol y de la luna. Requiere el acimut y la elevación de la luna."
+          "location": "Punto desde el que se ve el panorama."
         }
       },
       "download": {
         "title": "Datos de altitud"
+      },
+      "observer": {
+        "title": "Altura del observador",
+        "description": "Según los datos de altitud, el terreno se encuentra en esta ubicación a **{ground} m** sobre el nivel del mar. Introduce la altura de tus ojos sobre este terreno. Si esta altitud difiere en más de unas decenas de metros de la altitud conocida del lugar, fuera de una cumbre o un acantilado, la ubicación probablemente sea incorrecta: cierra este cuadro de diálogo y vuelve a empezar.",
+        "data": {
+          "observer_height": "Altura del observador"
+        },
+        "data_description": {
+          "observer_height": "Altura de los ojos sobre el suelo en esta ubicación, por ejemplo 5 m en un balcón de un primer piso."
+        }
+      },
+      "observer_without_data": {
+        "title": "Altura del observador",
+        "description": "Los datos de altitud no tienen valor en esta ubicación: el relieve se apoya en la altitud definida en los ajustes generales de Home Assistant, **{ground} m**. Introduce la altura de tus ojos sobre este terreno.",
+        "data": {
+          "observer_height": "Altura del observador"
+        },
+        "data_description": {
+          "observer_height": "Altura de los ojos sobre el suelo en esta ubicación, por ejemplo 5 m en un balcón de un primer piso."
+        }
+      },
+      "sources": {
+        "title": "Sol y luna",
+        "description": "El sol y la luna se sitúan en el panorama mediante entidades que indican su acimut y su elevación en grados.\n\nLa luna es opcional: deja vacíos sus tres campos para dibujar solo el sol. Su acimut y su elevación van juntos, y su inclinación requiere ambos. La integración [Moon Astro]({moon_astro_url}) proporciona estos sensores; si aún no está instalada, la luna se podrá añadir más adelante reconfigurando la entrada de Ridgeline.",
+        "data": {
+          "sun_azimuth_entity": "Acimut del sol",
+          "sun_elevation_entity": "Elevación del sol",
+          "moon_azimuth_entity": "Acimut de la luna",
+          "moon_elevation_entity": "Elevación de la luna",
+          "moon_tilt_entity": "Inclinación de la luna"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entidad que indica el acimut del sol en grados, en sentido horario desde el norte, como el sensor de acimut solar de la integración Sol, deshabilitado de forma predeterminada: habilítalo primero en la página del dispositivo Sol.",
+          "sun_elevation_entity": "Entidad que indica la elevación aparente del sol en grados sobre el horizonte, como el sensor de elevación solar de la integración Sol, deshabilitado de forma predeterminada: habilítalo primero en la página del dispositivo Sol.",
+          "moon_azimuth_entity": "Entidad que indica el acimut de la luna en grados, en sentido horario desde el norte.",
+          "moon_elevation_entity": "Entidad que indica la elevación aparente de la luna en grados sobre el horizonte.",
+          "moon_tilt_entity": "Entidad que indica la inclinación de la imagen de la fase lunar en grados, como el sensor de inclinación de Moon Astro. Sin ella, la orientación del limbo iluminado se calcula a partir de las posiciones del sol y de la luna."
+        }
       },
       "appearance": {
         "title": "Apariencia",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "No se pudieron descargar las teselas de altitud ({error}). Comprueba que Home Assistant puede acceder a s3.amazonaws.com y vuelve a intentarlo.",
+      "invalid_observer_height": "Introduce una altura del observador entre 0 y 500 m.",
       "invalid_relief_width": "Introduce un grosor de las líneas del relieve entre 1 y 10.",
-      "invalid_site": "La ubicación o la altura del observador está fuera del rango permitido.",
       "moon_incomplete": "La luna necesita tanto su acimut como su elevación.",
       "tilt_without_moon": "La inclinación de la luna requiere el acimut y la elevación de la luna.",
       "too_many_tiles": "Esta ubicación necesita más de {max_tiles} teselas de altitud: las regiones cercanas a los polos no son compatibles."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Altitud del terreno"
+      },
       "moon_ridge_elevation": {
         "name": "Elevación de la cresta hacia la luna"
+      },
+      "observer_altitude": {
+        "name": "Altitud del observador"
       },
       "ridge_rise": {
         "name": "Salida sobre la cresta"

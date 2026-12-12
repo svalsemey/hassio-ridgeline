@@ -2,7 +2,7 @@
 
 from collections.abc import AsyncGenerator, Generator, Mapping
 from datetime import timedelta
-from typing import Final
+from typing import Any, Final
 from unittest.mock import AsyncMock, patch
 
 from custom_components.ridgeline import _PLATFORMS as _INTEGRATION_PLATFORMS
@@ -69,6 +69,18 @@ async def async_set_sources(
         hass.states.async_set(entity_id, state)
     await hass.async_block_till_done()
     await async_wait_cooldown(hass, freezer)
+
+
+async def async_setup_other_entry(
+    hass: HomeAssistant, data: Mapping[str, Any], platform: Platform
+) -> MockConfigEntry:
+    """Set up an entry with other data than the test entry, on one platform."""
+    entry = MockConfigEntry(domain=DOMAIN, title="Ridgeline", data=data)
+    entry.add_to_hass(hass)
+    with patch("custom_components.ridgeline._PLATFORMS", [platform]):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    return entry
 
 
 @pytest.fixture

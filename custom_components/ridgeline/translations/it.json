@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Osservatore e sorgenti",
-        "description": "Ridgeline disegna il rilievo visto da questa posizione, con il sole e la luna forniti dalle entità sorgente. I tasselli altimetrici entro {radius_km} km (fino a {max_tiles} file di circa 26 MB ciascuno una volta decompressi) vengono scaricati una sola volta dopo questo passaggio e conservati nella cartella cache di Home Assistant.",
+        "title": "Posizione dell’osservatore",
+        "description": "Ridgeline disegna il rilievo visto da questa posizione. I tasselli altimetrici entro {radius_km} km (fino a {max_tiles} file di circa 26 MB ciascuno una volta decompressi) vengono scaricati una sola volta dopo questo passaggio e conservati nella cartella cache di Home Assistant; da essi viene poi letta l’altitudine del suolo nella posizione.",
         "data": {
-          "location": "Posizione dell’osservatore",
-          "observer_height": "Altezza dell’osservatore",
-          "sun_azimuth_entity": "Azimut del sole",
-          "sun_elevation_entity": "Elevazione del sole",
-          "moon_azimuth_entity": "Azimut della luna",
-          "moon_elevation_entity": "Elevazione della luna",
-          "moon_tilt_entity": "Inclinazione della luna"
+          "location": "Posizione dell’osservatore"
         },
         "data_description": {
-          "location": "Punto da cui si osserva il panorama; per impostazione predefinita, la posizione di Home Assistant.",
-          "observer_height": "Altezza degli occhi dal suolo in questa posizione, ad esempio 5 m su un balcone al primo piano.",
-          "sun_azimuth_entity": "Entità che fornisce l’azimut del sole in gradi, in senso orario a partire da nord, come il sensore di azimut solare dell’integrazione Sole, disabilitato per impostazione predefinita: abilitalo prima nella pagina del dispositivo Sole.",
-          "sun_elevation_entity": "Entità che fornisce l’elevazione apparente del sole in gradi sopra l’orizzonte, come il sensore di elevazione solare dell’integrazione Sole, disabilitato per impostazione predefinita: abilitalo prima nella pagina del dispositivo Sole.",
-          "moon_azimuth_entity": "Entità facoltativa che fornisce l’azimut della luna in gradi, in senso orario a partire da nord. Richiede l’elevazione della luna.",
-          "moon_elevation_entity": "Entità facoltativa che fornisce l’elevazione apparente della luna in gradi sopra l’orizzonte. Richiede l’azimut della luna.",
-          "moon_tilt_entity": "Entità facoltativa che fornisce l’inclinazione dell’immagine della fase lunare in gradi, come il sensore di inclinazione di Moon Astro. Senza di essa, l’orientamento del lembo illuminato viene calcolato dalle posizioni del sole e della luna. Richiede l’azimut e l’elevazione della luna."
+          "location": "Punto da cui si osserva il panorama; per impostazione predefinita, la posizione di Home Assistant."
         }
       },
       "reconfigure": {
-        "title": "Modifica l’osservatore o le sorgenti",
-        "description": "Cambiando la posizione vengono scaricati i relativi tasselli altimetrici (fino a {max_tiles} file), e cambiando la posizione o l’altezza dell’osservatore il rilievo viene ricalcolato. Le entità vengono mantenute.",
+        "title": "Cambia la posizione dell’osservatore",
+        "description": "Cambiando la posizione vengono scaricati i relativi tasselli altimetrici (fino a {max_tiles} file) e il rilievo viene ricalcolato. I passaggi successivi mostrano l’altezza dell’osservatore e le entità sorgente, che vengono mantenute se non le modifichi.",
         "data": {
-          "location": "Posizione dell’osservatore",
-          "observer_height": "Altezza dell’osservatore",
-          "sun_azimuth_entity": "Azimut del sole",
-          "sun_elevation_entity": "Elevazione del sole",
-          "moon_azimuth_entity": "Azimut della luna",
-          "moon_elevation_entity": "Elevazione della luna",
-          "moon_tilt_entity": "Inclinazione della luna"
+          "location": "Posizione dell’osservatore"
         },
         "data_description": {
-          "location": "Punto da cui si osserva il panorama.",
-          "observer_height": "Altezza degli occhi dal suolo in questa posizione, ad esempio 5 m su un balcone al primo piano.",
-          "sun_azimuth_entity": "Entità che fornisce l’azimut del sole in gradi, in senso orario a partire da nord, come il sensore di azimut solare dell’integrazione Sole, disabilitato per impostazione predefinita: abilitalo prima nella pagina del dispositivo Sole.",
-          "sun_elevation_entity": "Entità che fornisce l’elevazione apparente del sole in gradi sopra l’orizzonte, come il sensore di elevazione solare dell’integrazione Sole, disabilitato per impostazione predefinita: abilitalo prima nella pagina del dispositivo Sole.",
-          "moon_azimuth_entity": "Entità facoltativa che fornisce l’azimut della luna in gradi, in senso orario a partire da nord. Richiede l’elevazione della luna; svuota entrambi i campi per rimuovere la luna.",
-          "moon_elevation_entity": "Entità facoltativa che fornisce l’elevazione apparente della luna in gradi sopra l’orizzonte. Richiede l’azimut della luna.",
-          "moon_tilt_entity": "Entità facoltativa che fornisce l’inclinazione dell’immagine della fase lunare in gradi, come il sensore di inclinazione di Moon Astro. Senza di essa, l’orientamento del lembo illuminato viene calcolato dalle posizioni del sole e della luna. Richiede l’azimut e l’elevazione della luna."
+          "location": "Punto da cui si osserva il panorama."
         }
       },
       "download": {
         "title": "Dati altimetrici"
+      },
+      "observer": {
+        "title": "Altezza dell’osservatore",
+        "description": "Secondo i dati altimetrici, in questa posizione il suolo si trova a **{ground} m** sul livello del mare. Inserisci l’altezza dei tuoi occhi sopra questo suolo. Se questa altitudine differisce di oltre qualche decina di metri dall’altitudine nota del luogo, lontano da una vetta o da una parete rocciosa, la posizione è probabilmente errata: chiudi questa finestra e ricomincia.",
+        "data": {
+          "observer_height": "Altezza dell’osservatore"
+        },
+        "data_description": {
+          "observer_height": "Altezza degli occhi dal suolo in questa posizione, ad esempio 5 m su un balcone al primo piano."
+        }
+      },
+      "observer_without_data": {
+        "title": "Altezza dell’osservatore",
+        "description": "I dati altimetrici non hanno alcun valore in questa posizione: il rilievo poggia sull’altitudine impostata nelle impostazioni generali di Home Assistant, **{ground} m**. Inserisci l’altezza dei tuoi occhi sopra questo suolo.",
+        "data": {
+          "observer_height": "Altezza dell’osservatore"
+        },
+        "data_description": {
+          "observer_height": "Altezza degli occhi dal suolo in questa posizione, ad esempio 5 m su un balcone al primo piano."
+        }
+      },
+      "sources": {
+        "title": "Sole e luna",
+        "description": "Il sole e la luna vengono collocati nel panorama tramite entità che ne forniscono l’azimut e l’elevazione in gradi.\n\nLa luna è facoltativa: lascia vuoti i suoi tre campi per disegnare solo il sole. Il suo azimut e la sua elevazione vanno insieme, e la sua inclinazione richiede entrambi. L’integrazione [Moon Astro]({moon_astro_url}) fornisce questi sensori; se non è ancora installata, la luna potrà essere aggiunta in seguito riconfigurando la voce Ridgeline.",
+        "data": {
+          "sun_azimuth_entity": "Azimut del sole",
+          "sun_elevation_entity": "Elevazione del sole",
+          "moon_azimuth_entity": "Azimut della luna",
+          "moon_elevation_entity": "Elevazione della luna",
+          "moon_tilt_entity": "Inclinazione della luna"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entità che fornisce l’azimut del sole in gradi, in senso orario a partire da nord, come il sensore di azimut solare dell’integrazione Sole, disabilitato per impostazione predefinita: abilitalo prima nella pagina del dispositivo Sole.",
+          "sun_elevation_entity": "Entità che fornisce l’elevazione apparente del sole in gradi sopra l’orizzonte, come il sensore di elevazione solare dell’integrazione Sole, disabilitato per impostazione predefinita: abilitalo prima nella pagina del dispositivo Sole.",
+          "moon_azimuth_entity": "Entità che fornisce l’azimut della luna in gradi, in senso orario a partire da nord.",
+          "moon_elevation_entity": "Entità che fornisce l’elevazione apparente della luna in gradi sopra l’orizzonte.",
+          "moon_tilt_entity": "Entità che fornisce l’inclinazione dell’immagine della fase lunare in gradi, come il sensore di inclinazione di Moon Astro. Senza di essa, l’orientamento del lembo illuminato viene calcolato dalle posizioni del sole e della luna."
+        }
       },
       "appearance": {
         "title": "Aspetto",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "Impossibile scaricare i tasselli altimetrici ({error}). Verifica che Home Assistant possa raggiungere s3.amazonaws.com, quindi riprova.",
+      "invalid_observer_height": "Inserisci un’altezza dell’osservatore da 0 a 500 m.",
       "invalid_relief_width": "Inserisci uno spessore delle linee del rilievo da 1 a 10.",
-      "invalid_site": "La posizione o l’altezza dell’osservatore è fuori dall’intervallo consentito.",
       "moon_incomplete": "La luna richiede sia l’azimut sia l’elevazione.",
       "tilt_without_moon": "L’inclinazione della luna richiede l’azimut e l’elevazione della luna.",
       "too_many_tiles": "Questa posizione richiede più di {max_tiles} tasselli altimetrici: le regioni vicine ai poli non sono supportate."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Altitudine del suolo"
+      },
       "moon_ridge_elevation": {
         "name": "Elevazione della cresta verso la luna"
+      },
+      "observer_altitude": {
+        "name": "Altitudine dell’osservatore"
       },
       "ridge_rise": {
         "name": "Sorgere sulla cresta"

@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Waarnemer en bronnen",
-        "description": "Ridgeline tekent het reliëf zoals het vanaf deze locatie te zien is, met de zon en de maan volgens de bronentiteiten. De hoogtetegels binnen {radius_km} km (tot {max_tiles} bestanden van elk ongeveer 26 MB na het uitpakken) worden na deze stap eenmalig gedownload en bewaard in de cachemap van Home Assistant.",
+        "title": "Locatie van de waarnemer",
+        "description": "Ridgeline tekent het reliëf zoals het vanaf deze locatie te zien is. De hoogtetegels binnen {radius_km} km (tot {max_tiles} bestanden van elk ongeveer 26 MB na het uitpakken) worden na deze stap eenmalig gedownload en bewaard in de cachemap van Home Assistant; daarna wordt daaruit de terreinhoogte op de locatie gelezen.",
         "data": {
-          "location": "Locatie van de waarnemer",
-          "observer_height": "Hoogte van de waarnemer",
-          "sun_azimuth_entity": "Azimut van de zon",
-          "sun_elevation_entity": "Hoogte van de zon",
-          "moon_azimuth_entity": "Azimut van de maan",
-          "moon_elevation_entity": "Hoogte van de maan",
-          "moon_tilt_entity": "Kanteling van de maan"
+          "location": "Locatie van de waarnemer"
         },
         "data_description": {
-          "location": "Punt van waaruit het panorama wordt gezien; standaard de locatie van Home Assistant.",
-          "observer_height": "Ooghoogte boven de grond op deze locatie, bijvoorbeeld 5 m op een balkon op de eerste verdieping.",
-          "sun_azimuth_entity": "Entiteit die het azimut van de zon in graden geeft, met de klok mee vanaf het noorden, zoals de sensor 'Azimut zon' van de integratie Zon, die standaard is uitgeschakeld: schakel hem eerst in op de apparaatpagina van Zon.",
-          "sun_elevation_entity": "Entiteit die de schijnbare hoogte van de zon in graden boven de horizon geeft, zoals de sensor 'Elevatie zon' van de integratie Zon, die standaard is uitgeschakeld: schakel hem eerst in op de apparaatpagina van Zon.",
-          "moon_azimuth_entity": "Optionele entiteit die het azimut van de maan in graden geeft, met de klok mee vanaf het noorden. Vereist de hoogte van de maan.",
-          "moon_elevation_entity": "Optionele entiteit die de schijnbare hoogte van de maan in graden boven de horizon geeft. Vereist het azimut van de maan.",
-          "moon_tilt_entity": "Optionele entiteit die de kanteling van de afbeelding van de maanfase in graden geeft, zoals de sensor 'Kanteling' van Moon Astro. Zonder deze entiteit wordt de oriëntatie van de verlichte rand berekend uit de posities van de zon en de maan. Vereist het azimut en de hoogte van de maan."
+          "location": "Punt van waaruit het panorama wordt gezien; standaard de locatie van Home Assistant."
         }
       },
       "reconfigure": {
-        "title": "Waarnemer of bronnen wijzigen",
-        "description": "Bij een nieuwe locatie worden de bijbehorende hoogtetegels gedownload (tot {max_tiles} bestanden), en bij een nieuwe locatie of waarnemershoogte wordt het reliëf opnieuw berekend. De entiteiten blijven behouden.",
+        "title": "Locatie van de waarnemer wijzigen",
+        "description": "Bij een nieuwe locatie worden de bijbehorende hoogtetegels gedownload (tot {max_tiles} bestanden) en wordt het reliëf opnieuw berekend. De volgende stappen tonen de waarnemershoogte en de bronentiteiten, die behouden blijven tenzij je ze wijzigt.",
         "data": {
-          "location": "Locatie van de waarnemer",
-          "observer_height": "Hoogte van de waarnemer",
-          "sun_azimuth_entity": "Azimut van de zon",
-          "sun_elevation_entity": "Hoogte van de zon",
-          "moon_azimuth_entity": "Azimut van de maan",
-          "moon_elevation_entity": "Hoogte van de maan",
-          "moon_tilt_entity": "Kanteling van de maan"
+          "location": "Locatie van de waarnemer"
         },
         "data_description": {
-          "location": "Punt van waaruit het panorama wordt gezien.",
-          "observer_height": "Ooghoogte boven de grond op deze locatie, bijvoorbeeld 5 m op een balkon op de eerste verdieping.",
-          "sun_azimuth_entity": "Entiteit die het azimut van de zon in graden geeft, met de klok mee vanaf het noorden, zoals de sensor 'Azimut zon' van de integratie Zon, die standaard is uitgeschakeld: schakel hem eerst in op de apparaatpagina van Zon.",
-          "sun_elevation_entity": "Entiteit die de schijnbare hoogte van de zon in graden boven de horizon geeft, zoals de sensor 'Elevatie zon' van de integratie Zon, die standaard is uitgeschakeld: schakel hem eerst in op de apparaatpagina van Zon.",
-          "moon_azimuth_entity": "Optionele entiteit die het azimut van de maan in graden geeft, met de klok mee vanaf het noorden. Vereist de hoogte van de maan; maak beide velden leeg om de maan te verwijderen.",
-          "moon_elevation_entity": "Optionele entiteit die de schijnbare hoogte van de maan in graden boven de horizon geeft. Vereist het azimut van de maan.",
-          "moon_tilt_entity": "Optionele entiteit die de kanteling van de afbeelding van de maanfase in graden geeft, zoals de sensor 'Kanteling' van Moon Astro. Zonder deze entiteit wordt de oriëntatie van de verlichte rand berekend uit de posities van de zon en de maan. Vereist het azimut en de hoogte van de maan."
+          "location": "Punt van waaruit het panorama wordt gezien."
         }
       },
       "download": {
         "title": "Hoogtegegevens"
+      },
+      "observer": {
+        "title": "Hoogte van de waarnemer",
+        "description": "Volgens de hoogtegegevens ligt het terrein op deze locatie **{ground} m** boven zeeniveau. Voer de hoogte van je ogen boven dit terrein in. Wijkt deze hoogte, buiten een top of een rotswand, meer dan enkele tientallen meters af van de bekende hoogte van de plek, dan is de locatie waarschijnlijk onjuist: sluit dit venster en begin opnieuw.",
+        "data": {
+          "observer_height": "Hoogte van de waarnemer"
+        },
+        "data_description": {
+          "observer_height": "Ooghoogte boven de grond op deze locatie, bijvoorbeeld 5 m op een balkon op de eerste verdieping."
+        }
+      },
+      "observer_without_data": {
+        "title": "Hoogte van de waarnemer",
+        "description": "De hoogtegegevens hebben geen waarde op deze locatie: het reliëf gaat uit van de hoogte die is ingesteld in de algemene instellingen van Home Assistant, **{ground} m**. Voer de hoogte van je ogen boven dit terrein in.",
+        "data": {
+          "observer_height": "Hoogte van de waarnemer"
+        },
+        "data_description": {
+          "observer_height": "Ooghoogte boven de grond op deze locatie, bijvoorbeeld 5 m op een balkon op de eerste verdieping."
+        }
+      },
+      "sources": {
+        "title": "Zon en maan",
+        "description": "De zon en de maan worden in het panorama geplaatst met entiteiten die hun azimut en hoogte in graden geven.\n\nDe maan is optioneel: laat de drie velden leeg om alleen de zon te tekenen. Het azimut en de hoogte van de maan horen bij elkaar, en de kanteling vereist beide. De integratie [Moon Astro]({moon_astro_url}) levert deze sensoren; als die nog niet is geïnstalleerd, kan de maan later worden toegevoegd door de Ridgeline-vermelding opnieuw te configureren.",
+        "data": {
+          "sun_azimuth_entity": "Azimut van de zon",
+          "sun_elevation_entity": "Hoogte van de zon",
+          "moon_azimuth_entity": "Azimut van de maan",
+          "moon_elevation_entity": "Hoogte van de maan",
+          "moon_tilt_entity": "Kanteling van de maan"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entiteit die het azimut van de zon in graden geeft, met de klok mee vanaf het noorden, zoals de sensor 'Azimut zon' van de integratie Zon, die standaard is uitgeschakeld: schakel hem eerst in op de apparaatpagina van Zon.",
+          "sun_elevation_entity": "Entiteit die de schijnbare hoogte van de zon in graden boven de horizon geeft, zoals de sensor 'Elevatie zon' van de integratie Zon, die standaard is uitgeschakeld: schakel hem eerst in op de apparaatpagina van Zon.",
+          "moon_azimuth_entity": "Entiteit die het azimut van de maan in graden geeft, met de klok mee vanaf het noorden.",
+          "moon_elevation_entity": "Entiteit die de schijnbare hoogte van de maan in graden boven de horizon geeft.",
+          "moon_tilt_entity": "Entiteit die de kanteling van de afbeelding van de maanfase in graden geeft, zoals de sensor 'Kanteling' van Moon Astro. Zonder deze entiteit wordt de oriëntatie van de verlichte rand berekend uit de posities van de zon en de maan."
+        }
       },
       "appearance": {
         "title": "Weergave",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "De hoogtetegels konden niet worden gedownload ({error}). Controleer of Home Assistant s3.amazonaws.com kan bereiken en probeer het opnieuw.",
+      "invalid_observer_height": "Voer een waarnemershoogte van 0 tot 500 m in.",
       "invalid_relief_width": "Voer een lijndikte van het reliëf van 1 tot 10 in.",
-      "invalid_site": "De locatie of hoogte van de waarnemer valt buiten het toegestane bereik.",
       "moon_incomplete": "Voor de maan zijn zowel het azimut als de hoogte nodig.",
       "tilt_without_moon": "De kanteling van de maan vereist het azimut en de hoogte van de maan.",
       "too_many_tiles": "Deze locatie heeft meer dan {max_tiles} hoogtetegels nodig: gebieden dicht bij de polen worden niet ondersteund."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Terreinhoogte"
+      },
       "moon_ridge_elevation": {
         "name": "Kamhoogte richting maan"
+      },
+      "observer_altitude": {
+        "name": "Hoogte van de waarnemer boven zeeniveau"
       },
       "ridge_rise": {
         "name": "Opkomst boven de kam"

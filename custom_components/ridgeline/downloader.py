@@ -77,6 +77,14 @@ class RidgelineDownloadError(HomeAssistantError):
         self.error = error
 
 
+def error_cause(err: Exception) -> str:
+    """Return the cause of an error, to be quoted by a message.
+
+    A download error gives its cause alone, without its own message.
+    """
+    return err.error if isinstance(err, RidgelineDownloadError) else str(err)
+
+
 def tile_cache_dir(hass: HomeAssistant) -> Path:
     """Return the directory of the tile cache."""
     return Path(hass.config.cache_path(DOMAIN))

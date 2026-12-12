@@ -1,24 +1,35 @@
 """Tests of the Ridgeline sensors."""
 
-from unittest.mock import patch
-
-from custom_components.ridgeline.const import DOMAIN
 from freezegun.api import FrozenDateTimeFactory
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
+from homeassistant.const import (
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+    Platform,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .conftest import SUN_ONLY_DATA, async_set_sources
+from .conftest import (
+    ENTRY_DATA,
+    SUN_ONLY_DATA,
+    async_set_sources,
+    async_setup_other_entry,
+)
+from .synthetic import SITE, VOID_SITE
 
 RIDGE_RISE = "sensor.ridgeline_ridge_rise"
 RIDGE_SET = "sensor.ridgeline_ridge_set"
 SUN_RIDGE = "sensor.ridgeline_ridge_elevation_toward_the_sun"
 MOON_RIDGE = "sensor.ridgeline_ridge_elevation_toward_the_moon"
+GROUND = "sensor.ridgeline_ground_altitude"
+OBSERVER = "sensor.ridgeline_observer_altitude"
 
 
 @pytest.fixture(name="platforms")
@@ -46,6 +57,12 @@ async def test_values_follow_sources(
 ) -> None:
     """Test that the sensors follow the relief, the course and the sources."""
     assert (relief := mock_config_entry.runtime_data.relief) is not None
+    assert float(hass.states.get(GROUND).state) == relief.site_ground == 500
+    assert (
+        float(hass.states.get(OBSERVER).state)
+        == relief.observer_altitude
+        == 500 + SITE.observer_height
+    )
     assert (course := mock_config_entry.runtime_data.data.course) is not None
     assert (rise := course.ridge_rise) is not None
     assert (sunset := course.ridge_set) is not None
@@ -71,26 +88,44 @@ async def test_values_follow_sources(
 
 
 @pytest.mark.usefixtures("mock_tiles", "source_states")
+async def test_ground_altitude_without_data(hass: HomeAssistant) -> None:
+    """Test that the ground altitude is unknown where the elevation data has a gap.
+
+    The relief, and the observer altitude with it, stand on the elevation of
+    Home Assistant instead.
+    """
+    entry = await async_setup_other_entry(
+        hass,
+        {
+            **ENTRY_DATA,
+            CONF_LATITUDE: VOID_SITE.latitude,
+            CONF_LONGITUDE: VOID_SITE.longitude,
+        },
+        Platform.SENSOR,
+    )
+
+    assert hass.states.get(GROUND).state == STATE_UNKNOWN
+    assert (relief := entry.runtime_data.relief) is not None
+    assert (
+        float(hass.states.get(OBSERVER).state)
+        == relief.observer_altitude
+        == SITE.fallback_ground + SITE.observer_height
+    )
+
+
+@pytest.mark.usefixtures("mock_tiles", "source_states")
 async def test_entry_without_moon(
     hass: HomeAssistant, entity_registry: er.EntityRegistry
 ) -> None:
     """Test that an entry without moon sources creates no moon sensor."""
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        title="Ridgeline",
-        data=SUN_ONLY_DATA,
-    )
-    entry.add_to_hass(hass)
-    with patch("custom_components.ridgeline._PLATFORMS", [Platform.SENSOR]):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done(wait_background_tasks=True)
+    entry = await async_setup_other_entry(hass, SUN_ONLY_DATA, Platform.SENSOR)
 
     assert {
         registry_entry.entity_id
         for registry_entry in er.async_entries_for_config_entry(
             entity_registry, entry.entry_id
         )
-    } == {RIDGE_RISE, RIDGE_SET, SUN_RIDGE}
+    } == {RIDGE_RISE, RIDGE_SET, SUN_RIDGE, GROUND, OBSERVER}
 
 
 async def test_moon_sources_removed(
@@ -110,5 +145,5 @@ async def test_moon_sources_removed(
         for registry_entry in er.async_entries_for_config_entry(
             entity_registry, init_integration.entry_id
         )
-    } == {RIDGE_RISE, RIDGE_SET, SUN_RIDGE}
+    } == {RIDGE_RISE, RIDGE_SET, SUN_RIDGE, GROUND, OBSERVER}
     assert hass.states.get(MOON_RIDGE) is None

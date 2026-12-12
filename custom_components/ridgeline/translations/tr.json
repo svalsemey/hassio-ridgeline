@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Gözlemci ve kaynaklar",
-        "description": "Ridgeline, bu konumdan görülen rölyefi kaynak varlıkların verdiği Güneş ve Ay ile birlikte çizer. {radius_km} km yarıçap içindeki yükselti paftaları (açıldıktan sonra her biri yaklaşık 26 MB olan en fazla {max_tiles} dosya) bu adımdan sonra bir kez indirilir ve Home Assistant'ın önbellek klasöründe saklanır.",
+        "title": "Gözlemci konumu",
+        "description": "Ridgeline, bu konumdan görülen rölyefi çizer. {radius_km} km yarıçap içindeki yükselti paftaları (açıldıktan sonra her biri yaklaşık 26 MB olan en fazla {max_tiles} dosya) bu adımdan sonra bir kez indirilir ve Home Assistant'ın önbellek klasöründe saklanır; ardından konumdaki zemin rakımı bunlardan okunur.",
         "data": {
-          "location": "Gözlemci konumu",
-          "observer_height": "Gözlemci yüksekliği",
-          "sun_azimuth_entity": "Güneş azimutu",
-          "sun_elevation_entity": "Güneş yüksekliği",
-          "moon_azimuth_entity": "Ay azimutu",
-          "moon_elevation_entity": "Ay yüksekliği",
-          "moon_tilt_entity": "Ay eğimi"
+          "location": "Gözlemci konumu"
         },
         "data_description": {
-          "location": "Panoramanın görüldüğü nokta; varsayılan olarak Home Assistant konumu.",
-          "observer_height": "Bu konumda gözlerin yerden yüksekliği; örneğin birinci kattaki bir balkonda 5 m.",
-          "sun_azimuth_entity": "Güneş'in azimutunu kuzeyden saat yönünde derece cinsinden veren varlık; örneğin Güneş entegrasyonunun azimut sensörü. Bu sensör varsayılan olarak devre dışıdır: önce Güneş cihaz sayfasında etkinleştirin.",
-          "sun_elevation_entity": "Güneş'in ufkun üzerindeki görünür yüksekliğini derece cinsinden veren varlık; örneğin Güneş entegrasyonunun yükseklik sensörü. Bu sensör varsayılan olarak devre dışıdır: önce Güneş cihaz sayfasında etkinleştirin.",
-          "moon_azimuth_entity": "Ay'ın azimutunu kuzeyden saat yönünde derece cinsinden veren isteğe bağlı varlık. Ay yüksekliğini de gerektirir.",
-          "moon_elevation_entity": "Ay'ın ufkun üzerindeki görünür yüksekliğini derece cinsinden veren isteğe bağlı varlık. Ay azimutunu da gerektirir.",
-          "moon_tilt_entity": "Ay evresi görüntüsünün eğimini derece cinsinden veren isteğe bağlı varlık; örneğin Moon Astro'nun eğim sensörü. Bu varlık olmadan aydınlık kenarın yönü, Güneş ile Ay'ın konumlarından hesaplanır. Ay azimutunu ve yüksekliğini gerektirir."
+          "location": "Panoramanın görüldüğü nokta; varsayılan olarak Home Assistant konumu."
         }
       },
       "reconfigure": {
-        "title": "Gözlemciyi veya kaynakları değiştir",
-        "description": "Yeni bir konum, yükselti paftalarının indirilmesini (en fazla {max_tiles} dosya), yeni bir konum veya gözlemci yüksekliği ise rölyefin yeniden hesaplanmasını gerektirir. Varlıklar korunur.",
+        "title": "Gözlemci konumunu değiştir",
+        "description": "Yeni bir konum, yükselti paftalarının indirilmesini (en fazla {max_tiles} dosya) ve rölyefin yeniden hesaplanmasını gerektirir. Sonraki adımlar gözlemci yüksekliğini ve kaynak varlıkları gösterir; bunları değiştirmediğiniz sürece korunurlar.",
         "data": {
-          "location": "Gözlemci konumu",
-          "observer_height": "Gözlemci yüksekliği",
-          "sun_azimuth_entity": "Güneş azimutu",
-          "sun_elevation_entity": "Güneş yüksekliği",
-          "moon_azimuth_entity": "Ay azimutu",
-          "moon_elevation_entity": "Ay yüksekliği",
-          "moon_tilt_entity": "Ay eğimi"
+          "location": "Gözlemci konumu"
         },
         "data_description": {
-          "location": "Panoramanın görüldüğü nokta.",
-          "observer_height": "Bu konumda gözlerin yerden yüksekliği; örneğin birinci kattaki bir balkonda 5 m.",
-          "sun_azimuth_entity": "Güneş'in azimutunu kuzeyden saat yönünde derece cinsinden veren varlık; örneğin Güneş entegrasyonunun azimut sensörü. Bu sensör varsayılan olarak devre dışıdır: önce Güneş cihaz sayfasında etkinleştirin.",
-          "sun_elevation_entity": "Güneş'in ufkun üzerindeki görünür yüksekliğini derece cinsinden veren varlık; örneğin Güneş entegrasyonunun yükseklik sensörü. Bu sensör varsayılan olarak devre dışıdır: önce Güneş cihaz sayfasında etkinleştirin.",
-          "moon_azimuth_entity": "Ay'ın azimutunu kuzeyden saat yönünde derece cinsinden veren isteğe bağlı varlık. Ay yüksekliğini de gerektirir; Ay'ı kaldırmak için her iki alanı da temizleyin.",
-          "moon_elevation_entity": "Ay'ın ufkun üzerindeki görünür yüksekliğini derece cinsinden veren isteğe bağlı varlık. Ay azimutunu da gerektirir.",
-          "moon_tilt_entity": "Ay evresi görüntüsünün eğimini derece cinsinden veren isteğe bağlı varlık; örneğin Moon Astro'nun eğim sensörü. Bu varlık olmadan aydınlık kenarın yönü, Güneş ile Ay'ın konumlarından hesaplanır. Ay azimutunu ve yüksekliğini gerektirir."
+          "location": "Panoramanın görüldüğü nokta."
         }
       },
       "download": {
         "title": "Yükselti verileri"
+      },
+      "observer": {
+        "title": "Gözlemci yüksekliği",
+        "description": "Yükselti verilerine göre bu konumda zemin deniz seviyesinden **{ground} m** yüksekliktedir. Gözlerinizin bu zeminden yüksekliğini girin. Bu rakım, bir zirve veya uçurum dışında, yerin bilinen rakımından birkaç on metreden fazla farklıysa konum büyük olasılıkla yanlıştır: bu pencereyi kapatıp baştan başlayın.",
+        "data": {
+          "observer_height": "Gözlemci yüksekliği"
+        },
+        "data_description": {
+          "observer_height": "Bu konumda gözlerin yerden yüksekliği; örneğin birinci kattaki bir balkonda 5 m."
+        }
+      },
+      "observer_without_data": {
+        "title": "Gözlemci yüksekliği",
+        "description": "Yükselti verilerinde bu konum için değer yok: rölyef, Home Assistant'ın genel ayarlarında belirlenen **{ground} m** rakımı temel alır. Gözlerinizin bu zeminden yüksekliğini girin.",
+        "data": {
+          "observer_height": "Gözlemci yüksekliği"
+        },
+        "data_description": {
+          "observer_height": "Bu konumda gözlerin yerden yüksekliği; örneğin birinci kattaki bir balkonda 5 m."
+        }
+      },
+      "sources": {
+        "title": "Güneş ve Ay",
+        "description": "Güneş ve Ay, azimutlarını ve yüksekliklerini derece cinsinden veren varlıklar aracılığıyla panoramaya yerleştirilir.\n\nAy isteğe bağlıdır: yalnızca Güneş'i çizmek için üç alanını boş bırakın. Azimutu ve yüksekliği birlikte belirtilir, eğimi ise ikisini de gerektirir. Bu sensörleri [Moon Astro]({moon_astro_url}) entegrasyonu sağlar; henüz yüklü değilse Ay daha sonra Ridgeline girişi yeniden yapılandırılarak eklenebilir.",
+        "data": {
+          "sun_azimuth_entity": "Güneş azimutu",
+          "sun_elevation_entity": "Güneş yüksekliği",
+          "moon_azimuth_entity": "Ay azimutu",
+          "moon_elevation_entity": "Ay yüksekliği",
+          "moon_tilt_entity": "Ay eğimi"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Güneş'in azimutunu kuzeyden saat yönünde derece cinsinden veren varlık; örneğin Güneş entegrasyonunun azimut sensörü. Bu sensör varsayılan olarak devre dışıdır: önce Güneş cihaz sayfasında etkinleştirin.",
+          "sun_elevation_entity": "Güneş'in ufkun üzerindeki görünür yüksekliğini derece cinsinden veren varlık; örneğin Güneş entegrasyonunun yükseklik sensörü. Bu sensör varsayılan olarak devre dışıdır: önce Güneş cihaz sayfasında etkinleştirin.",
+          "moon_azimuth_entity": "Ay'ın azimutunu kuzeyden saat yönünde derece cinsinden veren varlık.",
+          "moon_elevation_entity": "Ay'ın ufkun üzerindeki görünür yüksekliğini derece cinsinden veren varlık.",
+          "moon_tilt_entity": "Ay evresi görüntüsünün eğimini derece cinsinden veren varlık; örneğin Moon Astro'nun eğim sensörü. Bu varlık olmadan aydınlık kenarın yönü, Güneş ile Ay'ın konumlarından hesaplanır."
+        }
       },
       "appearance": {
         "title": "Görünüm",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "Yükselti paftaları indirilemedi ({error}). Home Assistant'ın s3.amazonaws.com adresine erişebildiğini kontrol edin ve tekrar deneyin.",
+      "invalid_observer_height": "0 ile 500 m arasında bir gözlemci yüksekliği girin.",
       "invalid_relief_width": "1 ile 10 arasında bir rölyef çizgi kalınlığı girin.",
-      "invalid_site": "Gözlemci konumu veya yüksekliği izin verilen aralığın dışında.",
       "moon_incomplete": "Ay için hem azimut hem de yükseklik gerekir.",
       "tilt_without_moon": "Ay eğimi, Ay azimutunu ve yüksekliğini gerektirir.",
       "too_many_tiles": "Bu konum için {max_tiles} adetten fazla yükselti paftası gerekiyor: kutuplara yakın bölgeler desteklenmiyor."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Zemin rakımı"
+      },
       "moon_ridge_elevation": {
         "name": "Ay yönünde sırt yüksekliği"
+      },
+      "observer_altitude": {
+        "name": "Gözlemci rakımı"
       },
       "ridge_rise": {
         "name": "Sırttan doğuş"

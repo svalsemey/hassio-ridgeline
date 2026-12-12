@@ -3,51 +3,65 @@
   "config": {
     "step": {
       "user": {
-        "title": "Observatør og kilder",
-        "description": "Ridgeline tegner relieffet set fra denne placering, med solen og månen fra kildeentiteterne. Højdefliserne inden for {radius_km} km (op til {max_tiles} filer på ca. 26 MB hver, når de er pakket ud) downloades én gang efter dette trin og gemmes i Home Assistants cachemappe.",
+        "title": "Observatørens placering",
+        "description": "Ridgeline tegner relieffet set fra denne placering. Højdefliserne inden for {radius_km} km (op til {max_tiles} filer på ca. 26 MB hver, når de er pakket ud) downloades én gang efter dette trin og gemmes i Home Assistants cachemappe. Derefter aflæses terrænets højde på placeringen fra dem.",
         "data": {
-          "location": "Observatørens placering",
-          "observer_height": "Observatørens højde",
-          "sun_azimuth_entity": "Solens azimut",
-          "sun_elevation_entity": "Solens højde",
-          "moon_azimuth_entity": "Månens azimut",
-          "moon_elevation_entity": "Månens højde",
-          "moon_tilt_entity": "Månens hældning"
+          "location": "Observatørens placering"
         },
         "data_description": {
-          "location": "Punktet, hvorfra panoramaet ses; som standard Home Assistants placering.",
-          "observer_height": "Øjenhøjde over jorden på denne placering, f.eks. 5 m på en altan på første sal.",
-          "sun_azimuth_entity": "Entitet, der angiver solens azimut i grader med uret fra nord, f.eks. sensoren \"Solens azimut\" fra integrationen Sol, der som standard er deaktiveret: aktivér den først på enhedssiden for Sol.",
-          "sun_elevation_entity": "Entitet, der angiver solens tilsyneladende højde i grader over horisonten, f.eks. sensoren \"Solhøjde\" fra integrationen Sol, der som standard er deaktiveret: aktivér den først på enhedssiden for Sol.",
-          "moon_azimuth_entity": "Valgfri entitet, der angiver månens azimut i grader med uret fra nord. Kræver månens højde.",
-          "moon_elevation_entity": "Valgfri entitet, der angiver månens tilsyneladende højde i grader over horisonten. Kræver månens azimut.",
-          "moon_tilt_entity": "Valgfri entitet, der angiver hældningen af billedet af månefasen i grader, f.eks. sensoren \"Hældning\" fra Moon Astro. Uden den beregnes retningen af den oplyste rand ud fra solens og månens positioner. Kræver månens azimut og højde."
+          "location": "Punktet, hvorfra panoramaet ses; som standard Home Assistants placering."
         }
       },
       "reconfigure": {
-        "title": "Skift observatør eller kilder",
-        "description": "Ved en ny placering downloades dens højdefliser (op til {max_tiles} filer), og ved en ny placering eller observatørhøjde beregnes relieffet igen. Entiteterne bevares.",
+        "title": "Skift observatørens placering",
+        "description": "Ved en ny placering downloades dens højdefliser (op til {max_tiles} filer), og relieffet beregnes igen. De næste trin viser observatørhøjden og kildeentiteterne, som bevares, medmindre du ændrer dem.",
         "data": {
-          "location": "Observatørens placering",
-          "observer_height": "Observatørens højde",
-          "sun_azimuth_entity": "Solens azimut",
-          "sun_elevation_entity": "Solens højde",
-          "moon_azimuth_entity": "Månens azimut",
-          "moon_elevation_entity": "Månens højde",
-          "moon_tilt_entity": "Månens hældning"
+          "location": "Observatørens placering"
         },
         "data_description": {
-          "location": "Punktet, hvorfra panoramaet ses.",
-          "observer_height": "Øjenhøjde over jorden på denne placering, f.eks. 5 m på en altan på første sal.",
-          "sun_azimuth_entity": "Entitet, der angiver solens azimut i grader med uret fra nord, f.eks. sensoren \"Solens azimut\" fra integrationen Sol, der som standard er deaktiveret: aktivér den først på enhedssiden for Sol.",
-          "sun_elevation_entity": "Entitet, der angiver solens tilsyneladende højde i grader over horisonten, f.eks. sensoren \"Solhøjde\" fra integrationen Sol, der som standard er deaktiveret: aktivér den først på enhedssiden for Sol.",
-          "moon_azimuth_entity": "Valgfri entitet, der angiver månens azimut i grader med uret fra nord. Kræver månens højde; ryd begge felter for at fjerne månen.",
-          "moon_elevation_entity": "Valgfri entitet, der angiver månens tilsyneladende højde i grader over horisonten. Kræver månens azimut.",
-          "moon_tilt_entity": "Valgfri entitet, der angiver hældningen af billedet af månefasen i grader, f.eks. sensoren \"Hældning\" fra Moon Astro. Uden den beregnes retningen af den oplyste rand ud fra solens og månens positioner. Kræver månens azimut og højde."
+          "location": "Punktet, hvorfra panoramaet ses."
         }
       },
       "download": {
         "title": "Højdedata"
+      },
+      "observer": {
+        "title": "Observatørens højde",
+        "description": "Ifølge højdedataene ligger terrænet på denne placering **{ground} m** over havet. Angiv højden af dine øjne over dette terræn. Hvis denne højde afviger mere end nogle få titals meter fra stedets kendte højde, uden for en top eller en klippe, er placeringen sandsynligvis forkert: Luk denne dialog, og start forfra.",
+        "data": {
+          "observer_height": "Observatørens højde"
+        },
+        "data_description": {
+          "observer_height": "Øjenhøjde over jorden på denne placering, f.eks. 5 m på en altan på første sal."
+        }
+      },
+      "observer_without_data": {
+        "title": "Observatørens højde",
+        "description": "Højdedataene har ingen værdi på denne placering: Relieffet bygger på den højde, der er angivet i Home Assistants generelle indstillinger, **{ground} m**. Angiv højden af dine øjne over dette terræn.",
+        "data": {
+          "observer_height": "Observatørens højde"
+        },
+        "data_description": {
+          "observer_height": "Øjenhøjde over jorden på denne placering, f.eks. 5 m på en altan på første sal."
+        }
+      },
+      "sources": {
+        "title": "Sol og måne",
+        "description": "Solen og månen placeres på panoramaet ved hjælp af entiteter, der angiver deres azimut og højde i grader.\n\nMånen er valgfri: Lad dens tre felter være tomme for kun at tegne solen. Dens azimut og højde hører sammen, og dens hældning kræver begge. Integrationen [Moon Astro]({moon_astro_url}) leverer disse sensorer. Hvis den ikke er installeret endnu, kan månen tilføjes senere ved at omkonfigurere Ridgeline-posten.",
+        "data": {
+          "sun_azimuth_entity": "Solens azimut",
+          "sun_elevation_entity": "Solens højde",
+          "moon_azimuth_entity": "Månens azimut",
+          "moon_elevation_entity": "Månens højde",
+          "moon_tilt_entity": "Månens hældning"
+        },
+        "data_description": {
+          "sun_azimuth_entity": "Entitet, der angiver solens azimut i grader med uret fra nord, f.eks. sensoren \"Solens azimut\" fra integrationen Sol, der som standard er deaktiveret: aktivér den først på enhedssiden for Sol.",
+          "sun_elevation_entity": "Entitet, der angiver solens tilsyneladende højde i grader over horisonten, f.eks. sensoren \"Solhøjde\" fra integrationen Sol, der som standard er deaktiveret: aktivér den først på enhedssiden for Sol.",
+          "moon_azimuth_entity": "Entitet, der angiver månens azimut i grader med uret fra nord.",
+          "moon_elevation_entity": "Entitet, der angiver månens tilsyneladende højde i grader over horisonten.",
+          "moon_tilt_entity": "Entitet, der angiver hældningen af billedet af månefasen i grader, f.eks. sensoren \"Hældning\" fra Moon Astro. Uden den beregnes retningen af den oplyste rand ud fra solens og månens positioner."
+        }
       },
       "appearance": {
         "title": "Udseende",
@@ -85,8 +99,8 @@
     },
     "error": {
       "download_failed": "Højdefliserne kunne ikke downloades ({error}). Kontrollér, at Home Assistant kan nå s3.amazonaws.com, og prøv igen.",
+      "invalid_observer_height": "Angiv en observatørhøjde fra 0 til 500 m.",
       "invalid_relief_width": "Angiv en stregtykkelse for relieffet fra 1 til 10.",
-      "invalid_site": "Observatørens placering eller højde er uden for det tilladte område.",
       "moon_incomplete": "Månen kræver både sin azimut og sin højde.",
       "tilt_without_moon": "Månens hældning kræver månens azimut og højde.",
       "too_many_tiles": "Denne placering kræver mere end {max_tiles} højdefliser: områder tæt på polerne understøttes ikke."
@@ -165,8 +179,14 @@
       }
     },
     "sensor": {
+      "ground_altitude": {
+        "name": "Terrænhøjde"
+      },
       "moon_ridge_elevation": {
         "name": "Kamhøjde mod månen"
+      },
+      "observer_altitude": {
+        "name": "Observatørens højde over havet"
       },
       "ridge_rise": {
         "name": "Opgang over kammen"
