@@ -151,9 +151,10 @@ jobs:
           ls -lh dist
           sha256sum "dist/${ZIP_NAME}"
 
+      # Only attaches the zip: a release published from GitHub keeps its
+      # notes, which generate_release_notes would replace.
       - name: Create/Update GitHub Release with asset
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: dist/${{ env.ZIP_NAME }}
-          generate_release_notes: true
           fail_on_unmatched_files: true
