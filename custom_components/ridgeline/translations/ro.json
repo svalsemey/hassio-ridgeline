@@ -216,10 +216,10 @@
         "name": "Înclinarea lunii"
       },
       "moon_x_position": {
-        "name": "Poziția X a lunii"
+        "name": "Poziția X a lunii pe imagine"
       },
       "moon_y_position": {
-        "name": "Poziția Y a lunii"
+        "name": "Poziția Y a lunii pe imagine"
       },
       "observer_altitude": {
         "name": "Altitudinea observatorului"
@@ -237,10 +237,10 @@
         "name": "Elevația crestei spre soare"
       },
       "sun_x_position": {
-        "name": "Poziția X a soarelui"
+        "name": "Poziția X a soarelui pe imagine"
       },
       "sun_y_position": {
-        "name": "Poziția Y a soarelui"
+        "name": "Poziția Y a soarelui pe imagine"
       }
     }
   },

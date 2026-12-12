@@ -216,10 +216,10 @@
         "name": "Nagib Lune"
       },
       "moon_x_position": {
-        "name": "Položaj X Lune"
+        "name": "Položaj X Lune na sliki"
       },
       "moon_y_position": {
-        "name": "Položaj Y Lune"
+        "name": "Položaj Y Lune na sliki"
       },
       "observer_altitude": {
         "name": "Nadmorska višina opazovalca"
@@ -237,10 +237,10 @@
         "name": "Višina grebena v smeri Sonca"
       },
       "sun_x_position": {
-        "name": "Položaj X Sonca"
+        "name": "Položaj X Sonca na sliki"
       },
       "sun_y_position": {
-        "name": "Položaj Y Sonca"
+        "name": "Položaj Y Sonca na sliki"
       }
     }
   },

@@ -216,10 +216,10 @@
         "name": "Nachylenie Księżyca"
       },
       "moon_x_position": {
-        "name": "Położenie X Księżyca"
+        "name": "Położenie X Księżyca na obrazie"
       },
       "moon_y_position": {
-        "name": "Położenie Y Księżyca"
+        "name": "Położenie Y Księżyca na obrazie"
       },
       "observer_altitude": {
         "name": "Wysokość obserwatora nad poziomem morza"
@@ -237,10 +237,10 @@
         "name": "Wysokość grzbietu w kierunku Słońca"
       },
       "sun_x_position": {
-        "name": "Położenie X Słońca"
+        "name": "Położenie X Słońca na obrazie"
       },
       "sun_y_position": {
-        "name": "Położenie Y Słońca"
+        "name": "Położenie Y Słońca na obrazie"
       }
     }
   },

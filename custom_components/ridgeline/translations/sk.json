@@ -216,10 +216,10 @@
         "name": "Náklon Mesiaca"
       },
       "moon_x_position": {
-        "name": "Poloha X Mesiaca"
+        "name": "Poloha X Mesiaca na obrázku"
       },
       "moon_y_position": {
-        "name": "Poloha Y Mesiaca"
+        "name": "Poloha Y Mesiaca na obrázku"
       },
       "observer_altitude": {
         "name": "Nadmorská výška pozorovateľa"
@@ -237,10 +237,10 @@
         "name": "Výška hrebeňa v smere Slnka"
       },
       "sun_x_position": {
-        "name": "Poloha X Slnka"
+        "name": "Poloha X Slnka na obrázku"
       },
       "sun_y_position": {
-        "name": "Poloha Y Slnka"
+        "name": "Poloha Y Slnka na obrázku"
       }
     }
   },

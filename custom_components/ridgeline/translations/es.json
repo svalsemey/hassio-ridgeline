@@ -216,10 +216,10 @@
         "name": "Inclinación de la luna"
       },
       "moon_x_position": {
-        "name": "Posición X de la luna"
+        "name": "Posición X de la luna en la imagen"
       },
       "moon_y_position": {
-        "name": "Posición Y de la luna"
+        "name": "Posición Y de la luna en la imagen"
       },
       "observer_altitude": {
         "name": "Altitud del observador"
@@ -237,10 +237,10 @@
         "name": "Elevación de la cresta hacia el sol"
       },
       "sun_x_position": {
-        "name": "Posición X del sol"
+        "name": "Posición X del sol en la imagen"
       },
       "sun_y_position": {
-        "name": "Posición Y del sol"
+        "name": "Posición Y del sol en la imagen"
       }
     }
   },

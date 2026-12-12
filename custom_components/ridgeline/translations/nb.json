@@ -216,10 +216,10 @@
         "name": "Månens helning"
       },
       "moon_x_position": {
-        "name": "Månens X-posisjon"
+        "name": "Månens X-posisjon på bildet"
       },
       "moon_y_position": {
-        "name": "Månens Y-posisjon"
+        "name": "Månens Y-posisjon på bildet"
       },
       "observer_altitude": {
         "name": "Observatørens høyde over havet"
@@ -237,10 +237,10 @@
         "name": "Kamhøyde mot solen"
       },
       "sun_x_position": {
-        "name": "Solens X-posisjon"
+        "name": "Solens X-posisjon på bildet"
       },
       "sun_y_position": {
-        "name": "Solens Y-posisjon"
+        "name": "Solens Y-posisjon på bildet"
       }
     }
   },

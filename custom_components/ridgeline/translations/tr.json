@@ -216,10 +216,10 @@
         "name": "Ay eğimi"
       },
       "moon_x_position": {
-        "name": "Ay X konumu"
+        "name": "Ayın görüntüdeki X konumu"
       },
       "moon_y_position": {
-        "name": "Ay Y konumu"
+        "name": "Ayın görüntüdeki Y konumu"
       },
       "observer_altitude": {
         "name": "Gözlemci rakımı"
@@ -237,10 +237,10 @@
         "name": "Güneş yönünde sırt yüksekliği"
       },
       "sun_x_position": {
-        "name": "Güneş X konumu"
+        "name": "Güneşin görüntüdeki X konumu"
       },
       "sun_y_position": {
-        "name": "Güneş Y konumu"
+        "name": "Güneşin görüntüdeki Y konumu"
       }
     }
   },

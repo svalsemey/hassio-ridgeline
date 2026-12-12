@@ -64,9 +64,9 @@ The integration draws the sun and the moon itself, but either can be left out of
 ### Before you start
 
 1. In the options of the entry (Settings → Devices & services → Ridgeline → **Configure**), turn off **Show the sun**, **Show the moon** or both, for the bodies you replace. Keep the **Size of the sun and the moon** you want: the masking sensors refer to it.
-2. Enable the sensors the cards use, disabled by default: in Settings → Devices & services → Entities, search for *Ridgeline*, then open *Sun X position*, *Sun Y position* and *Sun masking*, and for the moon *Moon X position*, *Moon Y position*, *Moon masking* and *Moon tilt*, select ⚙ and turn on **Enabled**. They get their first value within a minute.
+2. Enable the sensors the cards use, disabled by default: in Settings → Devices & services → Entities, search for *Ridgeline*, then open *Sun X position on the image*, *Sun Y position on the image* and *Sun masking*, and for the moon *Moon X position on the image*, *Moon Y position on the image*, *Moon masking* and *Moon tilt*, select ⚙ and turn on **Enabled**. They get their first value within a minute.
 3. Install [card-mod](https://github.com/thomasloven/lovelace-card-mod) from the Marketplace (category *Dashboard*). A picture-elements card places its elements at fixed positions only; card-mod lets each element read its position from the sensors, through a template rendered by Home Assistant.
-4. For the phase of the moon, set up the [Moon](https://www.home-assistant.io/integrations/moon/) integration, which provides `sensor.moon_phase`.
+4. For the phase of the moon, install [Moon Astro](https://github.com/svalsemey/hassio-moon-astro) from the Marketplace, which provides `sensor.moon_astro_phase` along with the azimuth, the elevation and the tilt of the moon that Ridgeline reads as sources: a single integration then feeds both Ridgeline and the cards. The [Moon](https://www.home-assistant.io/integrations/moon/) integration of Home Assistant also has a phase sensor, with the same states, but not the position of the moon.
 
 Each element of the cards below works the same way:
 
@@ -90,13 +90,13 @@ For another size, multiply these widths by the size divided by 5; for another fr
 Square pictures of your choice, with a transparent background and the body filling the square, such as PNG or SVG files:
 
 - `sun.png` for the sun;
-- one picture per phase of the moon, named after the states of `sensor.moon_phase`: `new_moon.png`, `waxing_crescent.png`, `first_quarter.png`, `waxing_gibbous.png`, `full_moon.png`, `waning_gibbous.png`, `last_quarter.png` and `waning_crescent.png`. The waxing phases must be lit on the right and the waning ones on the left, as moon pictures usually are; the *Moon tilt* sensor turns them as the moon stands in your sky, in the Southern Hemisphere too.
+- one picture per phase of the moon, named after the states of `sensor.moon_astro_phase`: `new_moon.png`, `waxing_crescent.png`, `first_quarter.png`, `waxing_gibbous.png`, `full_moon.png`, `waning_gibbous.png`, `last_quarter.png` and `waning_crescent.png`. The waxing phases must be lit on the right and the waning ones on the left, as moon pictures usually are; the *Moon tilt* sensor turns them as the moon stands in your sky, in the Southern Hemisphere too.
 
 Copy them into a `www/ridgeline` folder of the Home Assistant configuration folder, which serves them as `/local/ridgeline/…`; restart Home Assistant if the `www` folder did not exist before.
 
 - **Card image**: *Panorama*, stretched to the width of the card
-- **Sun**: an image element showing `sun.png`, 2.08% of the card wide, placed by *Sun X position* and *Sun Y position*, turned grey while *Sun visible* is off, letting taps through
-- **Moon**: an image element showing the picture of the current phase, 2.08% of the card wide, placed by *Moon X position* and *Moon Y position* and turned by *Moon tilt*, letting taps through
+- **Sun**: an image element showing `sun.png`, 2.08% of the card wide, placed by *Sun X position on the image* and *Sun Y position on the image*, turned grey while *Sun visible* is off, letting taps through
+- **Moon**: an image element showing the picture of the current phase, 2.08% of the card wide, placed by *Moon X position on the image* and *Moon Y position on the image* and turned by *Moon tilt*, letting taps through
 
 <details>
 <summary>Example YAML configuration</summary>
@@ -118,15 +118,15 @@ elements:
       pointer-events: none
     card_mod:
       style: |
-        {% set x = states('sensor.ridgeline_sun_x_position') %}
-        {% set y = states('sensor.ridgeline_sun_y_position') %}
+        {% set x = states('sensor.ridgeline_sun_x_position_on_the_image') %}
+        {% set y = states('sensor.ridgeline_sun_y_position_on_the_image') %}
         :host {
           display: {{ 'block' if is_number(x) and is_number(y) else 'none' }} !important;
           left: {{ x }}% !important;
           top: {{ y }}% !important;
         }
   - type: image
-    entity: sensor.moon_phase
+    entity: sensor.moon_astro_phase
     image: /local/ridgeline/full_moon.png
     state_image:
       new_moon: /local/ridgeline/new_moon.png
@@ -147,8 +147,8 @@ elements:
       pointer-events: none
     card_mod:
       style: |
-        {% set x = states('sensor.ridgeline_moon_x_position') %}
-        {% set y = states('sensor.ridgeline_moon_y_position') %}
+        {% set x = states('sensor.ridgeline_moon_x_position_on_the_image') %}
+        {% set y = states('sensor.ridgeline_moon_y_position_on_the_image') %}
         :host {
           display: {{ 'block' if is_number(x) and is_number(y) else 'none' }} !important;
           left: {{ x }}% !important;
@@ -165,11 +165,11 @@ The sun picture is linked to *Sun visible*: Home Assistant shows the picture of 
 
 ### Material Design icons
 
-The icons of Home Assistant, as on the rest of the dashboard: `mdi:white-balance-sunny` for the sun, orange while it clears the relief and grey behind it, and the icon of the current phase of `sensor.moon_phase` for the moon, in the secondary text color of the theme. An icon is sized by `--mdc-icon-size` rather than by its width: the card is declared as a container, so that `cqw`, one percent of the width of the card, sizes the icons like the image.
+The icons of Home Assistant, as on the rest of the dashboard: `mdi:white-balance-sunny` for the sun, orange while it clears the relief and grey behind it, and the icon of the current phase of `sensor.moon_astro_phase` for the moon, in the secondary text color of the theme. An icon is sized by `--mdc-icon-size` rather than by its width: the card is declared as a container, so that `cqw`, one percent of the width of the card, sizes the icons like the image.
 
 - **Card image**: *Panorama*, stretched to the width of the card, declared as a container
-- **Sun**: an icon element showing `mdi:white-balance-sunny`, 2.27% of the card wide, placed by *Sun X position* and *Sun Y position*, colored by *Sun visible*
-- **Moon**: a state icon element showing the icon of `sensor.moon_phase`, 2.5% of the card wide, placed by *Moon X position* and *Moon Y position* and turned by *Moon tilt*
+- **Sun**: an icon element showing `mdi:white-balance-sunny`, 2.27% of the card wide, placed by *Sun X position on the image* and *Sun Y position on the image*, colored by *Sun visible*
+- **Moon**: a state icon element showing the icon of `sensor.moon_astro_phase`, 2.5% of the card wide, placed by *Moon X position on the image* and *Moon Y position on the image* and turned by *Moon tilt*
 
 <details>
 <summary>Example YAML configuration</summary>
@@ -191,8 +191,8 @@ elements:
       action: none
     card_mod:
       style: |
-        {% set x = states('sensor.ridgeline_sun_x_position') %}
-        {% set y = states('sensor.ridgeline_sun_y_position') %}
+        {% set x = states('sensor.ridgeline_sun_x_position_on_the_image') %}
+        {% set y = states('sensor.ridgeline_sun_y_position_on_the_image') %}
         :host {
           display: {{ 'flex' if is_number(x) and is_number(y) else 'none' }} !important;
           left: {{ x }}% !important;
@@ -203,7 +203,7 @@ elements:
           color: {{ '#F9A825' if is_state('binary_sensor.ridgeline_sun_visible', 'on') else '#9E9E9E' }};
         }
   - type: state-icon
-    entity: sensor.moon_phase
+    entity: sensor.moon_astro_phase
     state_color: false
     tap_action:
       action: none
@@ -211,8 +211,8 @@ elements:
       action: none
     card_mod:
       style: |
-        {% set x = states('sensor.ridgeline_moon_x_position') %}
-        {% set y = states('sensor.ridgeline_moon_y_position') %}
+        {% set x = states('sensor.ridgeline_moon_x_position_on_the_image') %}
+        {% set y = states('sensor.ridgeline_moon_y_position_on_the_image') %}
         :host {
           display: {{ 'flex' if is_number(x) and is_number(y) else 'none' }} !important;
           left: {{ x }}% !important;
@@ -261,8 +261,8 @@ elements:
       pointer-events: none
     card_mod:
       style: |
-        {% set x = states('sensor.ridgeline_sun_x_position') %}
-        {% set y = states('sensor.ridgeline_sun_y_position') %}
+        {% set x = states('sensor.ridgeline_sun_x_position_on_the_image') %}
+        {% set y = states('sensor.ridgeline_sun_y_position_on_the_image') %}
         :host {
           display: {{ 'block' if is_number(x) and is_number(y) else 'none' }} !important;
           left: {{ x }}% !important;
@@ -281,8 +281,8 @@ elements:
       pointer-events: none
     card_mod:
       style: |
-        {% set x = states('sensor.ridgeline_sun_x_position') %}
-        {% set y = states('sensor.ridgeline_sun_y_position') %}
+        {% set x = states('sensor.ridgeline_sun_x_position_on_the_image') %}
+        {% set y = states('sensor.ridgeline_sun_y_position_on_the_image') %}
         :host {
           display: {{ 'block' if is_number(x) and is_number(y) else 'none' }} !important;
           left: {{ x }}% !important;
@@ -290,7 +290,7 @@ elements:
           clip-path: inset(0 0 {{ states('sensor.ridgeline_sun_masking') | float(0) }}% 0);
         }
   - type: image
-    entity: sensor.moon_phase
+    entity: sensor.moon_astro_phase
     image: /local/ridgeline/full_moon.png
     state_image:
       new_moon: /local/ridgeline/new_moon.png
@@ -312,8 +312,8 @@ elements:
       pointer-events: none
     card_mod:
       style: |
-        {% set x = states('sensor.ridgeline_moon_x_position') %}
-        {% set y = states('sensor.ridgeline_moon_y_position') %}
+        {% set x = states('sensor.ridgeline_moon_x_position_on_the_image') %}
+        {% set y = states('sensor.ridgeline_moon_y_position_on_the_image') %}
         :host {
           display: {{ 'block' if is_number(x) and is_number(y) else 'none' }} !important;
           left: {{ x }}% !important;
@@ -323,7 +323,7 @@ elements:
           rotate: {{ states('sensor.ridgeline_moon_tilt') | float(0) }}deg;
         }
   - type: image
-    entity: sensor.moon_phase
+    entity: sensor.moon_astro_phase
     image: /local/ridgeline/full_moon.png
     state_image:
       new_moon: /local/ridgeline/new_moon.png
@@ -344,8 +344,8 @@ elements:
       pointer-events: none
     card_mod:
       style: |
-        {% set x = states('sensor.ridgeline_moon_x_position') %}
-        {% set y = states('sensor.ridgeline_moon_y_position') %}
+        {% set x = states('sensor.ridgeline_moon_x_position_on_the_image') %}
+        {% set y = states('sensor.ridgeline_moon_y_position_on_the_image') %}
         :host {
           display: {{ 'block' if is_number(x) and is_number(y) else 'none' }} !important;
           left: {{ x }}% !important;
@@ -368,13 +368,13 @@ The Material Design icons leave a margin around their drawing, which the clip mu
 
 ## Make the drawn sun and moon tappable
 
-With the sun and the moon drawn by the integration, invisible frames laid over them make them tappable: a tap on the sun opens the dialog of *Sun visible*, with its history, and a tap on the moon the one of *Moon visible*. Each frame is an image element showing a transparent pixel, placed by the position sensors like an icon. Enable *Sun X position*, *Sun Y position*, *Moon X position* and *Moon Y position* and install card-mod first (see [Before you start](#before-you-start)).
+With the sun and the moon drawn by the integration, invisible frames laid over them make them tappable: a tap on the sun opens the dialog of *Sun visible*, with its history, and a tap on the moon the one of *Moon visible*. Each frame is an image element showing a transparent pixel, placed by the position sensors like an icon. Enable *Sun X position on the image*, *Sun Y position on the image*, *Moon X position on the image* and *Moon Y position on the image* and install card-mod first (see [Before you start](#before-you-start)).
 
 The frames are 1.5 times as wide as the bodies, 3.13% of the card for the default frame and size: the drawn bodies grow 1.5 times on images rendered narrower than 900 px, and a larger frame is easier to tap. The sun and the moon, 5° wide, would leave frames about 12 px wide on a phone 400 px wide, too narrow for a finger: their width, `max(3.13%, 32px)`, keeps them at 3.13% of the card but never narrower than 32 px. The frames are invisible, so a frame wider than its body only widens the area catching the taps around it. Any other action fits, such as `navigate` to another dashboard or `perform-action`.
 
 - **Card image**: *Panorama*, stretched to the width of the card
-- **Sun frame**: a transparent image element, 3.13% of the card wide and at least 32 px, placed by *Sun X position* and *Sun Y position*, opening *Sun visible* when tapped
-- **Moon frame**: a transparent image element, 3.13% of the card wide and at least 32 px, placed by *Moon X position* and *Moon Y position*, opening *Moon visible* when tapped
+- **Sun frame**: a transparent image element, 3.13% of the card wide and at least 32 px, placed by *Sun X position on the image* and *Sun Y position on the image*, opening *Sun visible* when tapped
+- **Moon frame**: a transparent image element, 3.13% of the card wide and at least 32 px, placed by *Moon X position on the image* and *Moon Y position on the image*, opening *Moon visible* when tapped
 
 <details>
 <summary>Example YAML configuration</summary>
@@ -395,8 +395,8 @@ elements:
       width: max(3.13%, 32px)
     card_mod:
       style: |
-        {% set x = states('sensor.ridgeline_sun_x_position') %}
-        {% set y = states('sensor.ridgeline_sun_y_position') %}
+        {% set x = states('sensor.ridgeline_sun_x_position_on_the_image') %}
+        {% set y = states('sensor.ridgeline_sun_y_position_on_the_image') %}
         :host {
           display: {{ 'block' if is_number(x) and is_number(y) else 'none' }} !important;
           left: {{ x }}% !important;
@@ -414,8 +414,8 @@ elements:
       width: max(3.13%, 32px)
     card_mod:
       style: |
-        {% set x = states('sensor.ridgeline_moon_x_position') %}
-        {% set y = states('sensor.ridgeline_moon_y_position') %}
+        {% set x = states('sensor.ridgeline_moon_x_position_on_the_image') %}
+        {% set y = states('sensor.ridgeline_moon_y_position_on_the_image') %}
         :host {
           display: {{ 'block' if is_number(x) and is_number(y) else 'none' }} !important;
           left: {{ x }}% !important;

@@ -216,10 +216,10 @@
         "name": "Moon tilt"
       },
       "moon_x_position": {
-        "name": "Moon X position"
+        "name": "Moon X position on the image"
       },
       "moon_y_position": {
-        "name": "Moon Y position"
+        "name": "Moon Y position on the image"
       },
       "observer_altitude": {
         "name": "Observer altitude"
@@ -237,10 +237,10 @@
         "name": "Ridge elevation toward the sun"
       },
       "sun_x_position": {
-        "name": "Sun X position"
+        "name": "Sun X position on the image"
       },
       "sun_y_position": {
-        "name": "Sun Y position"
+        "name": "Sun Y position on the image"
       }
     }
   },

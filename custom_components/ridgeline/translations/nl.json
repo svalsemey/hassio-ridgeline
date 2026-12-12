@@ -216,10 +216,10 @@
         "name": "Kanteling van de maan"
       },
       "moon_x_position": {
-        "name": "X-positie van de maan"
+        "name": "X-positie van de maan op de afbeelding"
       },
       "moon_y_position": {
-        "name": "Y-positie van de maan"
+        "name": "Y-positie van de maan op de afbeelding"
       },
       "observer_altitude": {
         "name": "Hoogte van de waarnemer boven zeeniveau"
@@ -237,10 +237,10 @@
         "name": "Kamhoogte richting zon"
       },
       "sun_x_position": {
-        "name": "X-positie van de zon"
+        "name": "X-positie van de zon op de afbeelding"
       },
       "sun_y_position": {
-        "name": "Y-positie van de zon"
+        "name": "Y-positie van de zon op de afbeelding"
       }
     }
   },

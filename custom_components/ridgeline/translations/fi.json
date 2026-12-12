@@ -216,10 +216,10 @@
         "name": "Kuun kallistus"
       },
       "moon_x_position": {
-        "name": "Kuun X-sijainti"
+        "name": "Kuun X-sijainti kuvassa"
       },
       "moon_y_position": {
-        "name": "Kuun Y-sijainti"
+        "name": "Kuun Y-sijainti kuvassa"
       },
       "observer_altitude": {
         "name": "Havainnoijan korkeus merenpinnasta"
@@ -237,10 +237,10 @@
         "name": "Harjanteen korkeuskulma auringon suunnassa"
       },
       "sun_x_position": {
-        "name": "Auringon X-sijainti"
+        "name": "Auringon X-sijainti kuvassa"
       },
       "sun_y_position": {
-        "name": "Auringon Y-sijainti"
+        "name": "Auringon Y-sijainti kuvassa"
       }
     }
   },

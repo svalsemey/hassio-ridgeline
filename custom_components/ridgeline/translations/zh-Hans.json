@@ -216,10 +216,10 @@
         "name": "月亮倾斜角"
       },
       "moon_x_position": {
-        "name": "月亮 X 位置"
+        "name": "月亮在图像上的 X 位置"
       },
       "moon_y_position": {
-        "name": "月亮 Y 位置"
+        "name": "月亮在图像上的 Y 位置"
       },
       "observer_altitude": {
         "name": "观测者海拔"
@@ -237,10 +237,10 @@
         "name": "太阳方向的山脊高度角"
       },
       "sun_x_position": {
-        "name": "太阳 X 位置"
+        "name": "太阳在图像上的 X 位置"
       },
       "sun_y_position": {
-        "name": "太阳 Y 位置"
+        "name": "太阳在图像上的 Y 位置"
       }
     }
   },

@@ -36,11 +36,11 @@ OBSERVER = "sensor.ridgeline_observer_altitude"
 # Position, masking and tilt sensors of the icons laid over the pictures, by
 # body and field of its marker.
 MARKERS = {
-    ("sun", "x"): "sensor.ridgeline_sun_x_position",
-    ("sun", "y"): "sensor.ridgeline_sun_y_position",
+    ("sun", "x"): "sensor.ridgeline_sun_x_position_on_the_image",
+    ("sun", "y"): "sensor.ridgeline_sun_y_position_on_the_image",
     ("sun", "masking"): "sensor.ridgeline_sun_masking",
-    ("moon", "x"): "sensor.ridgeline_moon_x_position",
-    ("moon", "y"): "sensor.ridgeline_moon_y_position",
+    ("moon", "x"): "sensor.ridgeline_moon_x_position_on_the_image",
+    ("moon", "y"): "sensor.ridgeline_moon_y_position_on_the_image",
     ("moon", "masking"): "sensor.ridgeline_moon_masking",
     ("moon", "tilt"): "sensor.ridgeline_moon_tilt",
 }

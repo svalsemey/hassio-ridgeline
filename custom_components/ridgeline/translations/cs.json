@@ -216,10 +216,10 @@
         "name": "Náklon Měsíce"
       },
       "moon_x_position": {
-        "name": "Poloha X Měsíce"
+        "name": "Poloha X Měsíce na obrázku"
       },
       "moon_y_position": {
-        "name": "Poloha Y Měsíce"
+        "name": "Poloha Y Měsíce na obrázku"
       },
       "observer_altitude": {
         "name": "Nadmořská výška pozorovatele"
@@ -237,10 +237,10 @@
         "name": "Výška hřebene ve směru Slunce"
       },
       "sun_x_position": {
-        "name": "Poloha X Slunce"
+        "name": "Poloha X Slunce na obrázku"
       },
       "sun_y_position": {
-        "name": "Poloha Y Slunce"
+        "name": "Poloha Y Slunce na obrázku"
       }
     }
   },

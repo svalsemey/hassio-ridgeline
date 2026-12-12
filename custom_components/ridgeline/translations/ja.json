@@ -216,10 +216,10 @@
         "name": "月の傾き"
       },
       "moon_x_position": {
-        "name": "月の X 位置"
+        "name": "画像上の月の X 位置"
       },
       "moon_y_position": {
-        "name": "月の Y 位置"
+        "name": "画像上の月の Y 位置"
       },
       "observer_altitude": {
         "name": "観測者の標高"
@@ -237,10 +237,10 @@
         "name": "太陽方向の稜線の高度角"
       },
       "sun_x_position": {
-        "name": "太陽の X 位置"
+        "name": "画像上の太陽の X 位置"
       },
       "sun_y_position": {
-        "name": "太陽の Y 位置"
+        "name": "画像上の太陽の Y 位置"
       }
     }
   },

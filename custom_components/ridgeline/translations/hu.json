@@ -216,10 +216,10 @@
         "name": "Hold dőlésszöge"
       },
       "moon_x_position": {
-        "name": "A Hold X pozíciója"
+        "name": "A Hold X pozíciója a képen"
       },
       "moon_y_position": {
-        "name": "A Hold Y pozíciója"
+        "name": "A Hold Y pozíciója a képen"
       },
       "observer_altitude": {
         "name": "Megfigyelő tengerszint feletti magassága"
@@ -237,10 +237,10 @@
         "name": "Gerinc magassága a Nap irányában"
       },
       "sun_x_position": {
-        "name": "A Nap X pozíciója"
+        "name": "A Nap X pozíciója a képen"
       },
       "sun_y_position": {
-        "name": "A Nap Y pozíciója"
+        "name": "A Nap Y pozíciója a képen"
       }
     }
   },

@@ -55,6 +55,7 @@ Ready-to-use cards and automations are given in [Examples](#examples).
 - Sensors placing the sun and the moon on the images, disabled by default: their position in percent of the images, the share hidden behind the ridge and the tilt of a moon phase picture, to lay icons of your own over the images or make the drawn sun and moon tappable (see [Dashboard examples](https://github.com/svalsemey/hassio-ridgeline/blob/main/docs/dashboards.md)).
 - Binary sensors: sun visible and moon visible above the relief.
 - Config flow in successive dialogs: the location, a progress bar while the elevation tiles download, the observer height with the altitude of the ground found there, the sun and moon entities, then the appearance of the images; reconfiguration through the same dialogs, and options for the frame, the appearance and a visibility margin for the binary sensors.
+- No position computed twice: the current sun and moon come from the entities that already compute them for the rest of Home Assistant, so the images, the sensors, the dashboards and the automations always agree (see [Sources of the sun and the moon](#sources-of-the-sun-and-the-moon)).
 - Source entities followed when they are renamed in Home Assistant.
 - Computed locally: the tiles are downloaded once and cached, and the relief is computed once per location and frame, then stored.
 - Diagnostics download with the location rounded to about 11 km, and repair issues for a missing or disabled source entity or a failed relief computation.
@@ -67,7 +68,7 @@ Ready-to-use cards and automations are given in [Examples](#examples).
 - Python 3.14+ (required by Home Assistant)
 - numpy >=2.0 (installed automatically by Home Assistant)
 - Entities publishing the azimuth and the elevation of the sun, as sensors, input numbers or numbers: the *Solar azimuth* and *Solar elevation* sensors of the [Sun](https://www.home-assistant.io/integrations/sun/) integration are the natural choice. They are disabled by default: enable them on the *Sun* device page (Settings → Devices & services → Sun).
-- Optionally, entities publishing the azimuth, the elevation and the tilt of the moon, such as the sensors of [Moon Astro](https://github.com/svalsemey/hassio-moon-astro).
+- Optionally, entities publishing the azimuth, the elevation and the tilt of the moon: [Moon Astro](https://github.com/svalsemey/hassio-moon-astro) provides all three, enabled by default, along with the phase used by the [dashboard examples](https://github.com/svalsemey/hassio-ridgeline/blob/main/docs/dashboards.md). The [Moon](https://www.home-assistant.io/integrations/moon/) integration of Home Assistant only provides the phase, not the position of the moon.
 - Internet access to Amazon S3 for the first download of the elevation tiles, and disk space to keep them (see [Known limitations](#known-limitations)).
 
 <!-- ha-marketplace:exclude-start -->
@@ -107,7 +108,7 @@ Step overview:
    - **Observer height**: height of the eyes above this ground, from 0 to 500 m, 2 m by default. Raise it for an upper floor or a terrace: the higher the observer, the more relief shows above the nearby slopes.
 4. Sun and moon
    - **Sun azimuth** and **Sun elevation** (required): degrees from north clockwise, and apparent elevation in degrees, such as `sensor.sun_solar_azimuth` and `sensor.sun_solar_elevation`.
-   - The moon is optional, as the dialog says before its fields: leave them empty to draw the sun alone. The [Moon Astro](https://github.com/svalsemey/hassio-moon-astro) integration provides the three moon sensors; if it is not installed yet, add the moon later with **Reconfigure**.
+   - The moon is optional, as the dialog says before its fields: leave them empty to draw the sun alone. The [Moon Astro](https://github.com/svalsemey/hassio-moon-astro) integration provides the three moon sensors, `sensor.moon_astro_azimuth`, `sensor.moon_astro_elevation` and `sensor.moon_astro_tilt`; if it is not installed yet, add the moon later with **Reconfigure**.
    - **Moon azimuth** and **Moon elevation** (both or none): without them, the moon, its sensor and its binary sensor are left out, and a reconfiguration clearing them removes these entities.
    - **Moon tilt** (requires the moon azimuth and elevation): clockwise rotation of a phase picture lit on the right while the moon waxes, as published by the *Tilt* sensor of Moon Astro. It is redundant: the orientation of the lit side is computed from the positions of the sun and the moon, and the tilt entity, when configured, takes precedence.
 5. Appearance
@@ -117,12 +118,21 @@ Step overview:
 
 Errors are reported in the dialogs so the input can be corrected: a location needing too many tiles (see [Known limitations](#known-limitations)), a failed download, an observer height out of range, a moon azimuth without elevation or the reverse, a moon tilt without the moon position. The flow aborts when an entry already exists for the same location, including one created by another flow during the later steps.
 
-The [Sun](https://www.home-assistant.io/integrations/sun/) integration computes the position of the sun for the home location of Home Assistant: keep the Ridgeline location close to it. A few kilometers make no visible difference.
-
 Afterwards:
 - **Reconfigure**: change the location, the observer height or the source entities, through the same dialogs pre-filled with the current values: the location, the download of the missing tiles, the observer height with the ground altitude, then the sun and the moon. The entry is reloaded once the last dialog is submitted; a new location or observer height recomputes the relief.
 - **Configure**: change the [options](#options); the entry is reloaded.
 - **Download diagnostics**: available on the integration entry (see [Security and privacy](#security-and-privacy)).
+
+### Sources of the sun and the moon
+
+> [!IMPORTANT]
+> Ridgeline never computes the current position of the sun or of the moon: it reads it from the source entities, which already compute it for the rest of Home Assistant, and places it against the relief. A system needs a single azimuth and a single elevation for each body, shared by Ridgeline, the dashboards and the automations, which never disagree: the sun drawn on the image, *Sun visible* and an automation reading the same elevation all see the sun at the same place.
+
+- With the [Sun](https://www.home-assistant.io/integrations/sun/) integration and [Moon Astro](https://github.com/svalsemey/hassio-moon-astro) as sources, each position is computed once, by these integrations. Do not add template sensors or another integration recomputing the same positions for Ridgeline: they would only bring values slightly different from those of the rest of the system.
+- Several Ridgeline entries at home, such as two frames a few meters apart (see [Known limitations](#known-limitations)), share the same source entities: the sun and the moon stand at the same place in their sky.
+- Only a Ridgeline far from home, such as a holiday home, needs sources of its own, computed for its location. The Sun integration computes for the home location of Home Assistant, and Moon Astro for the single location of its entry, the home location by default: keep each Ridgeline location within a few kilometers of the location of its sources, which makes no visible difference; farther away, the sun and the moon move by about 1° every 100 km.
+- The integration only computes what the sources cannot give: the positions of the sun and the moon at the other times of the day, for the course of the sun and the ridge rise and ridge set times. It does so once per local day, in a fraction of a second in the background (see [Data updates](#data-updates)), and the current sun and moon, their sensors and the binary sensors keep following the sources.
+- The orientation of the lit side of the moon comes from the positions of the sun and the moon read from the sources, or from the tilt entity when configured: nothing more is computed for it.
 
 ### Options
 
@@ -151,17 +161,17 @@ The entities belong to a service device named after the entry (*Ridgeline* by de
 | Ridge elevation toward the moon | `sensor.ridgeline_ridge_elevation_toward_the_moon` | Apparent elevation of the relief at the azimuth of the moon, in degrees (with the moon sources only) | No |
 | Ground altitude | `sensor.ridgeline_ground_altitude` | Altitude of the ground at the location in the elevation data, before the observer height, in meters (diagnostic) | No |
 | Observer altitude | `sensor.ridgeline_observer_altitude` | Altitude of the eyes the relief is seen from, the ground altitude plus the observer height, in meters (diagnostic) | No |
-| Sun X position | `sensor.ridgeline_sun_x_position` | Centre of the sun on the images, in percent of their width from the left edge | Yes |
-| Sun Y position | `sensor.ridgeline_sun_y_position` | Centre of the sun on the images, in percent of their height from the top edge | Yes |
+| Sun X position on the image | `sensor.ridgeline_sun_x_position_on_the_image` | Centre of the sun on the images, in percent of their width from the left edge | Yes |
+| Sun Y position on the image | `sensor.ridgeline_sun_y_position_on_the_image` | Centre of the sun on the images, in percent of their height from the top edge | Yes |
 | Sun masking | `sensor.ridgeline_sun_masking` | Share of the height of the sun, at its size on the images, below the skyline toward it, in percent: 0 while it stands clear, 100 once hidden | Yes |
-| Moon X position | `sensor.ridgeline_moon_x_position` | Centre of the moon on the images, in percent of their width from the left edge (with the moon sources only) | Yes |
-| Moon Y position | `sensor.ridgeline_moon_y_position` | Centre of the moon on the images, in percent of their height from the top edge (with the moon sources only) | Yes |
+| Moon X position on the image | `sensor.ridgeline_moon_x_position_on_the_image` | Centre of the moon on the images, in percent of their width from the left edge (with the moon sources only) | Yes |
+| Moon Y position on the image | `sensor.ridgeline_moon_y_position_on_the_image` | Centre of the moon on the images, in percent of their height from the top edge (with the moon sources only) | Yes |
 | Moon masking | `sensor.ridgeline_moon_masking` | Share of the height of the moon, at its size on the images, below the skyline toward it, in percent (with the moon sources only) | Yes |
 | Moon tilt | `sensor.ridgeline_moon_tilt` | Clockwise rotation, in degrees from −180 to 180, turning a moon phase picture, lit on the right while the moon waxes and on the left while it wanes, into the moon as drawn on the images (with the moon sources only) | Yes |
 | Sun visible | `binary_sensor.ridgeline_sun_visible` | On while the upper limb of the sun is above the relief, by more than the visibility margin | No |
 | Moon visible | `binary_sensor.ridgeline_moon_visible` | On while the upper limb of the moon is above the relief, by more than the visibility margin (with the moon sources only) | No |
 
-- The entity ids derive from the entity names in the language of Home Assistant when the entities were created: in French, `sensor.ridgeline_lever_du_soleil_sur_la_crete`, `binary_sensor.ridgeline_soleil_visible` or `image.ridgeline_calque_du_ciel`, for instance. Entities created by version 0.0.5 or earlier keep their ids, such as `sensor.ridgeline_ridge_rise` for the sun ridge rise. Check them in Settings → Devices & services → Entities.
+- The entity ids derive from the entity names in the language of Home Assistant when the entities were created: in French, `sensor.ridgeline_lever_du_soleil_sur_la_crete`, `binary_sensor.ridgeline_soleil_visible` or `image.ridgeline_calque_du_ciel`, for instance. Entities keep the ids they were created with: `sensor.ridgeline_ridge_rise` for the sun ridge rise created by version 0.0.5 or earlier, or `sensor.ridgeline_sun_x_position` for the position sensors created by version 0.0.7 or earlier. Check them in Settings → Devices & services → Entities.
 - The ridge rise and ridge set of the sun refer to the current day in the time zone of Home Assistant: they keep the times of the day until midnight rather than moving to the next day once passed. They are unknown on a day the sun never clears the relief (a deep valley in winter, the polar night) or never goes behind it (the polar day). When the sun crosses the ridge several times, behind a peak for instance, ridge rise is the first appearance and ridge set the last disappearance; the image labels these two crossings only.
 - The ridge rise and ridge set of the moon follow the same rules. As the moon rises about 50 minutes later every day, its set often comes before its rise in the day, and about once a month a day has no rise or no set at all: the sensor is then unknown. The integration computes the position of the moon over the day itself, from the lunar theory of Jean Meeus, within about ten seconds of reference ephemerides; the moon sources play no part in it.
 - The apparent elevations include the curvature of the Earth and the terrestrial refraction, so they compare directly with the apparent elevation of the sun: a negative value means that the relief stays below the astronomical horizon in that direction, on a summit or by the sea.
@@ -208,7 +218,7 @@ elements: []
 ## Data updates
 
 - Nothing is polled: the image, the sensors and the binary sensors follow the source entities. A change is drawn 60 seconds later, together with every change made meanwhile, such as the azimuth and the elevation written one after the other, so the sun is never drawn with a new azimuth and an old elevation; the sun moves by about a quarter of a degree, 2.5 px of the image, per minute.
-- The Sun integration itself updates its position every 2 to 4 minutes by day and every 20 minutes at night, so the sun moves on the image at that pace.
+- The Sun integration itself updates its position every 2 to 4 minutes by day and every 20 minutes at night, and Moon Astro every 5 minutes by default, so the sun and the moon move on the image at that pace.
 - One minute after each full hour, the sky is refreshed even if the sources have not changed. The first refresh of a day, normally one minute after midnight, computes the course of the sun, its hour dots and the ridge rise and ridge set of the sun and of the moon for the new day, in a fraction of a second; where daylight saving time starts at midnight, that day starts at 01:00 and so does its first refresh.
 - The relief, and the ground and observer altitudes with it, is computed once per location, observer height and frame, then stored and reused after every restart. It is computed again in the background, in a few seconds, when one of them changes or when an update of the integration changes the computation.
 - The position, masking and tilt sensors change with the sky, at the same time as the images, so icons laid over the images move with the drawing.
@@ -225,7 +235,7 @@ elements: []
 - SRTM describes the ground at a resolution of about 30 m, as measured in 2000: buildings, trees and reliefs narrower than that are not drawn.
 - The relief is searched up to 100 km away: farther summits, rarely visible above the nearer ridges, are not drawn.
 - The moon elevation published by Moon Astro does not include the atmospheric refraction, unlike the sun elevation of the Sun integration: near the horizon, the moon is drawn about half a degree lower than it appears.
-- The ridge rise and ridge set of the sun and of the moon, and the course of the sun, are computed by the integration for the configured location; the source entities only place the sun and the moon on the image and feed the elevation sensors and the binary sensors. *Moon visible* follows the moon sources: with the elevation of Moon Astro, which leaves out the refraction, it turns on a few minutes after the moon ridge rise and off a few minutes before the moon ridge set.
+- The ridge rise and ridge set of the sun and of the moon, and the course of the sun, are computed by the integration for the configured location, while the current sun and moon come from the sources (see [Sources of the sun and the moon](#sources-of-the-sun-and-the-moon)). *Moon visible* follows the moon sources: with the elevation of Moon Astro, which leaves out the refraction, it turns on a few minutes after the moon ridge rise and off a few minutes before the moon ridge set.
 - The color scheme *Automatic* follows the dark mode of the dashboard in Chrome, Edge and Firefox. Safari and the companion app on Apple devices follow the dark mode of the device instead, and before Safari 27 (iOS 27 on iPhone and iPad) they always or sometimes keep the light mode colors while the device is in dark mode, so the lines can change from one load of the image to the next. Choose *Light* or *Dark* in the options to force a palette.
 - An image cannot read the colors of the dashboard theme: the theme colors are those of the default Home Assistant theme, so a custom theme is not followed. Choose custom colors to match it.
 - An image cannot use the icons of the dashboard either: icons of your own are laid over the images by the card, with the position sensors and [card-mod](https://github.com/thomasloven/lovelace-card-mod), a community card that picture-elements needs to place an element from the state of an entity.

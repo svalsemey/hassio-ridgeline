@@ -216,10 +216,10 @@
         "name": "Mondneigung"
       },
       "moon_x_position": {
-        "name": "X-Position des Mondes"
+        "name": "X-Position des Mondes im Bild"
       },
       "moon_y_position": {
-        "name": "Y-Position des Mondes"
+        "name": "Y-Position des Mondes im Bild"
       },
       "observer_altitude": {
         "name": "Meereshöhe des Beobachters"
@@ -237,10 +237,10 @@
         "name": "Kammhöhe Richtung Sonne"
       },
       "sun_x_position": {
-        "name": "X-Position der Sonne"
+        "name": "X-Position der Sonne im Bild"
       },
       "sun_y_position": {
-        "name": "Y-Position der Sonne"
+        "name": "Y-Position der Sonne im Bild"
       }
     }
   },

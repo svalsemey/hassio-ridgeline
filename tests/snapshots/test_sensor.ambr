@@ -269,7 +269,7 @@
     'state': '-28.5',
   })
 # ---
-# name: test_entities[sensor.ridgeline_moon_x_position-entry]
+# name: test_entities[sensor.ridgeline_moon_x_position_on_the_image-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -283,7 +283,7 @@
     'disabled_by': None,
     'domain': 'sensor',
     'entity_category': None,
-    'entity_id': 'sensor.ridgeline_moon_x_position',
+    'entity_id': 'sensor.ridgeline_moon_x_position_on_the_image',
     'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
@@ -291,7 +291,7 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'Moon X position',
+    'object_id_base': 'Moon X position on the image',
     'options': dict({
       'sensor': dict({
         'suggested_display_precision': 1,
@@ -299,7 +299,7 @@
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Moon X position',
+    'original_name': 'Moon X position on the image',
     'platform': 'ridgeline',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -309,22 +309,22 @@
     'unit_of_measurement': '%',
   })
 # ---
-# name: test_entities[sensor.ridgeline_moon_x_position-state]
+# name: test_entities[sensor.ridgeline_moon_x_position_on_the_image-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.ATTRIBUTION: 'attribution'>: 'Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Moon X position',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Moon X position on the image',
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
     }),
     'context': <ANY>,
-    'entity_id': 'sensor.ridgeline_moon_x_position',
+    'entity_id': 'sensor.ridgeline_moon_x_position_on_the_image',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': '66.67',
   })
 # ---
-# name: test_entities[sensor.ridgeline_moon_y_position-entry]
+# name: test_entities[sensor.ridgeline_moon_y_position_on_the_image-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -338,7 +338,7 @@
     'disabled_by': None,
     'domain': 'sensor',
     'entity_category': None,
-    'entity_id': 'sensor.ridgeline_moon_y_position',
+    'entity_id': 'sensor.ridgeline_moon_y_position_on_the_image',
     'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
@@ -346,7 +346,7 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'Moon Y position',
+    'object_id_base': 'Moon Y position on the image',
     'options': dict({
       'sensor': dict({
         'suggested_display_precision': 1,
@@ -354,7 +354,7 @@
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Moon Y position',
+    'original_name': 'Moon Y position on the image',
     'platform': 'ridgeline',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -364,15 +364,15 @@
     'unit_of_measurement': '%',
   })
 # ---
-# name: test_entities[sensor.ridgeline_moon_y_position-state]
+# name: test_entities[sensor.ridgeline_moon_y_position_on_the_image-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.ATTRIBUTION: 'attribution'>: 'Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Moon Y position',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Moon Y position on the image',
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
     }),
     'context': <ANY>,
-    'entity_id': 'sensor.ridgeline_moon_y_position',
+    'entity_id': 'sensor.ridgeline_moon_y_position_on_the_image',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -710,7 +710,7 @@
     'state': '2026-06-21T17:41:17+00:00',
   })
 # ---
-# name: test_entities[sensor.ridgeline_sun_x_position-entry]
+# name: test_entities[sensor.ridgeline_sun_x_position_on_the_image-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -724,7 +724,7 @@
     'disabled_by': None,
     'domain': 'sensor',
     'entity_category': None,
-    'entity_id': 'sensor.ridgeline_sun_x_position',
+    'entity_id': 'sensor.ridgeline_sun_x_position_on_the_image',
     'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
@@ -732,7 +732,7 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'Sun X position',
+    'object_id_base': 'Sun X position on the image',
     'options': dict({
       'sensor': dict({
         'suggested_display_precision': 1,
@@ -740,7 +740,7 @@
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Sun X position',
+    'original_name': 'Sun X position on the image',
     'platform': 'ridgeline',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -750,22 +750,22 @@
     'unit_of_measurement': '%',
   })
 # ---
-# name: test_entities[sensor.ridgeline_sun_x_position-state]
+# name: test_entities[sensor.ridgeline_sun_x_position_on_the_image-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.ATTRIBUTION: 'attribution'>: 'Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Sun X position',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Sun X position on the image',
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
     }),
     'context': <ANY>,
-    'entity_id': 'sensor.ridgeline_sun_x_position',
+    'entity_id': 'sensor.ridgeline_sun_x_position_on_the_image',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': '31.25',
   })
 # ---
-# name: test_entities[sensor.ridgeline_sun_y_position-entry]
+# name: test_entities[sensor.ridgeline_sun_y_position_on_the_image-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -779,7 +779,7 @@
     'disabled_by': None,
     'domain': 'sensor',
     'entity_category': None,
-    'entity_id': 'sensor.ridgeline_sun_y_position',
+    'entity_id': 'sensor.ridgeline_sun_y_position_on_the_image',
     'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
@@ -787,7 +787,7 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'Sun Y position',
+    'object_id_base': 'Sun Y position on the image',
     'options': dict({
       'sensor': dict({
         'suggested_display_precision': 1,
@@ -795,7 +795,7 @@
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Sun Y position',
+    'original_name': 'Sun Y position on the image',
     'platform': 'ridgeline',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -805,15 +805,15 @@
     'unit_of_measurement': '%',
   })
 # ---
-# name: test_entities[sensor.ridgeline_sun_y_position-state]
+# name: test_entities[sensor.ridgeline_sun_y_position_on_the_image-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.ATTRIBUTION: 'attribution'>: 'Terrain: SRTM data courtesy of the U.S. Geological Survey, tiles by Mapzen',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Sun Y position',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ridgeline Sun Y position on the image',
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
     }),
     'context': <ANY>,
-    'entity_id': 'sensor.ridgeline_sun_y_position',
+    'entity_id': 'sensor.ridgeline_sun_y_position_on_the_image',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,

@@ -216,10 +216,10 @@
         "name": "달 기울기"
       },
       "moon_x_position": {
-        "name": "달 X 위치"
+        "name": "이미지 속 달 X 위치"
       },
       "moon_y_position": {
-        "name": "달 Y 위치"
+        "name": "이미지 속 달 Y 위치"
       },
       "observer_altitude": {
         "name": "관측자 고도"
@@ -237,10 +237,10 @@
         "name": "태양 방향 능선 고도각"
       },
       "sun_x_position": {
-        "name": "태양 X 위치"
+        "name": "이미지 속 태양 X 위치"
       },
       "sun_y_position": {
-        "name": "태양 Y 위치"
+        "name": "이미지 속 태양 Y 위치"
       }
     }
   },
