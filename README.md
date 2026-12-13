@@ -27,6 +27,7 @@ In a valley or at the foot of a mountain, the sun reaches the home long after su
 - Show the moon rising above the ridge, with its phase and the tilt of its crescent as seen from home, and know when it clears the ridge and goes behind it.
 - Compare the seasons: the course of the sun over the relief shows how much of the day the mountains take away.
 - By the sea, see whether the sun sets into the water or behind a headland across the bay, the open sea drawn as a flat horizon.
+- South of the equator, follow the sun across the northern sky: an entry created there starts with a frame facing north.
 - Lay your own sun and moon icons over the relief, going down behind the ridge as the bodies set, or make the drawn sun and moon tappable.
 
 ![Winter solstice: a low course of the sun over the Mont Blanc massif, between 09:13 and 16:55](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/winter_solstice.svg)
@@ -38,6 +39,10 @@ In a valley or at the foot of a mountain, the sun reaches the home long after su
 ![Seaside: the sun setting half hidden behind the Esterel across the Baie des Anges, seen from the Castle Hill of Nice, with the moon rising in the east](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/seaside.svg)
 
 *Nice, from the Castle Hill (43.695, 7.281), 75 m above the sea, at 16:51 on the winter solstice, in a frame facing south from 60° to 300° and from −3° to 30°: the open sea draws a flat horizon just below 0°, lowered by the height of the hill, and the sun goes down behind the Esterel, about 45 km away across the bay.*
+
+![Southern Hemisphere: the low winter sun over Queenstown, New Zealand, in a frame facing north, between 10:18 and 14:47](https://raw.githubusercontent.com/svalsemey/hassio-ridgeline/main/docs/images/southern.svg)
+
+*Queenstown, New Zealand, from the shore of Lake Wakatipu (−45.034, 168.660), at 12:45 on 21 June, the winter solstice of the Southern Hemisphere, in a frame facing north from 240° to 120° and from −4° to 36°: the sun runs from right to left, low over the northern sky, clears Queenstown Hill at 10:18 and goes behind Bob's Peak at 14:47.*
 
 Ready-to-use cards and automations are given in [Examples](#examples).
 
@@ -138,7 +143,7 @@ Afterwards:
 
 The options set the frame of the panorama, its appearance and the visibility margin of the binary sensors:
 
-- **Frame**: the azimuths of the left and right edges, 60° to 300° by default, or a full turn, and the elevations of the bottom and top edges, −6° to 70° by default;
+- **Frame**: the azimuths of the left and right edges, 60° to 300° by default, facing south, or 240° to 120°, facing north, for an entry created in the Southern Hemisphere, or a full turn, advised in the tropics (see [Choosing the frame](https://github.com/svalsemey/hassio-ridgeline/blob/main/docs/configuration.md#choosing-the-frame)), and the elevations of the bottom and top edges, −6° to 70° by default;
 - **Appearance**: the color scheme, automatic, light or dark; the colors of the relief, of the course of the sun and of the ridge times, among the text colors of the default theme, blue gray or a custom color; the width of the relief lines; whether the sun, its course, its hour dots, the moon and the ridge times are drawn; the size of the sun and the moon, in degrees; the time format of the ridge times;
 - **Visibility margin**: the height the sun and the moon must clear above the relief for the visible binary sensors, to allow for trees and roofs.
 
@@ -230,6 +235,7 @@ elements: []
 - The elevation data comes mostly from SRTM, which covers the latitudes from 60° N to 56° S; beyond, the tiles are built from other sources, whose detail varies. A location needing more than 16 tiles is refused, which happens from about 68.5° of latitude depending on the longitude, and everywhere from about 70.4°.
 - Over the sea, the tiles give the depth of the seabed: the integration raises everything below sea level to it, so the sea shows as a flat surface whose horizon dips just below 0°, by about 0.06° from 4 m above the water. Land below sea level farther away, such as polders or a depression, is drawn at sea level too; from a location below sea level, everything is raised to the ground of the location only, so a basin such as the Dead Sea keeps its floor. The rare directions without any elevation data get a flat horizon at 0°.
 - The first download fetches the public tiles covering 100 km around the location: 4 to 13 tiles of one degree within the SRTM coverage, usually 6 to 12 at mid-latitudes, and up to 16 beyond 60° of latitude. Each weighs up to 18 MB to download (less over flat land or the sea) and 26 MB once unpacked: up to about 290 MB to download and 420 MB of disk space at most per location, usually 150 to 320 MB, in the cache folder of Home Assistant (`.cache/ridgeline` in the configuration folder), which backups leave out: after restoring a backup on another machine, the tiles are downloaded again. The cache only keeps the tiles of the configured locations: those of a previous location are deleted at the next setup after a reconfiguration.
+- The frame follows the hemisphere of the location only when the entry is created: a reconfiguration moving the location across the equator keeps the frame, to be turned in the options.
 - One entry per location: a second frame of the same place, such as a full turn next to a south-facing frame, needs a location a few meters away, which makes no visible difference and shares the tiles.
 - Computing the relief takes about half a second on a desktop computer and several seconds on a small single-board computer; the entities stay unavailable meanwhile.
 - SRTM describes the ground at a resolution of about 30 m, as measured in 2000: buildings, trees and reliefs narrower than that are not drawn.

@@ -7,7 +7,9 @@ Flows provided by this module:
    of the ground at the location. The next dialog shows that altitude and
    asks for the height of the observer above the ground, the following one
    for the source entities of the sun and the moon. The appearance of the
-   pictures is chosen last, and the entry is created with it as its options.
+   pictures is chosen last, and the entry is created with it as its options,
+   along with a frame facing north for a location in the Southern
+   Hemisphere.
  - reconfigure: the same location, download, observer and source dialogs,
    pre-filled with the entry data; the entry is updated and reloaded once
    the sources are submitted.
@@ -113,6 +115,7 @@ from .const import (
     MOON_ENTITY_KEYS,
     RADIUS_M,
     SOURCE_ENTITY_KEYS,
+    SOUTHERN_FRAME,
     SUN_ENTITY_KEYS,
     ColorChoice,
     ColorScheme,
@@ -549,12 +552,17 @@ class RidgelineConfigFlow(ConfigFlow, domain=DOMAIN):
         The location is checked again, before and after the dialog: another
         flow may have created an entry there meanwhile. An appearance the
         renderer refuses shows the dialog again with the submitted values.
+        South of the equator, the options also take a frame facing north,
+        where the sun passes at noon outside the tropics.
         """
         self._abort_if_location_configured()
         errors = {} if user_input is None else _appearance_errors(user_input)
         if user_input is not None and not errors:
             return self.async_create_entry(
-                title=_TITLE, data=self._data, options=user_input
+                title=_TITLE,
+                data=self._data,
+                options=(SOUTHERN_FRAME if self._data[CONF_LATITUDE] < 0 else {})
+                | user_input,
             )
         return self.async_show_form(
             step_id="appearance",

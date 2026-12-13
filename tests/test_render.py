@@ -429,27 +429,45 @@ def test_marker_tilt() -> None:
 
 
 @pytest.mark.parametrize(
-    ("sun", "moon", "tilt", "expected"),
+    ("latitude", "sun", "moon", "tilt", "expected"),
     [
-        ((270.0, -10.0), (250.0, 15.0), None, 49.4),
-        ((90.0, -10.0), (110.0, 15.0), None, -49.4),
-        ((180.0, 50.0), (90.0, 20.0), None, -46.5),
-        ((180.0, 50.0), (270.0, 20.0), None, 46.5),
-        ((270.0, -10.0), (250.0, 15.0), 30.0, 29.1),
+        (45.0, (270.0, -10.0), (250.0, 15.0), None, 49.4),
+        (45.0, (90.0, -10.0), (110.0, 15.0), None, -49.4),
+        (45.0, (180.0, 50.0), (90.0, 20.0), None, -46.5),
+        (45.0, (180.0, 50.0), (270.0, 20.0), None, 46.5),
+        (45.0, (270.0, -10.0), (250.0, 15.0), 30.0, 29.1),
+        (-33.9, (250.0, -5.0), (300.0, 30.0), None, 155.8),
+        (-33.9, (110.0, -5.0), (60.0, 30.0), None, -155.8),
     ],
-    ids=["evening_crescent", "morning_crescent", "waxing", "waning", "moon_astro"],
+    ids=[
+        "evening_crescent",
+        "morning_crescent",
+        "waxing",
+        "waning",
+        "moon_astro",
+        "southern_evening_crescent",
+        "southern_morning_crescent",
+    ],
 )
 def test_phase_image_tilt(
-    sun: Position, moon: Position, tilt: float | None, expected: float
+    latitude: float,
+    sun: Position,
+    moon: Position,
+    tilt: float | None,
+    expected: float,
 ) -> None:
     """Test the rotation of a phase image lit on the right while waxing, on the left while waning.
 
     The moon waxes east of the sun: an evening crescent turns its lit side
     down toward the set sun, a morning crescent too, from the other side,
     and a moon below the sun up toward it. A Moon Astro tilt is turned like
-    the drawn moon by the azimuth stretch.
+    the drawn moon by the azimuth stretch. South of the equator, the crescent
+    stands north of the sun and its lit side turns down to the left in the
+    evening, nearly upside down from the phase image.
     """
-    assert phase_image_tilt(sun, moon, tilt, 45.0) == pytest.approx(expected, abs=0.1)
+    assert phase_image_tilt(sun, moon, tilt, latitude) == pytest.approx(
+        expected, abs=0.1
+    )
 
 
 @pytest.mark.parametrize(
@@ -904,28 +922,44 @@ def test_hidden_elements(style: Style, course: bool, texts: list[str]) -> None:
 
 
 @pytest.mark.parametrize(
-    "options",
-    [{}, {"body_size": 7.5}],
-    ids=["default_size", "size"],
+    ("options", "noon", "turn"),
+    [({}, 180, 1), ({"body_size": 7.5}, 180, 1), ({}, 0, -1)],
+    ids=["default_size", "size", "southern"],
 )
-def test_snapshot(snapshot: SnapshotAssertion, options: dict[str, Any]) -> None:
-    """Test a small complete document against its snapshot."""
+def test_snapshot(
+    snapshot: SnapshotAssertion, options: dict[str, Any], noon: int, turn: int
+) -> None:
+    """Test a small complete document against its snapshot.
+
+    The frame is centred on the azimuth of the sun at noon, south of the sun
+    path in the Northern Hemisphere; in the Southern Hemisphere, the frame
+    faces north and the sun runs counterclockwise from the east, from right
+    to left on the picture.
+    """
     frame = Frame(
-        azimuth_min=90.0,
-        azimuth_max=270.0,
+        azimuth_min=(noon - 90) % 360,
+        azimuth_max=(noon + 90) % 360,
         elevation_min=-5.0,
         elevation_max=35.0,
         px_per_deg=2.0,
         step_deg=1.0,
     )
     track = [
-        (azimuth, round(25 * math.cos(math.radians(azimuth - 180)) - 5, 2))
-        for azimuth in range(60, 301, 15)
+        (
+            (noon + turn * offset) % 360,
+            round(25 * math.cos(math.radians(offset)) - 5, 2),
+        )
+        for offset in range(-120, 121, 15)
     ]
     assert (
         render(
             frame,
-            _relief(frame, lambda azimuth: max(2.0, 12 - abs(azimuth - 180) / 3)),
+            _relief(
+                frame,
+                lambda azimuth: max(
+                    2.0, 12 - abs((azimuth - noon + 180) % 360 - 180) / 3
+                ),
+            ),
             Style(
                 relief_color=(32, 64, 96),
                 course_color=ColorChoice.PRIMARY,
@@ -934,14 +968,14 @@ def test_snapshot(snapshot: SnapshotAssertion, options: dict[str, Any]) -> None:
                 **options,
             ),
             scene=Scene(
-                sun=(150.0, 15.0),
-                moon=(230.0, 20.0),
+                sun=((noon - turn * 30) % 360, 15.0),
+                moon=((noon + turn * 50) % 360, 20.0),
                 course=_course(
                     track,
                     track[3::3],
                     [
-                        _crossing(4, 51, True, 108.0, 2.5),
-                        _crossing(19, 9, False, 252.0, 2.5),
+                        _crossing(4, 51, True, (noon - turn * 72) % 360, 2.5),
+                        _crossing(19, 9, False, (noon + turn * 72) % 360, 2.5),
                     ],
                 ),
                 zone=PARIS,

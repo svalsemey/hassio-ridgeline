@@ -110,6 +110,10 @@ class TimeFormat(StrEnum):
 DEFAULT_OBSERVER_HEIGHT_M: Final = 2.0
 DEFAULT_AZIMUTH_MIN: Final = 60.0
 DEFAULT_AZIMUTH_MAX: Final = 300.0
+# The default frame faces south, where the sun passes at noon north of the
+# tropics; entries created in the Southern Hemisphere start with this frame
+# facing north instead, stored in their options.
+SOUTHERN_FRAME: Final = {CONF_AZIMUTH_MIN: 240.0, CONF_AZIMUTH_MAX: 120.0}
 # A few degrees below the astronomical horizon keep the slopes falling
 # towards the valley in the picture.
 DEFAULT_ELEVATION_MIN: Final = -6.0

@@ -8,8 +8,8 @@ Open Settings → Devices & services → Ridgeline, then select **Configure** on
 
 | Option | Default | Range | Effect |
 | --- | --- | --- | --- |
-| Left edge azimuth | 60° | 0° to 359°, whole degrees | Azimuth at the left edge of the frame, in degrees from north clockwise |
-| Right edge azimuth | 300° | 0° to 359°, whole degrees | Azimuth at the right edge of the frame; below the left edge, the frame faces north (300° to 60° spans 120° across north); equal to the left edge, it spans the full turn |
+| Left edge azimuth | 60°, 240° in the Southern Hemisphere | 0° to 359°, whole degrees | Azimuth at the left edge of the frame, in degrees from north clockwise |
+| Right edge azimuth | 300°, 120° in the Southern Hemisphere | 0° to 359°, whole degrees | Azimuth at the right edge of the frame; below the left edge, the frame faces north (300° to 60° spans 120° across north); equal to the left edge, it spans the full turn |
 | Bottom edge elevation | −6° | −30° to 89° | Elevation at the bottom edge of the frame; a few degrees below the horizon keep the slopes falling toward the valley in the picture |
 | Top edge elevation | 70° | −29° to 90° | Elevation at the top edge of the frame; it must stay above the bottom edge elevation |
 | Color scheme | Automatic | Automatic, Light, Dark | Light or dark named colors and moon: *Automatic* follows the dark mode of the dashboard showing the image |
@@ -32,6 +32,16 @@ Open Settings → Devices & services → Ridgeline, then select **Configure** on
 A new frame recomputes the relief, which takes a few seconds; the appearance, the relief line width included, only redraws the images, and the visibility margin only changes the binary sensors. Leaving the course, its hour dots or the ridge times out of the images keeps the *Sun ridge rise* and *Sun ridge set* sensors, and leaving the sun or the moon out keeps all their sensors.
 
 The theme colors are the text colors of the default Home Assistant theme: primary #141414 and secondary #5E5E5E in light mode, #E1E1E1 and #9B9B9B in dark mode. Blue gray, #44546A in light mode and #B0BEC5 in dark mode, is the color of the integration; choosing it for the course and the times too gives the look of the versions before 0.0.3. A field hidden by another choice is not stored: a custom color is forgotten once a theme color is chosen again, and so are the colors of the course or of the times while they are left out.
+
+### Choosing the frame
+
+The frame shows the part of the sky the sun crosses, centred on its azimuth at noon:
+
+- North of the Tropic of Cancer, the sun passes south at noon: the default frame, from 60° to 300°, faces south, and the sun runs from left to right.
+- South of the Tropic of Capricorn, the sun passes north at noon: an entry created south of the equator starts with a frame from 240° to 120°, facing north, where the sun runs from right to left, east being on the right. The moon is drawn as it stands in this sky, its lit side turned toward the sun, so a waxing crescent lights its left side.
+- Between the tropics, the sun passes north at noon part of the year and south otherwise, nearly overhead in between: no 240° frame shows every noon. Choose a full turn, with equal left and right edge azimuths, 3600 × 760 px in the default elevations, against 2400 × 760 px; or keep the frame of the hemisphere and turn it in the options when the sun changes sides, at the dates it passes overhead.
+
+The frame follows the hemisphere only at the creation of the entry: after a reconfiguration moving the location across the equator, set it in the options.
 
 ## Geometry of the images
 

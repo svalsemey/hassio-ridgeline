@@ -59,7 +59,7 @@ from homeassistant.data_entry_flow import (
 )
 
 from .conftest import ENTRY_DATA, SUN_ONLY_DATA, TILE_KEY
-from .synthetic import TEST_RADIUS, VOID_SITE
+from .synthetic import SITE, TEST_RADIUS, VOID_SITE, synthetic_tile_gz
 
 pytestmark = pytest.mark.usefixtures("mock_setup_entry")
 
@@ -271,6 +271,29 @@ async def test_user_flow_sun_only(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == _without(ENTRY_DATA, *MOON_ENTITY_KEYS)
     assert result["options"] == DEFAULT_APPEARANCE
+
+
+async def test_user_flow_southern_hemisphere(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Test that an entry south of the equator starts with a frame facing north."""
+    key = (-46, 6)
+    aioclient_mock.get(tile_url(key), content=synthetic_tile_gz(key))
+    location = {
+        CONF_LOCATION: {CONF_LATITUDE: -SITE.latitude, CONF_LONGITUDE: SITE.longitude}
+    }
+    flow_id = await _async_init(hass)
+    await _async_submit_site(hass, flow_id, location)
+
+    result = await hass.config_entries.flow.async_configure(flow_id, APPEARANCE)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {**ENTRY_DATA, **location[CONF_LOCATION]}
+    assert result["options"] == {
+        CONF_AZIMUTH_MIN: 240.0,
+        CONF_AZIMUTH_MAX: 120.0,
+        **APPEARANCE,
+    }
 
 
 @pytest.mark.parametrize(
