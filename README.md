@@ -1,5 +1,5 @@
 <!-- ha-marketplace:exclude-start -->
-[![Marketplace Custom](https://img.shields.io/badge/Marketplace-Custom-orange?style=flat&logo=homeassistantcommunitystore&logoSize=auto)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=svalsemey&repository=hassio-ridgeline&category=integration)
+[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-blue?style=flat&logo=homeassistantcommunitystore&logoSize=auto)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=svalsemey&repository=hassio-ridgeline&category=integration)
 [![HACS Passing](https://github.com/svalsemey/hassio-ridgeline/actions/workflows/validate.yml/badge.svg)](https://github.com/svalsemey/hassio-ridgeline/actions/workflows/validate.yml)
 [![Total Downloads](https://img.shields.io/github/downloads/svalsemey/hassio-ridgeline/total.svg)](https://github.com/svalsemey/hassio-ridgeline/releases)
 [![Latest Release Downloads](https://img.shields.io/github/downloads/svalsemey/hassio-ridgeline/latest/total.svg)](https://github.com/svalsemey/hassio-ridgeline/releases/latest)
@@ -81,15 +81,14 @@ Ready-to-use cards and automations are given in [Examples](#examples).
 
 ### Marketplace
 
-Use this link to directly go to the repository in the Marketplace
+Ridgeline is part of the default catalog of the Marketplace:
+
+1. Go to Settings → Marketplace and search for **Ridgeline**.
+2. Open **Ridgeline** and install it; its setup starts right away.
+
+Or use this link to go directly to the repository in the Marketplace:
 
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=svalsemey&repository=hassio-ridgeline&category=integration)
-
-or
-
-1. Go to Settings → Marketplace and select **Add from link**.
-2. Enter `svalsemey/hassio-ridgeline` and select **Add** (a GitHub connection is required for repositories added from a link).
-3. Open **Ridgeline** in the list and install it; its setup starts right away.
 
 ### Manual
 1. Copy the `custom_components/ridgeline` directory into your Home Assistant `config/custom_components` folder.
