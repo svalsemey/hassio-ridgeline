@@ -21,7 +21,7 @@ and _GHOST_GRAY over the ground, so their parts hidden by the relief fade to
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, tzinfo
 from itertools import pairwise
 import math
@@ -91,8 +91,7 @@ _BAND_BOUNDS: Final = tuple(
     _SMALL_VIEWPORT_PX * _BAND_RATIO**power for power in range(-23, 24)
 )
 # An SVG image cannot load the web fonts of the frontend: the fonts of the
-# frontend where the system has them, then system fonts that all have the
-# arrows of the ridge labels.
+# frontend where the system has them, then system fonts.
 _FONT_FAMILY: Final = (
     "Roboto,'Noto Sans',system-ui,-apple-system,'Segoe UI','Helvetica Neue',"
     "Arial,sans-serif"
@@ -102,13 +101,29 @@ _FONT_FAMILY: Final = (
 # inside the frame, in em of the label font.
 _GLYPH_WIDTH_EM: Final = 0.6
 _EDGE_INSET_EM: Final = 0.2
-# Baselines of the arrow and of the time centred above it, in em of the
-# label font above the point the label stands on, so the tail or the tip of
-# the arrow comes close to the ridge crossing; the label box rises one more
+# Heights of the ends of the arrow and of the baseline of the time, in em of
+# the label font above the point the label stands on, so the tail or the tip
+# of the arrow comes close to the ridge crossing; the label box rises one more
 # em above the time, the ascent of its glyphs.
-_ARROW_RISE_EM: Final = 0.25
-_TIME_RISE_EM: Final = 1.25
+_ARROW_BOTTOM_EM: Final = 0.2
+_ARROW_TOP_EM: Final = 1.05
+_TIME_RISE_EM: Final = 1.3
 _LABEL_HEIGHT_EM: Final = _TIME_RISE_EM + 1
+# Line width of the arrow, length of the two strokes of its head, and half
+# width kept clear around it, in em of the label font.
+_ARROW_STROKE_EM: Final = 0.08
+_ARROW_HEAD_EM: Final = 0.36
+_ARROW_REACH_EM: Final = 0.4
+# Distance between the times of two labels one above the other, in em.
+_LINE_HEIGHT_EM: Final = 1.2
+# Rules of the arrows, whose top end rises by the --s stretch of the label:
+# sh is the shaft, up and dn the heads at its top and at its bottom.
+_ARROW_RULES: Final = (
+    f".sh{{y:calc(-{_ARROW_TOP_EM}em - var(--s));"
+    f"height:calc({_ARROW_TOP_EM - _ARROW_BOTTOM_EM:g}em + var(--s))}}"
+    f".up{{translate:0px calc(-{_ARROW_TOP_EM}em - var(--s))}}"
+    f".dn{{translate:0px -{_ARROW_BOTTOM_EM}em}}"
+)
 # Ratio of the relief stroke widths of two consecutive weight levels, equal
 # ratios looking like equal steps, and level drawing the stroke widths
 # computed with the relief: from 0.28 times these widths at the finest level
@@ -598,16 +613,43 @@ class _Band:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class _Placement:
-    """Place of a ridge label in a band, in px of the picture.
+class _Label:
+    """Ridge label to place: its time, over a ridge crossing at x, y on the picture."""
 
-    The time is drawn at time_x with its text anchor and the arrow centred
-    at arrow_x, both standing on base.
+    x: float
+    y: float
+    time: str
+    rising: bool
+
+    def half(self, em: float) -> float:
+        """Return half the width of the time in a font size."""
+        return len(self.time) * _GLYPH_WIDTH_EM * em / 2
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _Slot:
+    """Horizontal place of a label in a band, in px of the picture.
+
+    The time is drawn at time_x with its text anchor, which centres it about
+    centre, and the arrow is centred at arrow_x.
     """
 
     anchor: str
     time_x: float
+    centre: float
     arrow_x: float
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _Placement:
+    """Place of a ridge label in a band, in px of the picture.
+
+    The arrow stands on foot and the time on base, at the height of foot or
+    above it: the arrow is stretched by the distance between them.
+    """
+
+    slot: _Slot
+    foot: float
     base: float
 
 
@@ -635,23 +677,18 @@ def _bands(frame: Frame, style: Style) -> list[_Band]:
     ]
 
 
-def _placement(
-    frame: Frame, crossing: Point, glyphs: int, band: _Band, suns: Sequence[Point]
-) -> _Placement:
-    """Return the place in a band of a label whose time has glyphs above a crossing.
+def _slot(frame: Frame, label: _Label, em: float) -> _Slot:
+    """Return the horizontal place of a label alone, in a font size.
 
     The time is centred above the crossing unless it would overflow an edge,
     where it is anchored on the edge, inset, so it stays whole whatever the
     font; the arrow stays on the crossing, moved inside the frame only within
-    half a glyph of an edge. The label stands on the crossing, or on the top
-    of a sun icon its box would overlap, and stays inside the frame.
+    half a glyph of an edge.
     """
-    (width, height), (x, y) = frame.size, crossing
-    half, inset = glyphs * _GLYPH_WIDTH_EM * band.em / 2, _EDGE_INSET_EM * band.em
-    centre, margin = (
-        min(max(x, half + inset), width - half - inset),
-        (_GLYPH_WIDTH_EM / 2 + _EDGE_INSET_EM) * band.em,
-    )
+    width, x = frame.size[0], label.x
+    inset = _EDGE_INSET_EM * em
+    margin, reach = inset + _GLYPH_WIDTH_EM / 2 * em, inset + label.half(em)
+    centre = min(max(x, reach), width - reach)
     anchor, time_x = (
         ("start", inset)
         if centre > x
@@ -659,97 +696,240 @@ def _placement(
         if centre < x
         else ("middle", x)
     )
-    base = min(
-        (
-            sun_y - band.reach
-            for sun_x, sun_y in suns
-            if abs(sun_x - centre) < half + band.reach
-            and sun_y - band.reach < y
-            and sun_y + band.reach > y - _LABEL_HEIGHT_EM * band.em
-        ),
-        default=y,
-    )
-    return _Placement(
+    return _Slot(
         anchor=anchor,
         time_x=time_x,
+        centre=centre,
         arrow_x=min(max(x, margin), width - margin),
-        base=min(max(base, _LABEL_HEIGHT_EM * band.em), height),
     )
+
+
+def _placement(
+    frame: Frame,
+    label: _Label,
+    slot: _Slot,
+    band: _Band,
+    suns: Sequence[Point],
+    *,
+    ceiling: float = math.inf,
+    headroom: float = _LABEL_HEIGHT_EM,
+) -> _Placement:
+    """Return the place in a band of a label at a horizontal place.
+
+    The time stands on the crossing, or higher on the ceiling given, or on
+    the top of a sun icon its box would overlap, and stays inside the frame,
+    headroom em below its top. The arrow reaches down to the crossing, or to
+    the top of a sun icon it would run into.
+    """
+
+    def rest(centre: float, half: float, top: float, bottom: float) -> float:
+        """Return the top of a sun icon overlapping a box, its bottom without any."""
+        return min(
+            (
+                sun_y - band.reach
+                for sun_x, sun_y in suns
+                if abs(sun_x - centre) < half + band.reach
+                and sun_y - band.reach < bottom
+                and sun_y + band.reach > top
+            ),
+            default=bottom,
+        )
+
+    height, base = frame.size[1], min(label.y, ceiling)
+    base = rest(
+        slot.centre, label.half(band.em), base - _LABEL_HEIGHT_EM * band.em, base
+    )
+    base = min(max(base, headroom * band.em), height)
+    return _Placement(
+        slot=slot,
+        foot=min(
+            max(rest(slot.arrow_x, _ARROW_REACH_EM * band.em, base, label.y), base),
+            height,
+        ),
+        base=base,
+    )
+
+
+def _side_by_side(
+    frame: Frame, lower: _Label, slots: tuple[_Slot, _Slot], em: float
+) -> tuple[_Slot, _Slot] | None:
+    """Return the places of two arrows side by side, None without room for them.
+
+    slots are those of the lower label and of the upper one, whose stretched
+    arrow runs past the time of the lower one: the arrows move apart when they
+    would touch, and the lower time slides away from the upper arrow, unless
+    it would overflow the frame.
+    """
+    (low, high), width = slots, frame.size[0]
+    reach, inset = _ARROW_REACH_EM * em, _EDGE_INSET_EM * em
+    side = 1 if low.arrow_x <= high.arrow_x else -1
+    if abs(high.arrow_x - low.arrow_x) < 2 * reach:
+        margin = inset + 2 * reach
+        middle = min(max((low.arrow_x + high.arrow_x) / 2, margin), width - margin)
+        low = replace(low, arrow_x=middle - side * reach)
+        high = replace(high, arrow_x=middle + side * reach)
+    edge, half = high.arrow_x - side * reach, lower.half(em)
+    if side * (edge - low.centre) >= half:
+        return low, high
+    centre = edge - side * half
+    return (
+        (
+            replace(
+                low,
+                anchor="end" if side > 0 else "start",
+                time_x=edge,
+                centre=centre,
+            ),
+            high,
+        )
+        if inset + half <= centre <= width - inset - half
+        else None
+    )
+
+
+def _layout(
+    frame: Frame, labels: Sequence[_Label], band: _Band, suns: Sequence[Point]
+) -> list[_Placement]:
+    """Return the places in a band of at most two labels, clear of each other.
+
+    Labels that would overlap stand one above the other, the one of the
+    higher crossing on top (of the greater azimuth at the same height), its
+    arrow stretched down to its crossing past the time of the lower one. When
+    an edge of the frame leaves no room beside that arrow, the upper label
+    stands on the lower one instead.
+    """
+    slots = [_slot(frame, label, band.em) for label in labels]
+    places = [
+        _placement(frame, label, slot, band, suns)
+        for label, slot in zip(labels, slots, strict=True)
+    ]
+    if len(labels) < 2:
+        return places
+    low, high = sorted((0, 1), key=lambda index: (-labels[index].y, labels[index].x))
+    lower, upper, box = labels[low], labels[high], _LABEL_HEIGHT_EM * band.em
+    if (
+        abs(slots[low].centre - slots[high].centre)
+        >= lower.half(band.em) + upper.half(band.em)
+        or places[low].base - box >= places[high].foot
+    ):
+        return places
+    if beside := _side_by_side(frame, lower, (slots[low], slots[high]), band.em):
+        slots[low], slots[high] = beside
+    rise = _LINE_HEIGHT_EM if beside else _LABEL_HEIGHT_EM
+    places[low] = _placement(
+        frame, lower, slots[low], band, suns, headroom=_LABEL_HEIGHT_EM + rise
+    )
+    ceiling = places[low].base - rise * band.em
+    places[high] = _placement(
+        frame,
+        upper if beside else replace(upper, y=min(upper.y, ceiling)),
+        slots[high],
+        band,
+        suns,
+        ceiling=ceiling,
+    )
+    return places
 
 
 def _declarations(first: _Placement, place: _Placement) -> dict[str, tuple[str, ...]]:
     """Return the declarations moving the arrow and the time from a first place."""
-    shift = num(place.base - first.base)
     return {
-        "ar": (f"translate:{num(place.arrow_x - first.arrow_x)}px {shift}px",),
+        "ar": (
+            f"translate:{num(place.slot.arrow_x - first.slot.arrow_x)}px"
+            f" {num(place.foot - first.foot)}px",
+            f"--s:{num(place.foot - place.base)}px",
+        ),
         "tm": (
-            f"translate:{num(place.time_x - first.time_x)}px {shift}px",
-            f"text-anchor:{place.anchor}",
+            f"translate:{num(place.slot.time_x - first.slot.time_x)}px"
+            f" {num(place.base - first.base)}px",
+            f"text-anchor:{place.slot.anchor}",
         ),
     }
 
 
-def _label(
-    frame: Frame,
-    bands: Sequence[_Band],
-    index: int,
-    crossing: Crossing,
-    time: str,
-    suns: Sequence[Point],
-) -> tuple[str, list[str]] | None:
-    """Return a ridge label and its rules in the narrower bands, None far outside.
+def _arrow(index: int, rising: bool, place: _Placement) -> str:
+    """Return the arrow of a label at its first place, pointing up for a rise.
 
-    The label is drawn at its place in the widest band: the time centred
-    above an arrow pointing up or down from the crossing. The rules of each
-    narrower band move the arrow (class ar<index>) and the time (tm<index>),
-    and change the anchor of the time, only where they differ from the next
-    wider band, whose rules the narrower renders inherit. A crossing at most
-    half a time of the widest band beyond an edge keeps its label.
+    The shaft and the two strokes of the head are filled rectangles in em, so
+    they follow the font size and the colour of the labels; the strokes start
+    from the tip of the arrow, down for a rise and up for a set.
+    """
+    half = f"{_ARROW_STROKE_EM / 2:g}em"
+    stroke = f'x="-{half}" width="{_ARROW_STROKE_EM:g}em"'
+    head, angle = ("up", 45) if rising else ("dn", 135)
+    return (
+        f'<g class="ar{index}" transform="translate({num(place.slot.arrow_x)}'
+        f' {num(place.foot)})"><rect class="sh" {stroke}/><g class="{head}">'
+        + "".join(
+            f'<rect {stroke} y="-{half}" height="{_ARROW_HEAD_EM:g}em"'
+            f' transform="rotate({turn})"/>'
+            for turn in (-angle, angle)
+        )
+        + "</g></g>"
+    )
+
+
+def _label(
+    index: int, label: _Label, places: Sequence[_Placement]
+) -> tuple[str, list[str]]:
+    """Return a ridge label and its rules in each band, from its places there.
+
+    The label is drawn at its place in the widest band: the time above an
+    arrow pointing up or down from the crossing, whose stretch there is the
+    first rule. The rules of each narrower band move and stretch the arrow
+    (class ar<index>), move the time (tm<index>) and change its anchor, only
+    where they differ from the next wider band, whose rules the narrower
+    renders inherit.
+    """
+    first = places[0]
+    styles = [_declarations(first, place) for place in places]
+    return (
+        f"{_arrow(index, label.rising, first)}"
+        f'<text class="tm{index}" text-anchor="{first.slot.anchor}"'
+        f' x="{num(first.slot.time_x)}" y="{num(first.base)}"'
+        f' dy="-{_TIME_RISE_EM}em">{escape(label.time)}</text>',
+        [
+            f".ar{index}{{{styles[0]['ar'][1]}}}",
+            *(
+                "".join(
+                    f".{name}{index}{{{';'.join(changed)}}}"
+                    for name, declarations in style.items()
+                    if (
+                        changed := [
+                            declaration
+                            for declaration, inherited in zip(
+                                declarations, wider[name], strict=True
+                            )
+                            if declaration != inherited
+                        ]
+                    )
+                )
+                for wider, style in pairwise(styles)
+            ),
+        ],
+    )
+
+
+def _shown(
+    frame: Frame, style: Style, crossing: Crossing, zone: tzinfo, em: float
+) -> _Label | None:
+    """Return the label of a crossing in local time, None far outside the frame.
+
+    A crossing at most half a time, in the font size of the widest band,
+    beyond an edge keeps its label.
     """
     width = frame.size[0]
     # Outside the span, the offset is counted from the closer edge.
     offset = frame.offset(crossing.azimuth)
     if 360 - offset < offset - frame.span:
         offset -= 360
-    if abs((x := offset * frame.px_per_deg) - width / 2) > (
-        width / 2 + len(time) * _GLYPH_WIDTH_EM * bands[0].em / 2
-    ):
-        return None
-    placements = [
-        _placement(
-            frame,
-            (x, (frame.elevation_max - crossing.elevation) * frame.px_per_deg),
-            len(time),
-            band,
-            suns,
-        )
-        for band in bands
-    ]
-    first = placements[0]
-    styles = [_declarations(first, place) for place in placements]
-    return (
-        f'<text class="ar{index}" x="{num(first.arrow_x)}" y="{num(first.base)}"'
-        f' dy="-{_ARROW_RISE_EM}em">{"↑" if crossing.rising else "↓"}</text>'
-        f'<text class="tm{index}" text-anchor="{first.anchor}"'
-        f' x="{num(first.time_x)}" y="{num(first.base)}"'
-        f' dy="-{_TIME_RISE_EM}em">{escape(time)}</text>',
-        [
-            "".join(
-                f".{name}{index}{{{';'.join(changed)}}}"
-                for name, declarations in style.items()
-                if (
-                    changed := [
-                        declaration
-                        for declaration, inherited in zip(
-                            declarations, wider[name], strict=True
-                        )
-                        if declaration != inherited
-                    ]
-                )
-            )
-            for wider, style in pairwise(styles)
-        ],
+    label = _Label(
+        x=offset * frame.px_per_deg,
+        y=(frame.elevation_max - crossing.elevation) * frame.px_per_deg,
+        time=_time_label(crossing.moment.astimezone(zone), style.hour_24),
+        rising=crossing.rising,
     )
+    return label if abs(label.x - width / 2) <= width / 2 + label.half(em) else None
 
 
 def _labels(frame: Frame, style: Style, scene: Scene, suns: Sequence[Point]) -> str:
@@ -764,34 +944,40 @@ def _labels(frame: Frame, style: Style, scene: Scene, suns: Sequence[Point]) -> 
     bands = _bands(frame, style)
     labels = [
         label
-        for index, crossing in enumerate((course.ridge_rise, course.ridge_set))
+        for crossing in (course.ridge_rise, course.ridge_set)
         if crossing is not None
-        and (
-            label := _label(
-                frame,
-                bands,
-                index,
-                crossing,
-                _time_label(crossing.moment.astimezone(scene.zone), style.hour_24),
-                suns,
-            )
-        )
+        and (label := _shown(frame, style, crossing, scene.zone, bands[0].em))
         is not None
     ]
+    if not labels:
+        return ""
+    markups, rules = zip(
+        *(
+            _label(index, label, places)
+            for index, (label, places) in enumerate(
+                zip(
+                    labels,
+                    zip(
+                        *(_layout(frame, labels, band, suns) for band in bands),
+                        strict=True,
+                    ),
+                    strict=True,
+                )
+            )
+        ),
+        strict=True,
+    )
+    first, *narrower = map("".join, zip(*rules, strict=True))
     return (
         f'<g class="t lb" font-family="{_FONT_FAMILY}"'
         f' font-size="{num(bands[0].em)}" text-anchor="middle"><style>'
+        f"{_ARROW_RULES}{first}"
         + "".join(
-            f"@media (max-width:{num(band.bound)}px){{.lb{{font-size:{num(band.em)}px}}"
-            + "".join(rules[position] for _, rules in labels)
-            + "}"
-            for position, band in enumerate(bands[1:])
+            f"@media (max-width:{num(band.bound)}px)"
+            f"{{.lb{{font-size:{num(band.em)}px}}{moved}}}"
+            for band, moved in zip(bands[1:], narrower, strict=True)
         )
-        + "</style>"
-        + "".join(markup for markup, _ in labels)
-        + "</g>"
-        if labels
-        else ""
+        + f"</style>{''.join(markups)}</g>"
     )
 
 

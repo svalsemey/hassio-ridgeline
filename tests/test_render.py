@@ -1,6 +1,7 @@
 """Tests for the SVG documents of the panorama."""
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, tzinfo
 import itertools
 import math
@@ -52,6 +53,13 @@ SMALL_RULES = "@media (max-width:900px){.mk{scale:1.5}}"
 BAND = re.compile(
     r"@media \(max-width:([\d.]+)px\)\{\.lb\{font-size:([\d.]+)px\}([^@]*)\}"
 )
+
+# Rule of an arrow or of a time, and its declarations: move, stretch, anchor.
+RULE = re.compile(r"\.(ar|tm)(\d)\{([^}]*)\}")
+MOVE = re.compile(r"translate:([-\d.]+)px ([-\d.]+)px")
+STRETCH = re.compile(r"--s:([-\d.]+)px")
+ANCHOR = re.compile(r"text-anchor:(\w+)")
+ORIGIN = re.compile(r"translate\(([-\d.]+) ([-\d.]+)\)")
 
 
 def _level(_azimuth: float) -> float:
@@ -139,6 +147,81 @@ def _rules(labels: ET.Element) -> dict[str, str]:
         for bound, _, rules in BAND.findall(_find(labels, "./style").text or "")
         if rules
     }
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _Place:
+    """Place of a drawn label in a band, in px, its time from left to right.
+
+    foot is the point its arrow stands on, base the one its time stands on.
+    """
+
+    em: float
+    arrow_x: float
+    foot: float
+    base: float
+    left: float
+    right: float
+
+
+def _arrow(labels: ET.Element, index: int) -> ET.Element:
+    """Return the arrow of a label."""
+    return _find(labels, f"./g[@class='ar{index}']")
+
+
+def _place(
+    labels: ET.Element, index: int, em: float, rules: dict[tuple[str, str], str]
+) -> _Place:
+    """Return the place of a label moved by the rules in force in a band."""
+    arrow, time = (rules[name, str(index)] for name in ("ar", "tm"))
+    text = _find(labels, f"./text[@class='tm{index}']")
+    assert (origin := ORIGIN.fullmatch(_arrow(labels, index).get("transform", "")))
+    (arrow_x, foot), (time_x, base) = (
+        (
+            float(x) + float(move[1] if (move := MOVE.search(rule)) else 0),
+            float(y) + float(move[2] if move else 0),
+        )
+        for x, y, rule in (
+            (*origin.groups(), arrow),
+            (text.get("x", ""), text.get("y", ""), time),
+        )
+    )
+    assert (stretch := STRETCH.search(arrow)) is not None
+    assert foot - base == pytest.approx(float(stretch[1]), abs=0.2)
+    width = len(text.text or "") * 0.6 * em
+    left = (
+        time_x
+        - width
+        * {"start": 0, "middle": 0.5, "end": 1}[
+            anchor[1]
+            if (anchor := ANCHOR.search(time))
+            else text.get("text-anchor", "")
+        ]
+    )
+    return _Place(
+        em=em, arrow_x=arrow_x, foot=foot, base=base, left=left, right=left + width
+    )
+
+
+def _places(labels: ET.Element) -> Iterator[list[_Place]]:
+    """Yield the places of the labels in each band, the widest one first.
+
+    The rules cascade: a declaration stays in force until a narrower band
+    declares it again.
+    """
+    sheet = _find(labels, "./style").text or ""
+    texts = labels.findall(f"./{SVG}text")
+    rules = {
+        (name, str(index)): "" for name in ("ar", "tm") for index in range(len(texts))
+    }
+    for size, moved in (
+        (labels.get("font-size", ""), sheet.partition("@media")[0]),
+        *((size, moved) for _, size, moved in BAND.findall(sheet)),
+    ):
+        for name, index, changed in RULE.findall(moved):
+            # The first match is the one read: the latest declarations lead.
+            rules[name, index] = f"{changed};{rules[name, index]}"
+        yield [_place(labels, index, float(size), rules) for index in range(len(texts))]
 
 
 def test_document_safe() -> None:
@@ -533,9 +616,9 @@ def test_hour_dots_hidden() -> None:
 @pytest.mark.parametrize(
     ("zone", "hour_24", "texts"),
     [
-        (PARIS, True, ["↑", "07:42", "↓", "00:15"]),
-        (PARIS, False, ["↑", "7:42 AM", "↓", "12:15 AM"]),
-        (UTC, True, ["↑", "05:42", "↓", "22:15"]),
+        (PARIS, True, ["07:42", "00:15"]),
+        (PARIS, False, ["7:42 AM", "12:15 AM"]),
+        (UTC, True, ["05:42", "22:15"]),
     ],
 )
 def test_labels_time(zone: tzinfo, hour_24: bool, texts: list[str]) -> None:
@@ -564,6 +647,42 @@ def test_labels_time(zone: tzinfo, hour_24: bool, texts: list[str]) -> None:
     assert labels.get("class") == "t lb"
     assert labels.get("stroke") is labels.get("stroke-width") is None
     assert [text.text for text in labels.iterfind(f"./{SVG}text")] == texts
+
+
+def test_label_arrows() -> None:
+    """Test the arrows, filled rectangles in em: up for a rise and down for a set.
+
+    The shaft and the head at its top follow the stretch of the label, the
+    head at its bottom does not.
+    """
+    assert (
+        labels := _labels(
+            Scene(
+                sun=None,
+                course=_course(
+                    crossings=[_crossing(5, 42, True), _crossing(22, 15, False, 250.0)]
+                ),
+            )
+        )
+    ) is not None
+    assert (_find(labels, "./style").text or "").startswith(
+        ".sh{y:calc(-1.05em - var(--s));height:calc(0.85em + var(--s))}"
+        ".up{translate:0px calc(-1.05em - var(--s))}.dn{translate:0px -0.2em}"
+        ".ar0{--s:0px}.ar1{--s:0px}@media"
+    )
+    assert [
+        (
+            [element.get("class") for element in arrow],
+            [
+                stroke.get("transform")
+                for stroke in arrow.iterfind(f"./{SVG}g/{SVG}rect")
+            ],
+        )
+        for arrow in (_arrow(labels, index) for index in range(2))
+    ] == [
+        (["sh", "up"], ["rotate(-45)", "rotate(45)"]),
+        (["sh", "dn"], ["rotate(-135)", "rotate(135)"]),
+    ]
 
 
 def test_label_bands() -> None:
@@ -596,10 +715,9 @@ def test_label_bands() -> None:
             strict=True,
         )
     ] == pytest.approx([14] * 48, rel=0.01)
-    assert [
-        (text.get("x"), text.get("y"), text.get("dy"))
-        for text in labels.iterfind(f"./{SVG}text")
-    ] == [("600", "640", "-0.25em"), ("600", "640", "-1.25em")]
+    assert _arrow(labels, 0).get("transform") == "translate(600 640)"
+    text = _find(labels, "./text")
+    assert (text.get("x"), text.get("y"), text.get("dy")) == ("600", "640", "-1.3em")
 
 
 @pytest.mark.parametrize(
@@ -610,7 +728,7 @@ def test_label_bands() -> None:
         (59.68, 6.0, ("5.9", "start", "2.4", "640")),
         (299.0, 6.0, ("2390", "end", "2397.6", "640")),
         (300.5, 6.0, ("2394.1", "end", "2397.6", "640")),
-        (120.0, 69.9, ("600", "middle", "600", "26.7")),
+        (120.0, 69.9, ("600", "middle", "600", "27.3")),
         (120.0, -12.0, ("600", "middle", "600", "760")),
         (58.2, 6.0, None),
         (30.0, 6.0, None),
@@ -649,10 +767,10 @@ def test_labels_in_frame(
         None
         if labels is None
         else (
-            (texts := labels.findall(f"./{SVG}text"))[0].get("x"),
-            texts[1].get("text-anchor"),
-            texts[1].get("x"),
-            texts[1].get("y"),
+            f"{next(_places(labels))[0].arrow_x:g}",
+            (text := _find(labels, "./text")).get("text-anchor"),
+            text.get("x"),
+            text.get("y"),
         )
     ) == placement
 
@@ -689,12 +807,11 @@ def test_label_rules_cascade() -> None:
         ((120.0, 6.0), "615", ("900", "-12.5")),
         ((122.0, 20.0), "640", ("740.4", "-177.5")),
         ((120.0, 3.0), "640", ("900", "-7.5")),
-        ((140.0, 6.0), "640", ("307.7", "-37.5")),
         ((120.0, 45.0), "640", None),
         ((120.0, -12.0), "640", None),
         ((160.0, 6.0), "640", None),
     ],
-    ids=["at_rise", "rising_past", "below", "aside", "above", "far_below", "far_aside"],
+    ids=["at_rise", "rising_past", "below", "above", "far_below", "far_aside"],
 )
 def test_label_avoids_sun(
     sun: Position, base: str, lift: tuple[str, str] | None
@@ -736,10 +853,14 @@ def test_label_avoids_sun_not_drawn() -> None:
 
 @pytest.mark.parametrize(
     ("body_size", "lift"),
-    [(2.5, ("392.7", "-18.8")), (7.5, ("526.2", "-56.2")), (10.0, ("671.6", "-75"))],
+    [(2.5, ("392.7", "18.8")), (7.5, ("526.2", "56.2")), (10.0, ("671.6", "75"))],
 )
-def test_label_avoids_larger_sun(body_size: float, lift: tuple[str, str]) -> None:
-    """Test that the reach of the sun avoided by the labels follows its size."""
+def test_label_avoids_sun_aside(body_size: float, lift: tuple[str, str]) -> None:
+    """Test that a sun under the time but beside the arrow stretches the arrow.
+
+    The time stands on top of the sun, whose reach follows its size, while
+    the arrow still stands on the crossing.
+    """
     assert (
         labels := _labels(
             Scene(sun=(135.0, 6.0), course=_course(crossings=[_crossing(5, 42, True)])),
@@ -747,8 +868,143 @@ def test_label_avoids_larger_sun(body_size: float, lift: tuple[str, str]) -> Non
         )
     ) is not None
     assert _rules(labels) == {
-        lift[0]: f".ar0{{translate:0px {lift[1]}px}}.tm0{{translate:0px {lift[1]}px}}"
+        lift[0]: f".ar0{{--s:{lift[1]}px}}.tm0{{translate:0px -{lift[1]}px}}"
     }
+
+
+# Two crossings of a shaded site, close enough for their times to overlap.
+RISE = (141.0, 8.0)
+SET = (151.0, 9.0)
+
+
+def _pair(
+    rise: Position, ridge_set: Position, sun: Position | None = None
+) -> ET.Element:
+    """Return the ridge labels of a day with a single short appearance."""
+    assert (
+        labels := _labels(
+            Scene(
+                sun=sun,
+                course=_course(
+                    crossings=[
+                        _crossing(8, 57, True, *rise),
+                        _crossing(9, 45, False, *ridge_set),
+                    ]
+                ),
+            )
+        )
+    ) is not None
+    return labels
+
+
+@pytest.mark.parametrize(
+    ("rise", "ridge_set", "upper"),
+    [
+        (RISE, SET, 1),
+        ((200.0, 9.0), (210.0, 8.0), 0),
+        ((141.0, 8.0), (151.0, 8.0), 1),
+        ((151.0, 8.0), (141.0, 8.0), 0),
+    ],
+    ids=["set_higher", "rise_higher", "same_height", "same_height_southern"],
+)
+def test_labels_stacked(rise: Position, ridge_set: Position, upper: int) -> None:
+    """Test that the label of the higher crossing goes above the other one.
+
+    Its arrow is stretched down to its crossing, from the bands whose times
+    would overlap; at the same height, the greater azimuth goes on top.
+    """
+    places = list(_places(_pair(rise, ridge_set)))
+    assert [place.foot - place.base for place in places[0]] == [0, 0]
+    for band in places:
+        high, low = band[upper], band[1 - upper]
+        assert [place.foot for place in band] == [
+            (70 - elevation) * 10 for _, elevation in (rise, ridge_set)
+        ]
+        if abs(rise[0] - ridge_set[0]) * 10 < 3 * high.em - 0.2:
+            assert low.base == low.foot
+            assert low.base - high.base == pytest.approx(1.2 * high.em, abs=0.2)
+
+
+def test_labels_touching() -> None:
+    """Test that the arrows of nearly simultaneous crossings move apart.
+
+    They keep the order of the crossings, and the time of the lower label
+    slides away from the arrow of the upper one.
+    """
+    for rise, ridge_set in _places(_pair((141.0, 8.0), (141.5, 8.1))):
+        assert ridge_set.arrow_x - rise.arrow_x == pytest.approx(0.8 * rise.em, abs=0.3)
+        assert (rise.arrow_x + ridge_set.arrow_x) / 2 == pytest.approx(812.5, abs=0.2)
+        assert ridge_set.arrow_x - rise.right == pytest.approx(0.4 * rise.em, abs=0.3)
+
+
+def test_labels_stacked_on_edge() -> None:
+    """Test that an upper label without room for its arrow stands on the lower one.
+
+    The time of the lower label cannot slide out of the left edge.
+    """
+    for rise, ridge_set in _places(_pair((61.0, 5.0), (62.0, 6.0))):
+        assert ridge_set.foot == ridge_set.base
+        assert rise.base - ridge_set.base == pytest.approx(2.3 * rise.em, abs=0.2)
+
+
+@pytest.mark.parametrize(
+    ("rise", "ridge_set"),
+    [
+        (RISE, SET),
+        ((200.0, 14.0), (207.0, 8.0)),
+        ((141.0, 8.0), (141.2, 8.1)),
+        ((141.0, 8.0), (150.0, 24.0)),
+        ((61.0, 5.0), (64.0, 7.0)),
+        ((61.0, 7.0), (64.0, 5.0)),
+        ((294.0, 5.0), (298.0, 7.0)),
+        ((294.0, 9.0), (298.0, 5.0)),
+        ((141.0, 68.0), (149.0, 69.5)),
+        ((141.0, -5.0), (149.0, -8.0)),
+    ],
+    ids=[
+        "set_higher",
+        "rise_higher",
+        "touching",
+        "steep",
+        "left",
+        "left_reversed",
+        "right",
+        "right_reversed",
+        "top",
+        "bottom",
+    ],
+)
+def test_labels_clear_of_each_other(rise: Position, ridge_set: Position) -> None:
+    """Test that the labels never overlap while the sun passes, at any width.
+
+    In every band, both labels stay in the frame, the times overlap neither
+    each other nor the arrow of the other label, and the higher crossing
+    keeps the higher label whenever they are one above the other.
+    """
+    upper = 0 if rise[1] > ridge_set[1] else 1
+    for sun in (
+        None,
+        *(
+            (rise[0] + shift, (rise[1] + ridge_set[1]) / 2 + lift)
+            for shift in range(-24, 34, 3)
+            for lift in (-4, 0, 4)
+        ),
+    ):
+        for places in _places(_pair(rise, ridge_set, sun)):
+            high, low = places[upper], places[1 - upper]
+            for place, other in ((high, low), (low, high)):
+                # Text from its ascent to its baseline, rounded to 0.1 px.
+                top, bottom = place.base - 2.3 * place.em, place.base - 1.3 * place.em
+                assert -0.2 <= place.left <= place.right <= FRAME.size[0] + 0.2
+                assert -0.2 <= top <= place.base <= place.foot + 0.2
+                assert place.foot <= FRAME.size[1]
+                assert (
+                    not place.left + 0.2 < other.arrow_x < place.right - 0.2
+                    or other.foot <= top + 0.2
+                    or other.base - 1.05 * other.em >= bottom
+                )
+            if high.left + 0.2 < low.right and low.left + 0.2 < high.right:
+                assert low.base - high.base >= 1.2 * high.em - 0.2
 
 
 @pytest.mark.parametrize(
@@ -898,7 +1154,7 @@ def test_style_from_options(options: dict[str, Any], style: Style) -> None:
 @pytest.mark.parametrize(
     ("style", "course", "texts"),
     [
-        pytest.param(Style(show_course=False), False, ["↑", "07:42"], id="no_course"),
+        pytest.param(Style(show_course=False), False, ["07:42"], id="no_course"),
         pytest.param(Style(show_ridge_times=False), True, [], id="no_ridge_times"),
     ],
 )
