@@ -4,7 +4,7 @@ pytest-homeassistant==2026.11.3
 # habluetooth.util.recover_adapter, which habluetooth 10 removed.
 habluetooth<10
 pytest-cov==7.1.0
-mypy==2.4.1
+mypy==2.5.0
 # Integration requirements (manifest.json), installed explicitly for the tests
 # at the version pinned by the package constraints of Home Assistant.
 numpy==2.3.2
