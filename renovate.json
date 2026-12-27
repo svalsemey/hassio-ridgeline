@@ -5,6 +5,7 @@
     "helpers:pinGitHubActionDigests"
   ],
   "minimumReleaseAge": "7 days",
+  "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
       "description": "pytest-homeassistant follows the minimum supported Home Assistant version set in hacs.json: only its patch releases are proposed, and it is raised by hand with that minimum version.",
