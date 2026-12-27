@@ -154,7 +154,7 @@ jobs:
       # Only attaches the zip: a release published from GitHub keeps its
       # notes, which generate_release_notes would replace.
       - name: Create/Update GitHub Release with asset
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           files: dist/${{ env.ZIP_NAME }}
           fail_on_unmatched_files: true
