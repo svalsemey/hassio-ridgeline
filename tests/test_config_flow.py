@@ -726,6 +726,7 @@ async def test_options_flow_without_moon(hass: HomeAssistant) -> None:
     """Test that the appearance of the moon is neither shown nor stored without moon."""
     entry = MockConfigEntry(domain=DOMAIN, title="Ridgeline", data=SUN_ONLY_DATA)
     entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert not set(MOON_APPEARANCE_KEYS) & set(result["data_schema"].schema)
     options = _without(OPTIONS, *MOON_APPEARANCE_KEYS)

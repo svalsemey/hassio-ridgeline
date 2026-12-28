@@ -26,16 +26,17 @@ Thank you for your interest in improving Ridgeline for Home Assistant.
 
 ## Tests
 
-- Tests use [`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), released with Home Assistant; its version in `requirements_test.txt` matches the minimum supported Home Assistant version (`homeassistant` in `hacs.json`), and numpy the version pinned by the package constraints of that release. Renovate only proposes the patch releases of `pytest-homeassistant` and none of numpy; raise both by hand together with that minimum version, and regenerate the snapshots.
+- Tests use [`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), released with Home Assistant, and run on its latest stable version. The validation workflow also runs them on the minimum supported version (`homeassistant` in `hacs.json`), without comparing the snapshots.
 - The tests never download anything: `tests/synthetic.py` builds an analytic alpine terrain as an SRTM tile, served at the HTTP level through `aioclient_mock`, and the rays are shortened to 30 km so that a single tile is involved.
 - The test site is a neutral location (latitude 45.5, longitude 6.5, the center of tile N45E006, time zone Europe/Paris) with a frozen clock: never commit a real location, a real tile or the panorama of a real site.
-- Entity states and documents are checked with snapshots (`tests/snapshots`); after an intended change, regenerate them with `.venv/bin/pytest --snapshot-update` and review the diff.
-- Run them in a dedicated virtual environment, installed with the package constraints of the same Home Assistant release as `pytest-homeassistant`:
+- Entity states and documents are checked with snapshots (`tests/snapshots`); after an intended change or a new Home Assistant release, regenerate them with `.venv/bin/pytest --snapshot-update` and review the diff.
+- Run them in a dedicated virtual environment. The second installation brings every package to the version Home Assistant pins; repeat both for a new release:
 
   ```shell
   uv venv .venv --python 3.14
+  VIRTUAL_ENV=.venv uv pip install -U -r requirements_test.txt
   VIRTUAL_ENV=.venv uv pip install -r requirements_test.txt \
-    -c https://raw.githubusercontent.com/home-assistant/core/2026.11.3/homeassistant/package_constraints.txt
+    -c .venv/lib/python3.14/site-packages/homeassistant/package_constraints.txt
   .venv/bin/pytest --cov
   ```
 
