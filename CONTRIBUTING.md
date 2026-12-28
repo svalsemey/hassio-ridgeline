@@ -30,11 +30,12 @@ Thank you for your interest in improving Ridgeline for Home Assistant.
 - The tests never download anything: `tests/synthetic.py` builds an analytic alpine terrain as an SRTM tile, served at the HTTP level through `aioclient_mock`, and the rays are shortened to 30 km so that a single tile is involved.
 - The test site is a neutral location (latitude 45.5, longitude 6.5, the center of tile N45E006, time zone Europe/Paris) with a frozen clock: never commit a real location, a real tile or the panorama of a real site.
 - Entity states and documents are checked with snapshots (`tests/snapshots`); after an intended change, regenerate them with `.venv/bin/pytest --snapshot-update` and review the diff.
-- Run them in a dedicated virtual environment:
+- Run them in a dedicated virtual environment, installed with the package constraints of the same Home Assistant release as `pytest-homeassistant`:
 
   ```shell
   uv venv .venv --python 3.14
-  VIRTUAL_ENV=.venv uv pip install -r requirements_test.txt
+  VIRTUAL_ENV=.venv uv pip install -r requirements_test.txt \
+    -c https://raw.githubusercontent.com/home-assistant/core/2026.11.3/homeassistant/package_constraints.txt
   .venv/bin/pytest --cov
   ```
 
