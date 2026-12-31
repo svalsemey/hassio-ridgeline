@@ -2,66 +2,146 @@
 
 Thank you for your interest in improving Ridgeline for Home Assistant.
 
-## Code style and quality
-
-- Strong typing everywhere; do not introduce untyped code or “Any” without necessity.
-- Python 3.14 syntax: `type` aliases and PEP 695 generics, `except A, B:`, `Final` on module constants, `@override` on every overriding method, and never `from __future__ import annotations`.
-- No bare `except` and no `except Exception`; catch explicit exceptions and chain them with `raise ... from err`.
-- Docstrings required for modules, classes, and functions.
-- Keep comments and docs in English.
-- Avoid home-grown abstractions where Home Assistant helpers exist (e.g., DataUpdateCoordinator, Debouncer, Store).
-- Validation schemas use `probatio`.
-- The computation modules (`const.py`, `models.py`, `svg.py`, `terrain.py`, `relief.py`, `ephemeris.py`, `render.py`) import nothing from Home Assistant: keep them pure, so they run in the executor and are tested on their own.
-- Everything written into the SVG is a number, a color built from integers or a text escaped with `xml.sax.saxutils.escape`: never a script, an event attribute or a link to another site, since Home Assistant serves the image on its own origin.
-- Raise `RELIEF_VERSION` in `const.py` with any change of the relief computation, so that the reliefs stored by earlier releases are computed again.
-- Never log the precise location.
-- Keep `quality_scale.yaml` in sync: update the status of a rule in the same PR that implements it.
-
-## Static checks and linters
-
-- Ruff: the configuration of Home Assistant core applies when the repository is checked out as the `config` folder of a core devcontainer (`tests/ruff.toml` extends the core one): `ruff check .` and `ruff format .`
-- mypy: `.venv/bin/mypy` (strict options of Home Assistant, configured in `pyproject.toml`)
-- hassfest: `python3 -m script.hassfest` (from a HA devcontainer or CI)
-- Optional: `pyright`/`pylance` locally in your IDE
-
-## Tests
-
-- Tests use [`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), released with Home Assistant, and run on its latest stable version. The validation workflow also runs them on the minimum supported version (`homeassistant` in `hacs.json`), without comparing the snapshots.
-- The tests never download anything: `tests/synthetic.py` builds an analytic alpine terrain as an SRTM tile, served at the HTTP level through `aioclient_mock`, and the rays are shortened to 30 km so that a single tile is involved.
-- The test site is a neutral location (latitude 45.5, longitude 6.5, the center of tile N45E006, time zone Europe/Paris) with a frozen clock: never commit a real location, a real tile or the panorama of a real site.
-- Entity states and documents are checked with snapshots (`tests/snapshots`); after an intended change or a new Home Assistant release, regenerate them with `.venv/bin/pytest --snapshot-update` and review the diff.
-- Run them in a dedicated virtual environment. The second installation brings every package to the version Home Assistant pins; repeat both for a new release:
-
-  ```shell
-  uv venv .venv --python 3.14
-  VIRTUAL_ENV=.venv uv pip install -U -r requirements_test.txt
-  VIRTUAL_ENV=.venv uv pip install -r requirements_test.txt \
-    -c .venv/lib/python3.14/site-packages/homeassistant/package_constraints.txt
-  .venv/bin/pytest --cov
-  ```
-
-- The config flow must stay fully covered, and every module above 95% (branch coverage).
-
-## Local development
-
-- Use a Home Assistant devcontainer or a test HA instance.
-- Install dev requirements if needed (linters, mypy).
-- Run Home Assistant with this custom integration under `custom_components/ridgeline/`.
-- The first setup downloads real tiles into `.cache/ridgeline` of the configuration folder; delete that folder to go through the download again.
-
-## Commit and PR guidelines
-
-- Use descriptive commit messages.
-- Reference issues in commits/PRs when applicable.
-- One feature/fix per PR is preferred.
-- Add or update tests with every change and update docs (README, translations) as relevant.
-
-## Security
-
-- Do not submit secrets, real credentials, private keys or real locations in issues or PRs.
-- Redact sensitive values in logs and examples.
+This guide comes from
+[svalsemey/hassio-harness](https://github.com/svalsemey/hassio-harness)
+and is the same for all its integrations. What only concerns this one is in the
+[last section](#specific-to-this-integration).
 
 ## Reporting issues
 
-- Use the issue templates provided.
-- Include HA version, integration version, hardware, steps to reproduce, and logs with `custom_components.ridgeline: debug` enabled.
+- Use the issue forms: they ask for what most issues need, such as the versions
+  and the debug logs. Attach the diagnostics file when the integration has one.
+- Enable debug logging from the menu of the entry, reproduce the problem, then
+  disable it to download the log.
+- Remove credentials and personal data from everything you attach.
+- Never report a vulnerability in a public issue: see [SECURITY.md](SECURITY.md).
+
+## Local development
+
+Link or copy `custom_components/ridgeline` into the `custom_components` folder
+of a Home Assistant
+[development environment](https://contributors.home-assistant.io/core/development/environment/),
+restart it, then add the integration from the user interface.
+
+## Code style and quality
+
+- Python 3.14 only, with its syntax (`type` aliases, PEP 695 generics,
+  `except A, B:`), and never `from __future__ import annotations`.
+- Strong typing everywhere; every overriding method carries `@override`.
+- No bare `except` and no `except Exception`; catch explicit exceptions and
+  raise translated Home Assistant exceptions with `from err`.
+- Docstrings for every module, class and function; comments explain why, in
+  English.
+- Prefer Home Assistant helpers to home-grown abstractions
+  (`DataUpdateCoordinator`, entity descriptions, `icons.json`, translated
+  exceptions). Validation schemas use `probatio`.
+- Never log credentials nor personal data, and keep them out of the diagnostics.
+- Follow the
+  [quality scale](https://contributors.home-assistant.io/core/quality-scale/) of
+  Home Assistant. When the integration has a `quality_scale.yaml`, update the
+  status of a rule in the pull request that implements it.
+
+## Static checks
+
+- Ruff, with the rules of Home Assistant core, which apply when the repository is
+  checked out as the `config` folder of a core checkout: `ruff check .` and
+  `ruff format .`
+- mypy, with the strict options of Home Assistant set in `pyproject.toml`: `mypy`
+- hassfest, from the root of that core checkout:
+  `python3 -m script.hassfest --integration-path config/custom_components/ridgeline`
+
+## Tests
+
+The tests run on the latest stable Home Assistant. The validation workflow also
+runs them, without comparing the snapshots, on the minimum supported version
+(`homeassistant` in `hacs.json`), or on 2026.11.0 when that version is older:
+`pytest-homeassistant` does not exist for earlier ones.
+
+```shell
+uv venv .venv --python 3.14
+VIRTUAL_ENV=.venv uv pip install -U -r requirements_test.txt
+VIRTUAL_ENV=.venv uv pip install -r requirements_test.txt \
+  -c .venv/lib/python3.14/site-packages/homeassistant/package_constraints.txt
+.venv/bin/mypy
+.venv/bin/pytest --cov
+```
+
+The second installation brings every package to the version Home Assistant pins.
+Repeat both for a new Home Assistant release.
+
+- Snapshots change after an intended change or a new Home Assistant release:
+  regenerate them with `.venv/bin/pytest --snapshot-update` and review the diff.
+- The validation fails when the coverage, branches included, falls below
+  95% in total. Cover the config flow in full, and each other module above 95%.
+- Never commit data from a real installation: no credentials, identifiers, names
+  nor locations.
+
+## Translations
+
+`translations/en.json` holds the English texts, each written in full: nothing
+resolves a reference (`[%key:...%]`) in a custom integration, which has no
+`strings.json` either. Every change of it updates all the files of
+`translations/` in the same pull request, with natural wording following the
+official Home Assistant translation of each language.
+
+## Shared files
+
+This guide, the workflows that call those of the harness, `renovate.json`,
+`pyproject.toml` and `.github/FUNDING.yml` come from the harness: change there
+what every integration shares. Local additions to these files survive the
+updates; those of this guide belong in its last section.
+
+## Commit and pull request guidelines
+
+- One feature or fix per pull request, with its tests, documentation and
+  translations.
+- Commit subject in the imperative mood, capitalized, without prefix nor final
+  period; the body explains what changed and why.
+- The `version` of `manifest.json` is raised in the commit changing the
+  integration; its release then takes the matching `vX.Y.Z` tag.
+- The checks of a pull request must pass before its merge, by squash.
+
+## Releases
+
+1. Wait until the checks of the last commit of `main` have passed.
+2. Draft a release whose tag is `v` followed by the `version` of
+   `manifest.json`, write its notes, and save it as a draft.
+3. Run the Release workflow by hand on `main`: it checks the versions, adds the
+   archive to the draft and publishes it, which creates the tag.
+
+## Specific to this integration
+
+Everything above is shared: only this section is written here.
+
+### Local development
+
+The first setup downloads real tiles into `.cache/ridgeline` of the configuration
+folder; delete that folder to go through the download again.
+
+### Code
+
+- Module constants are `Final`.
+- The computation modules (`const.py`, `models.py`, `svg.py`, `terrain.py`,
+  `relief.py`, `ephemeris.py`, `render.py`) import nothing from Home Assistant:
+  keep them pure, so they run in the executor and are tested on their own.
+- Everything written into the SVG is a number, a color built from integers or a
+  text escaped with `xml.sax.saxutils.escape`: never a script, an event attribute
+  or a link to another site, since Home Assistant serves the image on its own
+  origin.
+- Raise `RELIEF_VERSION` in `const.py` with any change of the relief computation,
+  so that the reliefs stored by earlier releases are computed again.
+- Never log the precise location.
+
+### Tests
+
+- The tests never download anything: `tests/synthetic.py` builds an analytic
+  alpine terrain as an SRTM tile, served at the HTTP level through
+  `aioclient_mock`, and the rays are shortened to 30 km so that a single tile is
+  involved.
+- The test site is a neutral location (latitude 45.5, longitude 6.5, the center of
+  tile N45E006, time zone Europe/Paris) with a frozen clock: never commit a real
+  location, a real tile or the panorama of a real site.
+
+### Reporting issues
+
+Give the hardware Home Assistant runs on as well, and never your real location.
