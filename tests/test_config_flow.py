@@ -772,13 +772,9 @@ def _placeholders(node: dict[str, Any], prefix: str = "") -> dict[str, list[str]
     sorted((INTEGRATION_DIR / "translations").glob("*.json")),
     ids=attrgetter("stem"),
 )
-def test_translation_matches_strings(path: Path) -> None:
-    """Test that a translation holds the strings and placeholders of strings.json.
-
-    The English translation is a copy of strings.json.
-    """
-    strings = (INTEGRATION_DIR / "strings.json").read_text(encoding="utf-8")
-    assert path.stem != "en" or path.read_text(encoding="utf-8") == strings
+def test_translation_matches_english(path: Path) -> None:
+    """Test that a translation holds the strings and placeholders of English."""
+    english = path.with_name("en.json").read_text(encoding="utf-8")
     assert _placeholders(json.loads(path.read_text(encoding="utf-8"))) == (
-        _placeholders(json.loads(strings))
+        _placeholders(json.loads(english))
     )
